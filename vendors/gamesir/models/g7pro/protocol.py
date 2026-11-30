@@ -60,6 +60,10 @@ PID_ZZZ_DONGLE = 0x105E
 # or pad. Identified and hardware-tested by its owner (#71).
 PID_BY_WIRED = 0x106A
 PID_BY_DONGLE = 0x106B
+# Tri Mode edition on its 2.4 GHz dongle: 1022 until SHARE + MENU, then 10c3
+# (dongle bcdDevice 1.53), the same switch the Amazon dongle makes to 10bb.
+# Wired id not seen yet.
+PID_TM_DONGLE = 0x10C3
 PID_HID = 0x100A
 PID_NATIVE = 0x1022
 # THE BAR FOR THIS TUPLE: evidence from a real G7 Pro that config reads AND
@@ -99,9 +103,13 @@ PID_NATIVE = 0x1022
 #              chunks read identically on two passes and over both links; one-byte
 #              writes on each identity changed only that byte in a full dump and
 #              restored. The owner then ran the app on both from a local branch.
+#   10c3       Tri Mode dongle, pad fw 2.4.9, 2026-11-30: owner's local build with
+#              this id claimed the dongle and showed profiles, battery (91%)
+#              and firmware. No write tested yet.
 CONFIG_PIDS = (PID_WIRED, PID_DONGLE, PID_AMZ_WIRED, PID_AMZ_DONGLE,
                PID_WT_WIRED, PID_WT_DOCK, PID_WUCHANG_WIRED, PID_WUCHANG_DONGLE,
-               PID_ZZZ_WIRED, PID_ZZZ_DONGLE, PID_BY_WIRED, PID_BY_DONGLE)
+               PID_ZZZ_WIRED, PID_ZZZ_DONGLE, PID_BY_WIRED, PID_BY_DONGLE,
+               PID_TM_DONGLE)
 
 # Product ids belonging to OTHER GameSir devices, from mainline xpad. An id here
 # may appear in CONFIG_PIDS ONLY if it is also in SHARED_PIDS, i.e. is resolved
@@ -141,6 +149,7 @@ EDITIONS = {
     PID_ZZZ_DONGLE: 'Zenless Zone Zero (dongle)',
     PID_BY_WIRED: 'black and yellow edition (wired)',
     PID_BY_DONGLE: 'black and yellow edition (dongle)',
+    PID_TM_DONGLE: 'Tri Mode (dongle)',
 }
 
 # Editions seen on a real G7 Pro but with no confirmation that config reads back
@@ -456,7 +465,7 @@ def parse_input(report, state):
 WIRED_PIDS = (PID_WIRED, PID_AMZ_WIRED, PID_WT_WIRED, PID_WUCHANG_WIRED, PID_ZZZ_WIRED,
               PID_BY_WIRED)
 DONGLE_PIDS = (PID_DONGLE, PID_AMZ_DONGLE, PID_WT_DOCK, PID_WUCHANG_DONGLE, PID_ZZZ_DONGLE,
-               PID_BY_DONGLE)
+               PID_BY_DONGLE, PID_TM_DONGLE)
 
 
 def connection_kind(pid: int):
