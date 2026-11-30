@@ -8,6 +8,16 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
 ## [Unreleased]
 
 ### Added
+- **GameSir Super Nova** on its 2.4 GHz dongle (`3537:103e`, PC mode): button
+  remaps, vibration strength with a test pulse, stick and trigger deadzones, and
+  the battery level (or "Charging") in the status bar. Every save writes whole
+  settings blocks, reads them back and undoes them on a mismatch. The dongle is
+  shared with the T3 Pro, so Deadband configures it only after the pad reports
+  itself as a Super Nova. The wired `100e` is recognised, input only. Includes
+  `supernova_tool.py` for backing up and restoring the pad from the command line.
+  Contributed and hardware-tested by [@Reckless5040](https://github.com/Reckless5040),
+  with testing by [@TryhardTryon](https://github.com/TryhardTryon) and
+  [@grahnen](https://github.com/grahnen) (#27).
 - **G502 X Toggle macros.** A fourth Playback choice: one press starts the
   macro, the next press of the same button stops it, like G HUB's toggle. The
   mouse can't do that by itself, so the button sends an unused key (F24 to F13)

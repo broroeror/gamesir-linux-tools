@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+792"/>
+        <location filename="../qml/Main.qml" line="+794"/>
         <source>Left Stick</source>
         <translation>左摇杆</translation>
     </message>
@@ -41,13 +41,13 @@
         <translation>摇杆分辨率（左右摇杆共用）</translation>
     </message>
     <message>
-        <location filename="../qml/App/AxisSide.qml" line="+184"/>
+        <location filename="../qml/App/AxisSide.qml" line="+188"/>
         <location filename="../qml/App/MotionPage.qml" line="+371"/>
         <source>Deadzone</source>
         <translation>死区</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+26"/>
         <source>Anti-Deadzone</source>
         <translation>反死区</translation>
     </message>
@@ -77,7 +77,7 @@
         <translation>快速扳机模式</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Circle</source>
         <translation>圆形</translation>
     </message>
@@ -122,7 +122,7 @@
         <translation>恢复默认值</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>Response Curve</source>
         <translation>响应曲线</translation>
     </message>
@@ -185,7 +185,7 @@
     <message>
         <location line="+1"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-530"/>
+        <location filename="../qml/Main.qml" line="-532"/>
         <location line="+13"/>
         <source>JSON files (*.json)</source>
         <translation>JSON 文件 (*.json)</translation>
@@ -549,7 +549,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+839"/>
+        <location filename="../qml/Main.qml" line="+841"/>
         <source>Presets</source>
         <translation>预设</translation>
     </message>
@@ -840,7 +840,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+0"/>
-        <location filename="../qml/App/VibrationPage.qml" line="+20"/>
+        <location filename="../qml/App/VibrationPage.qml" line="+24"/>
         <source>Right</source>
         <translation>右</translation>
     </message>
@@ -1272,7 +1272,7 @@ Use Configure controller above to edit or refresh settings.</source>
     <message>
         <location filename="../qml/App/MousePage.qml" line="-60"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-830"/>
+        <location filename="../qml/Main.qml" line="-832"/>
         <source>Buttons</source>
         <translation>按键</translation>
     </message>
@@ -1400,7 +1400,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+360"/>
+        <location filename="../qml/Main.qml" line="+362"/>
         <location line="+470"/>
         <source>Configure controller</source>
         <translation>配置手柄</translation>
@@ -1472,7 +1472,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>搜索中…</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+15"/>
         <source>Charging</source>
         <translation>充电中</translation>
     </message>
@@ -1685,7 +1685,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>石板灰（浅色）</translation>
     </message>
     <message>
-        <location filename="../qml/App/VibrationPage.qml" line="-28"/>
+        <location filename="../qml/App/VibrationPage.qml" line="-32"/>
         <source>Vibration strength</source>
         <translation>振动强度</translation>
     </message>
@@ -1695,22 +1695,28 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>按住 LT 或 RT 测试该侧马达。按得越深，振动越强，最高为下方设置的强度。</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+21"/>
         <source>Test left grip (heavy motor)</source>
         <translation>测试左握把（重马达）</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+1"/>
+        <location line="+22"/>
+        <source>Test this strength</source>
+        <translation>测试此强度</translation>
+    </message>
+    <message>
+        <location line="-1"/>
         <source>Test right grip (light motor)</source>
         <translation>测试右握把（轻马达）</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
         <source>Each grip has one motor: a heavy one on the left and a light one on the right.</source>
         <translation>每个握把各有一个马达：左侧较重，右侧较轻。</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Test both grip motors</source>
         <translation>测试两个握把马达</translation>
     </message>
@@ -1762,7 +1768,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>测试中…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1114"/>
+        <location filename="../qml/Main.qml" line="-1116"/>
         <source>this profile</source>
         <translation>此配置文件</translation>
     </message>
@@ -1788,12 +1794,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+791"/>
+        <location line="+793"/>
         <source>Motion</source>
         <translation>体感</translation>
     </message>
     <message>
-        <location line="-790"/>
+        <location line="-792"/>
         <source>Device</source>
         <translation>设备</translation>
     </message>
@@ -1804,12 +1810,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+764"/>
+        <location line="+766"/>
         <source>Macros</source>
         <translation>宏</translation>
     </message>
     <message>
-        <location line="-762"/>
+        <location line="-764"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
@@ -1901,7 +1907,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>导入主题</translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+169"/>
         <source>Release to games</source>
         <translation>交给游戏使用</translation>
     </message>

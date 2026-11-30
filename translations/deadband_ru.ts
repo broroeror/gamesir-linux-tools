@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+792"/>
+        <location filename="../qml/Main.qml" line="+794"/>
         <source>Left Stick</source>
         <translation>Левый стик</translation>
     </message>
@@ -41,13 +41,13 @@
         <translation>Разрешение стиков (для обоих стиков)</translation>
     </message>
     <message>
-        <location filename="../qml/App/AxisSide.qml" line="+184"/>
+        <location filename="../qml/App/AxisSide.qml" line="+188"/>
         <location filename="../qml/App/MotionPage.qml" line="+371"/>
         <source>Deadzone</source>
         <translation>Мёртвая зона</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+26"/>
         <source>Anti-Deadzone</source>
         <translation>Антимёртвая зона</translation>
     </message>
@@ -77,7 +77,7 @@
         <translation>Режим быстрого триггера</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Circle</source>
         <translation>Круг</translation>
     </message>
@@ -122,7 +122,7 @@
         <translation>Сбросить по умолчанию</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>Response Curve</source>
         <translation>Кривая отклика</translation>
     </message>
@@ -185,7 +185,7 @@
     <message>
         <location line="+1"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-530"/>
+        <location filename="../qml/Main.qml" line="-532"/>
         <location line="+13"/>
         <source>JSON files (*.json)</source>
         <translation>Файлы JSON (*.json)</translation>
@@ -549,7 +549,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+839"/>
+        <location filename="../qml/Main.qml" line="+841"/>
         <source>Presets</source>
         <translation>Предустановки</translation>
     </message>
@@ -840,7 +840,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+0"/>
-        <location filename="../qml/App/VibrationPage.qml" line="+20"/>
+        <location filename="../qml/App/VibrationPage.qml" line="+24"/>
         <source>Right</source>
         <translation>Вправо</translation>
     </message>
@@ -1272,7 +1272,7 @@ Use Configure controller above to edit or refresh settings.</source>
     <message>
         <location filename="../qml/App/MousePage.qml" line="-60"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-830"/>
+        <location filename="../qml/Main.qml" line="-832"/>
         <source>Buttons</source>
         <translation>Кнопки</translation>
     </message>
@@ -1400,7 +1400,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+360"/>
+        <location filename="../qml/Main.qml" line="+362"/>
         <location line="+470"/>
         <source>Configure controller</source>
         <translation>Настроить контроллер</translation>
@@ -1472,7 +1472,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Поиск…</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+15"/>
         <source>Charging</source>
         <translation>Заряжается</translation>
     </message>
@@ -1685,7 +1685,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Сланец (светлая)</translation>
     </message>
     <message>
-        <location filename="../qml/App/VibrationPage.qml" line="-28"/>
+        <location filename="../qml/App/VibrationPage.qml" line="-32"/>
         <source>Vibration strength</source>
         <translation>Сила вибрации</translation>
     </message>
@@ -1695,22 +1695,28 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Удерживайте LT или RT для проверки моторов с этой стороны. Чем сильнее нажатие, тем сильнее вибрация, до заданного ниже уровня.</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+21"/>
         <source>Test left grip (heavy motor)</source>
         <translation>Тест левой рукоятки (тяжёлый мотор)</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+1"/>
+        <location line="+22"/>
+        <source>Test this strength</source>
+        <translation>Тест этой силы</translation>
+    </message>
+    <message>
+        <location line="-1"/>
         <source>Test right grip (light motor)</source>
         <translation>Тест правой рукоятки (лёгкий мотор)</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
         <source>Each grip has one motor: a heavy one on the left and a light one on the right.</source>
         <translation>В каждой рукоятке один мотор: тяжёлый слева и лёгкий справа.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Test both grip motors</source>
         <translation>Тест обоих моторов рукояток</translation>
     </message>
@@ -1762,7 +1768,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Тестирование…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1114"/>
+        <location filename="../qml/Main.qml" line="-1116"/>
         <source>this profile</source>
         <translation>этот профиль</translation>
     </message>
@@ -1788,12 +1794,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+791"/>
+        <location line="+793"/>
         <source>Motion</source>
         <translation>Движение</translation>
     </message>
     <message>
-        <location line="-790"/>
+        <location line="-792"/>
         <source>Device</source>
         <translation>Устройство</translation>
     </message>
@@ -1804,12 +1810,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+764"/>
+        <location line="+766"/>
         <source>Macros</source>
         <translation>Макросы</translation>
     </message>
     <message>
-        <location line="-762"/>
+        <location line="-764"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
@@ -1901,7 +1907,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Импорт темы</translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+169"/>
         <source>Release to games</source>
         <translation>Передать играм</translation>
     </message>

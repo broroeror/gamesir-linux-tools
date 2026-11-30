@@ -423,7 +423,9 @@ Window {
                 // + 20 left margin + 68 gear reserve = 1299, so 1200 overflowed by ~99px
                 // and the status text ran under the gear. 1320 leaves headroom for the
                 // widest live content.
-                ProfileBar { compact: win.width < 1320; visible: win.activeDevice === "controller" }
+                // One page (the Super Nova) or none (the Kaleid): nothing to pick.
+                ProfileBar { compact: win.width < 1320
+                             visible: win.activeDevice === "controller" && bridge.profileCount > 1 }
 
                 // The G7 Pro's config session toggle. It reports a STATE (while it's
                 // claimed, games can't see the controller), so it carries a warn dot
@@ -1331,9 +1333,9 @@ Window {
                             }
                         }
 
-                        Divider { visible: !bridge.remapOnly || bridge.seFullView }   // else two stack
-                        SectionHeader { visible: !bridge.remapOnly || bridge.seFullView; text: qsTranslate("UI", "Backup & Restore") }
-                        BackupPanel { visible: !bridge.remapOnly || bridge.seFullView; width: parent.width }
+                        Divider { visible: (!bridge.remapOnly || bridge.seFullView) && bridge.backupSupported }   // else two stack
+                        SectionHeader { visible: (!bridge.remapOnly || bridge.seFullView) && bridge.backupSupported; text: qsTranslate("UI", "Backup & Restore") }
+                        BackupPanel { visible: (!bridge.remapOnly || bridge.seFullView) && bridge.backupSupported; width: parent.width }
 
 
                         Divider {}
