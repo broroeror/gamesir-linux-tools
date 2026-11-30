@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+772"/>
+        <location filename="../qml/Main.qml" line="+774"/>
         <source>Left Stick</source>
         <translation>左スティック</translation>
     </message>
@@ -36,13 +36,13 @@
         <translation>上部バーでプロファイル（1～4）を選択して設定を読み込み、編集します。</translation>
     </message>
     <message>
-        <location filename="../qml/App/AxisSide.qml" line="+184"/>
+        <location filename="../qml/App/AxisSide.qml" line="+188"/>
         <location filename="../qml/App/MotionPage.qml" line="+371"/>
         <source>Deadzone</source>
         <translation>デッドゾーン</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+26"/>
         <source>Anti-Deadzone</source>
         <translation>アンチデッドゾーン</translation>
     </message>
@@ -72,7 +72,7 @@
         <translation>ヘアトリガーモード</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Circle</source>
         <translation>円形</translation>
     </message>
@@ -117,7 +117,7 @@
         <translation>デフォルトに戻す</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>Response Curve</source>
         <translation>応答カーブ</translation>
     </message>
@@ -180,7 +180,7 @@
     <message>
         <location line="+1"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-530"/>
+        <location filename="../qml/Main.qml" line="-532"/>
         <location line="+13"/>
         <source>JSON files (*.json)</source>
         <translation>JSON ファイル (*.json)</translation>
@@ -544,7 +544,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+782"/>
+        <location filename="../qml/Main.qml" line="+784"/>
         <source>Presets</source>
         <translation>プリセット</translation>
     </message>
@@ -835,7 +835,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+0"/>
-        <location filename="../qml/App/VibrationPage.qml" line="+20"/>
+        <location filename="../qml/App/VibrationPage.qml" line="+24"/>
         <source>Right</source>
         <translation>右</translation>
     </message>
@@ -1202,7 +1202,7 @@ Use Configure controller above to edit or refresh settings.</source>
     <message>
         <location filename="../qml/App/MousePage.qml" line="-60"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-830"/>
+        <location filename="../qml/Main.qml" line="-832"/>
         <source>Buttons</source>
         <translation>ボタン</translation>
     </message>
@@ -1325,7 +1325,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+360"/>
+        <location filename="../qml/Main.qml" line="+362"/>
         <location line="+470"/>
         <source>Configure controller</source>
         <translation>コントローラーを設定</translation>
@@ -1397,7 +1397,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>検索中…</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+15"/>
         <source>Charging</source>
         <translation>充電中</translation>
     </message>
@@ -1610,7 +1610,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>スレート（ライト）</translation>
     </message>
     <message>
-        <location filename="../qml/App/VibrationPage.qml" line="-28"/>
+        <location filename="../qml/App/VibrationPage.qml" line="-32"/>
         <source>Vibration strength</source>
         <translation>振動の強さ</translation>
     </message>
@@ -1620,22 +1620,28 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>LT または RT を長押しして、その側のモーターをテストします。深く押すほど振動が強くなり、下の設定値が上限です。</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+21"/>
         <source>Test left grip (heavy motor)</source>
         <translation>左グリップをテスト（重いモーター）</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+1"/>
+        <location line="+22"/>
+        <source>Test this strength</source>
+        <translation>この強さをテスト</translation>
+    </message>
+    <message>
+        <location line="-1"/>
         <source>Test right grip (light motor)</source>
         <translation>右グリップをテスト（軽いモーター）</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
         <source>Each grip has one motor: a heavy one on the left and a light one on the right.</source>
         <translation>各グリップにモーターが 1 個あり、左は重く、右は軽くなっています。</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Test both grip motors</source>
         <translation>両グリップのモーターをテスト</translation>
     </message>
@@ -1687,7 +1693,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>テスト中…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1057"/>
+        <location filename="../qml/Main.qml" line="-1059"/>
         <source>this profile</source>
         <translation>このプロファイル</translation>
     </message>
@@ -1713,12 +1719,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+791"/>
+        <location line="+793"/>
         <source>Motion</source>
         <translation>モーション</translation>
     </message>
     <message>
-        <location line="-790"/>
+        <location line="-792"/>
         <source>Device</source>
         <translation>デバイス</translation>
     </message>
@@ -1729,12 +1735,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+764"/>
+        <location line="+766"/>
         <source>Macros</source>
         <translation>マクロ</translation>
     </message>
     <message>
-        <location line="-762"/>
+        <location line="-764"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
@@ -1826,7 +1832,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>テーマをインポート</translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+169"/>
         <source>Release to games</source>
         <translation>ゲームに解放</translation>
     </message>

@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+772"/>
+        <location filename="../qml/Main.qml" line="+774"/>
         <source>Left Stick</source>
         <translation>Cần trái</translation>
     </message>
@@ -36,13 +36,13 @@
         <translation>Chọn cấu hình (1–4) ở thanh trên để đọc và sửa cài đặt.</translation>
     </message>
     <message>
-        <location filename="../qml/App/AxisSide.qml" line="+184"/>
+        <location filename="../qml/App/AxisSide.qml" line="+188"/>
         <location filename="../qml/App/MotionPage.qml" line="+371"/>
         <source>Deadzone</source>
         <translation>Vùng chết</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+26"/>
         <source>Anti-Deadzone</source>
         <translation>Bù vùng chết</translation>
     </message>
@@ -72,7 +72,7 @@
         <translation>Chế độ cò nhanh</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Circle</source>
         <translation>Tròn</translation>
     </message>
@@ -117,7 +117,7 @@
         <translation>Khôi phục mặc định</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>Response Curve</source>
         <translation>Đường cong phản hồi</translation>
     </message>
@@ -180,7 +180,7 @@
     <message>
         <location line="+1"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-530"/>
+        <location filename="../qml/Main.qml" line="-532"/>
         <location line="+13"/>
         <source>JSON files (*.json)</source>
         <translation>Tệp JSON (*.json)</translation>
@@ -544,7 +544,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+782"/>
+        <location filename="../qml/Main.qml" line="+784"/>
         <source>Presets</source>
         <translation>Mẫu có sẵn</translation>
     </message>
@@ -835,7 +835,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+0"/>
-        <location filename="../qml/App/VibrationPage.qml" line="+20"/>
+        <location filename="../qml/App/VibrationPage.qml" line="+24"/>
         <source>Right</source>
         <translation>Phải</translation>
     </message>
@@ -1202,7 +1202,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     <message>
         <location filename="../qml/App/MousePage.qml" line="-60"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-830"/>
+        <location filename="../qml/Main.qml" line="-832"/>
         <source>Buttons</source>
         <translation>Nút</translation>
     </message>
@@ -1325,7 +1325,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+360"/>
+        <location filename="../qml/Main.qml" line="+362"/>
         <location line="+470"/>
         <source>Configure controller</source>
         <translation>Cấu hình tay cầm</translation>
@@ -1397,7 +1397,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Đang tìm…</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+15"/>
         <source>Charging</source>
         <translation>Đang sạc</translation>
     </message>
@@ -1610,7 +1610,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Xám đá (sáng)</translation>
     </message>
     <message>
-        <location filename="../qml/App/VibrationPage.qml" line="-28"/>
+        <location filename="../qml/App/VibrationPage.qml" line="-32"/>
         <source>Vibration strength</source>
         <translation>Cường độ rung</translation>
     </message>
@@ -1620,22 +1620,28 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Giữ LT hoặc RT để thử mô-tơ cùng bên. Nhấn sâu hơn để tăng rung, tối đa bằng mức bên dưới.</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+21"/>
         <source>Test left grip (heavy motor)</source>
         <translation>Thử tay nắm trái (mô-tơ nặng)</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+1"/>
+        <location line="+22"/>
+        <source>Test this strength</source>
+        <translation>Thử cường độ này</translation>
+    </message>
+    <message>
+        <location line="-1"/>
         <source>Test right grip (light motor)</source>
         <translation>Thử tay nắm phải (mô-tơ nhẹ)</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
         <source>Each grip has one motor: a heavy one on the left and a light one on the right.</source>
         <translation>Mỗi tay nắm có một mô-tơ: nặng bên trái, nhẹ bên phải.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Test both grip motors</source>
         <translation>Thử cả hai mô-tơ tay nắm</translation>
     </message>
@@ -1687,7 +1693,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Đang thử…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1057"/>
+        <location filename="../qml/Main.qml" line="-1059"/>
         <source>this profile</source>
         <translation>cấu hình này</translation>
     </message>
@@ -1713,12 +1719,12 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+1"/>
-        <location line="+791"/>
+        <location line="+793"/>
         <source>Motion</source>
         <translation>Chuyển động</translation>
     </message>
     <message>
-        <location line="-790"/>
+        <location line="-792"/>
         <source>Device</source>
         <translation>Thiết bị</translation>
     </message>
@@ -1729,12 +1735,12 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+1"/>
-        <location line="+764"/>
+        <location line="+766"/>
         <source>Macros</source>
         <translation>Macro</translation>
     </message>
     <message>
-        <location line="-762"/>
+        <location line="-764"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
@@ -1826,7 +1832,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Nhập chủ đề</translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+169"/>
         <source>Release to games</source>
         <translation>Cho phép trò chơi sử dụng</translation>
     </message>

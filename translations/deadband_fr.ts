@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+772"/>
+        <location filename="../qml/Main.qml" line="+774"/>
         <source>Left Stick</source>
         <translation>Stick gauche</translation>
     </message>
@@ -36,13 +36,13 @@
         <translation>Choisissez un profil (1–4) en haut pour lire et modifier ses réglages.</translation>
     </message>
     <message>
-        <location filename="../qml/App/AxisSide.qml" line="+184"/>
+        <location filename="../qml/App/AxisSide.qml" line="+188"/>
         <location filename="../qml/App/MotionPage.qml" line="+371"/>
         <source>Deadzone</source>
         <translation>Zone morte</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+26"/>
         <source>Anti-Deadzone</source>
         <translation>Anti-zone morte</translation>
     </message>
@@ -72,7 +72,7 @@
         <translation>Mode gâchette rapide</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Circle</source>
         <translation>Cercle</translation>
     </message>
@@ -117,7 +117,7 @@
         <translation>Rétablir les valeurs par défaut</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>Response Curve</source>
         <translation>Courbe de réponse</translation>
     </message>
@@ -180,7 +180,7 @@
     <message>
         <location line="+1"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-530"/>
+        <location filename="../qml/Main.qml" line="-532"/>
         <location line="+13"/>
         <source>JSON files (*.json)</source>
         <translation>Fichiers JSON (*.json)</translation>
@@ -544,7 +544,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+782"/>
+        <location filename="../qml/Main.qml" line="+784"/>
         <source>Presets</source>
         <translation>Préréglages</translation>
     </message>
@@ -835,7 +835,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+0"/>
-        <location filename="../qml/App/VibrationPage.qml" line="+20"/>
+        <location filename="../qml/App/VibrationPage.qml" line="+24"/>
         <source>Right</source>
         <translation>Droite</translation>
     </message>
@@ -1202,7 +1202,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     <message>
         <location filename="../qml/App/MousePage.qml" line="-60"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-830"/>
+        <location filename="../qml/Main.qml" line="-832"/>
         <source>Buttons</source>
         <translation>Boutons</translation>
     </message>
@@ -1325,7 +1325,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+360"/>
+        <location filename="../qml/Main.qml" line="+362"/>
         <location line="+470"/>
         <source>Configure controller</source>
         <translation>Configurer la manette</translation>
@@ -1397,7 +1397,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Recherche…</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+15"/>
         <source>Charging</source>
         <translation>En charge</translation>
     </message>
@@ -1610,7 +1610,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Ardoise (clair)</translation>
     </message>
     <message>
-        <location filename="../qml/App/VibrationPage.qml" line="-28"/>
+        <location filename="../qml/App/VibrationPage.qml" line="-32"/>
         <source>Vibration strength</source>
         <translation>Intensité des vibrations</translation>
     </message>
@@ -1620,22 +1620,28 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Maintenez LT ou RT pour tester les moteurs de ce côté. Une pression plus forte augmente la vibration jusqu’au niveau défini ci-dessous.</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+21"/>
         <source>Test left grip (heavy motor)</source>
         <translation>Tester la poignée gauche (moteur lourd)</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+1"/>
+        <location line="+22"/>
+        <source>Test this strength</source>
+        <translation>Tester cette intensité</translation>
+    </message>
+    <message>
+        <location line="-1"/>
         <source>Test right grip (light motor)</source>
         <translation>Tester la poignée droite (moteur léger)</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
         <source>Each grip has one motor: a heavy one on the left and a light one on the right.</source>
         <translation>Chaque poignée a un moteur : lourd à gauche et léger à droite.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Test both grip motors</source>
         <translation>Tester les deux moteurs des poignées</translation>
     </message>
@@ -1687,7 +1693,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Test en cours…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1057"/>
+        <location filename="../qml/Main.qml" line="-1059"/>
         <source>this profile</source>
         <translation>ce profil</translation>
     </message>
@@ -1713,12 +1719,12 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+1"/>
-        <location line="+791"/>
+        <location line="+793"/>
         <source>Motion</source>
         <translation>Mouvement</translation>
     </message>
     <message>
-        <location line="-790"/>
+        <location line="-792"/>
         <source>Device</source>
         <translation>Appareil</translation>
     </message>
@@ -1729,12 +1735,12 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+1"/>
-        <location line="+764"/>
+        <location line="+766"/>
         <source>Macros</source>
         <translation>Macros</translation>
     </message>
     <message>
-        <location line="-762"/>
+        <location line="-764"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
@@ -1826,7 +1832,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Importer un thème</translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+169"/>
         <source>Release to games</source>
         <translation>Libérer pour les jeux</translation>
     </message>

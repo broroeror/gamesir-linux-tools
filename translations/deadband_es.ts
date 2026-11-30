@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+772"/>
+        <location filename="../qml/Main.qml" line="+774"/>
         <source>Left Stick</source>
         <translation>Stick izquierdo</translation>
     </message>
@@ -36,13 +36,13 @@
         <translation>Elige un perfil (1–4) en la barra superior para leer y editar sus ajustes.</translation>
     </message>
     <message>
-        <location filename="../qml/App/AxisSide.qml" line="+184"/>
+        <location filename="../qml/App/AxisSide.qml" line="+188"/>
         <location filename="../qml/App/MotionPage.qml" line="+371"/>
         <source>Deadzone</source>
         <translation>Zona muerta</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+26"/>
         <source>Anti-Deadzone</source>
         <translation>Antizona muerta</translation>
     </message>
@@ -72,7 +72,7 @@
         <translation>Modo de gatillo rápido</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Circle</source>
         <translation>Círculo</translation>
     </message>
@@ -117,7 +117,7 @@
         <translation>Restablecer valores</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>Response Curve</source>
         <translation>Curva de respuesta</translation>
     </message>
@@ -180,7 +180,7 @@
     <message>
         <location line="+1"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-530"/>
+        <location filename="../qml/Main.qml" line="-532"/>
         <location line="+13"/>
         <source>JSON files (*.json)</source>
         <translation>Archivos JSON (*.json)</translation>
@@ -544,7 +544,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+782"/>
+        <location filename="../qml/Main.qml" line="+784"/>
         <source>Presets</source>
         <translation>Preajustes</translation>
     </message>
@@ -835,7 +835,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location filename="../qml/App/VibrationPage.qml" line="+20"/>
+        <location filename="../qml/App/VibrationPage.qml" line="+24"/>
         <source>Right</source>
         <translation>Derecha</translation>
     </message>
@@ -1202,7 +1202,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
     <message>
         <location filename="../qml/App/MousePage.qml" line="-60"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-830"/>
+        <location filename="../qml/Main.qml" line="-832"/>
         <source>Buttons</source>
         <translation>Botones</translation>
     </message>
@@ -1325,7 +1325,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+360"/>
+        <location filename="../qml/Main.qml" line="+362"/>
         <location line="+470"/>
         <source>Configure controller</source>
         <translation>Configurar mando</translation>
@@ -1397,7 +1397,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
         <translation>Buscando…</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+15"/>
         <source>Charging</source>
         <translation>Cargando</translation>
     </message>
@@ -1610,7 +1610,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
         <translation>Pizarra (claro)</translation>
     </message>
     <message>
-        <location filename="../qml/App/VibrationPage.qml" line="-28"/>
+        <location filename="../qml/App/VibrationPage.qml" line="-32"/>
         <source>Vibration strength</source>
         <translation>Intensidad de vibración</translation>
     </message>
@@ -1620,22 +1620,28 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
         <translation>Mantén LT o RT para probar los motores de ese lado. Cuanto más pulses, mayor será la vibración, hasta el nivel indicado abajo.</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+21"/>
         <source>Test left grip (heavy motor)</source>
         <translation>Probar empuñadura izquierda (motor pesado)</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+1"/>
+        <location line="+22"/>
+        <source>Test this strength</source>
+        <translation>Probar esta intensidad</translation>
+    </message>
+    <message>
+        <location line="-1"/>
         <source>Test right grip (light motor)</source>
         <translation>Probar empuñadura derecha (motor ligero)</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
         <source>Each grip has one motor: a heavy one on the left and a light one on the right.</source>
         <translation>Cada empuñadura tiene un motor: pesado a la izquierda y ligero a la derecha.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Test both grip motors</source>
         <translation>Probar ambos motores de empuñadura</translation>
     </message>
@@ -1687,7 +1693,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
         <translation>Probando…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1057"/>
+        <location filename="../qml/Main.qml" line="-1059"/>
         <source>this profile</source>
         <translation>este perfil</translation>
     </message>
@@ -1713,12 +1719,12 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+791"/>
+        <location line="+793"/>
         <source>Motion</source>
         <translation>Movimiento</translation>
     </message>
     <message>
-        <location line="-790"/>
+        <location line="-792"/>
         <source>Device</source>
         <translation>Dispositivo</translation>
     </message>
@@ -1729,12 +1735,12 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+764"/>
+        <location line="+766"/>
         <source>Macros</source>
         <translation>Macros</translation>
     </message>
     <message>
-        <location line="-762"/>
+        <location line="-764"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
@@ -1826,7 +1832,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
         <translation>Importar tema</translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+169"/>
         <source>Release to games</source>
         <translation>Liberar para juegos</translation>
     </message>

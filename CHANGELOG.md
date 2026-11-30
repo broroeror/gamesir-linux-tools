@@ -20,6 +20,14 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   hold up to two of Ctrl, Shift, Alt and Win with a key, such as Win + Left
   (#30). Combos set in GameSir's app now show their full name instead of only
   the first key.
+- **GameSir Super Nova** on its 2.4 GHz dongle (`3537:103e`, PC mode): button
+  remaps, vibration strength with a test pulse, stick and trigger deadzones, and
+  the battery level (or "Charging") in the status bar. Every save writes whole
+  settings blocks, reads them back and undoes them on a mismatch. The dongle is
+  shared with the T3 Pro, so Deadband configures it only after the pad reports
+  itself as a Super Nova. The wired `100e` is recognised, input only. Includes
+  `supernova_tool.py` for backing up and restoring the pad from the command line.
+  Contributed and hardware-tested by [@Reckless5040](https://github.com/Reckless5040) (#27).
 
 - **G7 Pro sleep timer** on the Device tab: how long the controller waits,
   unused, before turning itself off (1, 5, 10 or 20 minutes). Included in

@@ -24,9 +24,12 @@ Row {
         }
     }
 
-    // Battery (hidden on wired-only controllers with no battery)
+    // Battery (hidden on wired-only controllers with no battery). A pad that
+    // charges without reporting its level (Nova 2 Lite, Super Nova) reads
+    // "⚡ Charging" rather than a made-up percentage.
     Text {
         visible: bridge.connected && bridge.hasBattery
+                 && (bridge.batteryKnown || bridge.charging)
         anchors.verticalCenter: parent.verticalCenter
         text: !bridge.batteryKnown
               ? (bridge.charging ? "⚡ " + qsTranslate("UI", "Charging") : "")
