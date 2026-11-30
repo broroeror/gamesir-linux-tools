@@ -1085,6 +1085,12 @@ class GamesirBridge(QObject):
     def charging(self):
         return bool(state['charging'])
 
+    @Property(bool, notify=statusChanged)
+    def batteryKnown(self):
+        """False while a pad charges without reporting its level (Nova 2 Lite:
+        0xFF, #76) -- show "Charging" rather than a made-up percentage."""
+        return state['battery'] is not None
+
     @Property(int, notify=statusChanged)
     def profile(self):
         value = state.get('edit_profile') or state.get('profile')

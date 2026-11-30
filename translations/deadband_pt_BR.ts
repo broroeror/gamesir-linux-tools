@@ -1397,6 +1397,11 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>Buscando…</translation>
     </message>
     <message>
+        <location line="+12"/>
+        <source>Charging</source>
+        <translation>Carregando</translation>
+    </message>
+    <message>
         <location filename="../qml/App/StickTester.qml" line="-104"/>
         <source>Stick test</source>
         <translation>Teste dos analógicos</translation>

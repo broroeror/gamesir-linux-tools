@@ -1397,6 +1397,11 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Поиск…</translation>
     </message>
     <message>
+        <location line="+12"/>
+        <source>Charging</source>
+        <translation>Заряжается</translation>
+    </message>
+    <message>
         <location filename="../qml/App/StickTester.qml" line="-104"/>
         <source>Stick test</source>
         <translation>Тест стиков</translation>

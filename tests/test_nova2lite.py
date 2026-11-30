@@ -83,14 +83,14 @@ class Nova2LiteTests(unittest.TestCase):
         info = n2l.parse_device_info(report)
         self.assertEqual(info, {'firmware': '1.82', 'battery': 85, 'charging': False})
         self.assertTrue(n2l.device_info_verified())
-        # Wired / charging reply: byte 18 is 0xFF
+        # Charging (cable, or a charger on the receiver): 0xFF and NO level --
+        # ry2x measured 0xFF at ~85% (#76), so it must not read as 100%
         report[18] = 0xFF
         self.assertEqual(n2l.parse_device_info(report),
-                         {'firmware': '1.82', 'battery': 100, 'charging': True})
-        # Bit-7 charging flag with percentage in bits 0..6
+                         {'firmware': '1.82', 'battery': None, 'charging': True})
+        # bit 7 means nothing on its own (never seen set): out of range = no reading
         report[18] = 0x80 | 60
-        self.assertEqual(n2l.parse_device_info(report),
-                         {'firmware': '1.82', 'battery': 60, 'charging': True})
+        self.assertEqual(n2l.parse_device_info(report), {'firmware': '1.82'})
 
     def test_parse_input_report(self):
         report = bytearray(64)

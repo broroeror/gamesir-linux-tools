@@ -32,9 +32,13 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   and keeps your changes until the controller is back. Reported by
   [@henryford](https://github.com/henryford) (#56).
 - **Nova 2 Lite battery always read 100%.** The level is read from the right
-  byte now, so the receiver shows the real percentage. Fix by
-  [@ry2x](https://github.com/ry2x), reported by
+  byte now, so the receiver shows the real percentage. While charging the pad
+  doesn't report its level, so the header shows "Charging" instead of a made-up
+  100%. Fix and measurements by [@ry2x](https://github.com/ry2x), reported by
   [@Arcitec](https://github.com/Arcitec) (#74, #76).
+- **Motion activation buttons ignored clicks** on pads that store an empty
+  activation slot as `0x00` rather than `0xFF`: every slot looked taken.
+  Reported by [@jonwade92](https://github.com/jonwade92) (#78).
 - **G502 X report rate showed 4 Hz** when G HUB had left the profile's rate
   unset (`0xFF`). Deadband now shows the rate the mouse is actually running at,
   and leaves that byte alone unless you pick a rate. Reported by

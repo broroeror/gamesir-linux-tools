@@ -1397,6 +1397,11 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Đang tìm…</translation>
     </message>
     <message>
+        <location line="+12"/>
+        <source>Charging</source>
+        <translation>Đang sạc</translation>
+    </message>
+    <message>
         <location filename="../qml/App/StickTester.qml" line="-104"/>
         <source>Stick test</source>
         <translation>Kiểm tra cần analog</translation>

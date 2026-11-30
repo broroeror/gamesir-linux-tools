@@ -28,8 +28,11 @@ Row {
     Text {
         visible: bridge.connected && bridge.hasBattery
         anchors.verticalCenter: parent.verticalCenter
-        text: (bridge.charging ? "⚡ " : "") + bridge.battery + "%"
-        color: bridge.battery <= 15 && !bridge.charging ? Theme.accent : Theme.textDim
+        text: !bridge.batteryKnown
+              ? (bridge.charging ? "⚡ " + qsTranslate("UI", "Charging") : "")
+              : (bridge.charging ? "⚡ " : "") + bridge.battery + "%"
+        color: bridge.batteryKnown && bridge.battery <= 15 && !bridge.charging
+               ? Theme.accent : Theme.textDim
         font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
     }
 

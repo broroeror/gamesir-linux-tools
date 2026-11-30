@@ -1397,6 +1397,11 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
         <translation>Buscando…</translation>
     </message>
     <message>
+        <location line="+12"/>
+        <source>Charging</source>
+        <translation>Cargando</translation>
+    </message>
+    <message>
         <location filename="../qml/App/StickTester.qml" line="-104"/>
         <source>Stick test</source>
         <translation>Prueba de sticks</translation>

@@ -1397,6 +1397,11 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Recherche…</translation>
     </message>
     <message>
+        <location line="+12"/>
+        <source>Charging</source>
+        <translation>En charge</translation>
+    </message>
+    <message>
         <location filename="../qml/App/StickTester.qml" line="-104"/>
         <source>Stick test</source>
         <translation>Test des sticks</translation>
