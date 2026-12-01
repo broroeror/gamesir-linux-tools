@@ -36,6 +36,11 @@
         <translation>Elige un perfil (1–4) en la barra superior para leer y editar sus ajustes.</translation>
     </message>
     <message>
+        <location line="+9"/>
+        <source>Stick resolution (both sticks)</source>
+        <translation>Resolución de los sticks (ambos sticks)</translation>
+    </message>
+    <message>
         <location filename="../qml/App/AxisSide.qml" line="+184"/>
         <location filename="../qml/App/MotionPage.qml" line="+371"/>
         <source>Deadzone</source>

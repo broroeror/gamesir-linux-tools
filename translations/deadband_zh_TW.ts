@@ -36,6 +36,11 @@
         <translation>在頂列選擇設定檔（1–4）以讀取及編輯設定。</translation>
     </message>
     <message>
+        <location line="+9"/>
+        <source>Stick resolution (both sticks)</source>
+        <translation>搖桿解析度（左右搖桿共用）</translation>
+    </message>
+    <message>
         <location filename="../qml/App/AxisSide.qml" line="+184"/>
         <location filename="../qml/App/MotionPage.qml" line="+371"/>
         <source>Deadzone</source>

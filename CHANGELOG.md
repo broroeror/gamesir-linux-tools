@@ -8,6 +8,8 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
 ## [Unreleased]
 
 ### Added
+- **G7 Pro 8K PC stick resolution:** choose 8–12 bits for both sticks on the
+  Sticks page. Tested on the Royal2 Edition through its receiver (#61).
 - **New G7 Pro editions work without an update.** An ID Deadband doesn't know that
   names itself "GameSir-G7 Pro" is tried as an *untested edition*: settings appear
   only once the controller answers, every save is read back, and a controller that

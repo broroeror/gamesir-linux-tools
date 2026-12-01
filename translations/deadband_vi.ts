@@ -36,6 +36,11 @@
         <translation>Chọn cấu hình (1–4) ở thanh trên để đọc và sửa cài đặt.</translation>
     </message>
     <message>
+        <location line="+9"/>
+        <source>Stick resolution (both sticks)</source>
+        <translation>Độ phân giải của cả hai cần analog</translation>
+    </message>
+    <message>
         <location filename="../qml/App/AxisSide.qml" line="+184"/>
         <location filename="../qml/App/MotionPage.qml" line="+371"/>
         <source>Deadzone</source>
