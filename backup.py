@@ -555,6 +555,10 @@ def _validate_writes(writes):
                              f'(bank 0x{bank:02x} addr 0x{addr:04x}, '
                              f'{len(byts)} bytes); byte-split recovery files '
                              'cannot be restored')
+        resolution = prof.SHARED_STICK_RESOLUTION
+        if (bank in prof.profile_banks and resolution is not None
+                and addr <= resolution < addr + len(byts) and byts[resolution - addr] > 4):
+            raise ValueError('unknown shared stick resolution in backup')
 
 
 def _is_g7_semantic(data):
