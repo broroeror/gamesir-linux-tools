@@ -264,6 +264,23 @@ Afterwards **Deadband** is in your app launcher (or run `deadband`). To remove
 it, run `./uninstall.sh`. Upgrading from the old `gamesir-cyclone2` install?
 `install.sh` cleans it up, and your settings carry over on first run.
 
+### From source with uv
+
+With [uv](https://docs.astral.sh/uv/) installed (plus your distro's
+`libusb-1.0` runtime), run it straight from a checkout:
+
+```sh
+git clone https://github.com/broroeror/gamesir-linux-tools.git
+cd gamesir-linux-tools
+uv run deadband.py            # first run creates .venv from uv.lock
+```
+
+The PyPI `hidapi` wheel includes the hidraw backend, so nothing is compiled.
+`uv run deadband.py --doctor` checks the setup. To run the tests, use
+`uv run python -m unittest discover -s tests` and `uv run python smoke_test.py`.
+Controller access still needs the udev rule described under
+[Running](#running).
+
 ### AppImage
 
 To build a portable AppImage that bundles Python, PySide6, hidapi and libusb
