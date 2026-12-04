@@ -6,8 +6,8 @@
 
 A Linux GUI for gaming input devices, driven over each device's vendor (hidraw)
 interface (or vendor-class USB for the G7 Pro, G7 SE and Kaleid). Currently
-supports the **GameSir Cyclone 2**, **G7 Pro**, **G7 Pro 8K PC**, **G7 SE**
-and **Tarantula Pro 8K** controllers, the **GameSir Kaleid** (lighting only) and the
+supports the **GameSir Cyclone 2**, **G7 Pro**, **G7 Pro 8K PC**, **G7 SE**,
+**Nova 2 Lite** and **Tarantula Pro 8K** controllers, the **GameSir Kaleid** (lighting only) and the
 **Logitech G502 X LIGHTSPEED** mouse (see Tested hardware); the protocol modules are per-vendor
 (`vendors/gamesir`, `vendors/logitech`), so other manufacturers can be added
 alongside.
@@ -73,13 +73,13 @@ theme; click it (or the caption link) to step through them one at a time:
   <em><a href="docs/screenshots/README.md">Browse the screenshot tour ▶</a></em>
 </p>
 
-**Version:** `0.8.0-dev` — Deadband: multi-device (Cyclone 2 + G7 Pro + G7 SE +
-G7 Pro 8K PC + Tarantula Pro 8K + Kaleid controllers, G502 X mouse), the full Qt/QML app (lighting + keyframe editor,
+**Version:** `0.8.0` — Deadband: multi-device (Cyclone 2 + G7 Pro + G7 SE +
+G7 Pro 8K PC + Tarantula Pro 8K + Nova 2 Lite + Kaleid controllers, G502 X mouse), the full Qt/QML app (lighting + keyframe editor,
 config editor, remaps, macros, backup/restore), built-in diagnostics,
 one-command install, an [AUR package](https://aur.archlinux.org/packages/deadband-git),
 and a [community NixOS flake](https://codeberg.org/Epaphroditus/gamesir-linux-tools-nix).
 Tracks `main` (the AUR `-git` package builds from the latest commit); last tagged
-snapshot is `v0.7.0`.
+snapshot is `v0.8.0`.
 **Going deeper?** The **[Manual](MANUAL.md)** is the user guide — how to use each
 feature, troubleshooting & recovery, and an FAQ. **[RESEARCH.md](docs/RESEARCH.md)** is the
 developer side — protocol, architecture, the diagnostic tools, and per-controller
@@ -160,6 +160,15 @@ can't positively identify. Fork it and customize it however you like.
 >
 > Not the **T4 Kaleid** (`3537:1004`), which is a different, older product; see
 > the note below.
+>
+> The **Nova 2 Lite** (`3537:100f` wired, `3537:1098` on its 2.4 GHz receiver) was
+> contributed by [@ry2x](https://github.com/ry2x) and verified on their pad:
+> button remaps to other gamepad buttons, stick deadzones, anti-deadzone, curve
+> and trajectory, trigger deadzones and hair trigger, vibration, the D-pad
+> options and Backup & Restore. The status bar shows its battery level, or
+> "Charging" while it charges, since the pad doesn't report a level then. It
+> speaks its own protocol on vendor page `0xFF7A`, and Deadband checks its device
+> info before writing anything.
 >
 > The G7 Pro ships in editions that differ only by USB product ID. The
 > **Zenless Zone Zero** edition (`3537:105d` wired, `3537:105e` dongle) was
@@ -434,7 +443,8 @@ everything it does is **reversible** and stays **on your machine**. The specific
   [@sinchrotron](https://github.com/sinchrotron)), White Trimode (`1003`/`1004`) and
   Zenless Zone Zero (`105d`/`105e`, [@henryford](https://github.com/henryford)) and a
   black and yellow edition (`106a`/`106b`, [@ostheimm](https://github.com/ostheimm)).
-  The G7 Pro 8K PC Royal2 and Championship editions were added by their owners.
+  The G7 Pro 8K PC Royal2 and Championship editions were added by their owners,
+  and the Nova 2 Lite by [@ry2x](https://github.com/ry2x).
   Treat anything not listed as unproven and use it at your own risk.
 
 ## How it works

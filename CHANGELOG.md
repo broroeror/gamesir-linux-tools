@@ -7,9 +7,28 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-04
+
 ### Added
-- **G7 Pro 8K PC stick resolution:** choose 8–12 bits for both sticks on the
-  Sticks page. Tested on the Royal2 Edition through its receiver (#61).
+- **GameSir Nova 2 Lite**, wired (`3537:100f`) and on its 2.4 GHz receiver
+  (`3537:1098`): button remaps, sticks (deadzones, anti-deadzone, curve,
+  trajectory), triggers (deadzones, hair trigger), vibration, the D-pad options,
+  Backup & Restore, and the battery level, or "Charging" while it charges, since
+  the pad doesn't report a level then. Contributed and hardware-tested by
+  [@ry2x](https://github.com/ry2x) (#39, #76), with battery reports from
+  [@Arcitec](https://github.com/Arcitec) (#74) and testing by
+  [@sxdot](https://github.com/sxdot) (#58).
+- **Key combos** for remaps on the Cyclone 2, G7 Pro 8K PC and Tarantula Pro 8K
+  (its LT and RT included): hold up to two of Ctrl, Shift, Alt and Win with a key,
+  such as Win + Left (#30). Combos set in GameSir's app now show their full name
+  instead of only the first key.
+- **G7 Pro 8K PC stick resolution:** 8 to 12 bits, one setting for both sticks,
+  the same as in GameSir's app. Contributed by
+  [@Crithane](https://github.com/Crithane), tested on a Royal2 receiver and a
+  wired Nioh edition (#61, #81).
+- **G7 Pro sleep timer** on the Device tab: how long the controller waits,
+  unused, before turning itself off (1, 5, 10 or 20 minutes). Included in
+  backups. Found by [@henryford](https://github.com/henryford) (#56).
 - **New G7 Pro editions work without an update.** An ID Deadband doesn't know that
   names itself "GameSir-G7 Pro" is tried as an *untested edition*: settings appear
   only once the controller answers, every save is read back, and a controller that
@@ -17,25 +36,31 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   rule grants access to G7 Pros by name. Idea and read-only test by
   [@sinchrotron](https://github.com/sinchrotron) (#72).
 - **G7 Pro black and yellow edition** (`3537:106a` wired, `106b` dongle), tested by
-  its owner (#71). The udev rule gains both.
-- **Key combos** for remaps on the Cyclone 2, G7 Pro 8K PC and Tarantula Pro 8K:
-  hold up to two of Ctrl, Shift, Alt and Win with a key, such as Win + Left
-  (#30). Combos set in GameSir's app now show their full name instead of only
-  the first key.
-
-- **G7 Pro sleep timer** on the Device tab: how long the controller waits,
-  unused, before turning itself off (1, 5, 10 or 20 minutes). Included in
-  backups. Found by [@henryford](https://github.com/henryford) (#56).
-
+  its owner [@ostheimm](https://github.com/ostheimm) (#71).
 - **G502 X macros that repeat until stopped.** The Macros tab's **Playback**
   choice is now Once, While held, or **Until stopped**: one press starts the
   macro, and a button you set to the new **Stop macros** action ends it. It's
   stored on the mouse, so it works with Deadband closed.
-
 - **Start at login and keep running in the tray**, both off by default, under
   Settings → Startup and tray. Closing the window to the tray hands any
   controller being configured back to games. `deadband --tray` starts straight
   into the tray.
+- **Running from source with uv** (`uv run deadband.py`), by
+  [@simonstratmann](https://github.com/simonstratmann) (#82).
+
+### Changed
+- **The G7 Pro 8K PC's plain-HID mode (`10b8`) names the exact kernel fix** for
+  the cable (`1034`) and the receiver (`1035`), and the Manual explains adding it
+  next to kernel settings you already have. By
+  [@simonstratmann](https://github.com/simonstratmann) (#82).
+- **The taskbar shows Deadband's own icon** on Wayland instead of a generic one.
+  By [@Sauwn](https://github.com/Sauwn) (#69).
+- **AUR `-git` versions include the latest release tag.** By
+  [@sinchrotron](https://github.com/sinchrotron) (#67).
+- **`--doctor` compares the udev rules themselves** instead of the file's bytes,
+  so a comment or line ending no longer reads as "OUTDATED"; it names any rules
+  that are missing (#74).
+- The README explains how to keep the community Nix flake current (#83).
 
 ### Fixed
 - **G7 Pro dongle with its controller off.** Some dongles stay connected when
@@ -43,11 +68,6 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   only time out on Save. It now says the controller isn't answering, holds Save,
   and keeps your changes until the controller is back. Reported by
   [@henryford](https://github.com/henryford) (#56).
-- **Nova 2 Lite battery always read 100%.** The level is read from the right
-  byte now, so the receiver shows the real percentage. While charging the pad
-  doesn't report its level, so the header shows "Charging" instead of a made-up
-  100%. Fix and measurements by [@ry2x](https://github.com/ry2x), reported by
-  [@Arcitec](https://github.com/Arcitec) (#74, #76).
 - **Motion activation buttons ignored clicks** on pads that store an empty
   activation slot as `0x00` rather than `0xFF`: every slot looked taken.
   Reported by [@jonwade92](https://github.com/jonwade92) (#78).
@@ -55,9 +75,6 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   unset (`0xFF`). Deadband now shows the rate the mouse is actually running at,
   and leaves that byte alone unless you pick a rate. Reported by
   [@EugenioBuffo](https://github.com/EugenioBuffo) (#77).
-- **`--doctor` no longer calls a udev rule "OUTDATED" over a comment or a line
-  ending.** It compares the rules themselves and names any that are missing,
-  such as `missing 2 rules from this version (3537:106a, 3537:106b)` (#74).
 
 ## [0.7.0] — 2026-11-13
 
