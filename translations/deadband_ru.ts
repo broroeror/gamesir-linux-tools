@@ -635,7 +635,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+14"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+226"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+241"/>
         <source>Sequence</source>
         <translation>Последовательность</translation>
     </message>
@@ -657,7 +657,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+15"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+144"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+200"/>
         <source>Step </source>
         <translation>Шаг </translation>
     </message>
@@ -669,7 +669,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="-71"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="-127"/>
         <location filename="../qml/App/Theme.qml" line="+95"/>
         <source>Button</source>
         <translation>Кнопка</translation>
@@ -691,7 +691,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+190"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+246"/>
         <source>Duplicate</source>
         <translation>Дублировать</translation>
     </message>
@@ -1022,37 +1022,37 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Назначить клавишу</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="-467"/>
-        <location line="+381"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="-535"/>
+        <location line="+449"/>
         <source>Left Click</source>
         <translation>Левая кнопка</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-449"/>
+        <location line="+449"/>
         <source>Right Click</source>
         <translation>Правая кнопка</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-449"/>
+        <location line="+449"/>
         <source>Middle Click</source>
         <translation>Средняя кнопка</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-449"/>
+        <location line="+449"/>
         <source>Back</source>
         <translation>Назад</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-449"/>
+        <location line="+449"/>
         <source>Forward</source>
         <translation>Вперёд</translation>
     </message>
     <message>
-        <location line="-297"/>
+        <location line="-353"/>
         <source>Mouse </source>
         <translation>Мышь </translation>
     </message>
@@ -1063,12 +1063,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+271"/>
+        <location line="+327"/>
         <source>Media</source>
         <translation>Мультимедиа</translation>
     </message>
     <message>
-        <location line="-156"/>
+        <location line="-212"/>
         <source>⏺ Record</source>
         <translation>⏺ Запись</translation>
     </message>
@@ -1098,12 +1098,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>  ·  запускает макрос</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Repeat while held</source>
-        <translation>Повторять при удержании</translation>
-    </message>
-    <message>
-        <location line="+46"/>
+        <location line="+35"/>
         <source>♻ Free unused slots</source>
         <translation>♻ Освободить ненужные слоты</translation>
     </message>
@@ -1113,7 +1108,52 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Очищает сохранённые макросы без назначений, оставшиеся после редактирования.</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+11"/>
+        <source>Playback</source>
+        <translation>Воспроизведение</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Once</source>
+        <translation>Один раз</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>While held</source>
+        <translation>Пока зажата</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Until stopped</source>
+        <translation>До остановки</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Repeats for as long as you hold the button.</source>
+        <translation>Повторяется, пока вы держите кнопку.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Plays once per press.</source>
+        <translation>Воспроизводится один раз за нажатие.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Repeats after one press until you press a button set to Stop macros. Pick that button here. Turning the mouse off also stops it.</source>
+        <translation>Повторяется после одного нажатия, пока вы не нажмёте кнопку «Остановить макросы». Выберите эту кнопку здесь. Выключение мыши тоже его останавливает.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Stop with</source>
+        <translation>Остановить кнопкой</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>⚠ No button is set to Stop macros yet, so only turning the mouse off would stop this macro.</source>
+        <translation>⚠ Ни одной кнопке ещё не назначено «Остановить макросы», поэтому этот макрос остановит только выключение мыши.</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>Action</source>
         <translation>Действие</translation>
     </message>
@@ -1242,7 +1282,12 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Переключение DPI</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
+        <source>Stop macros</source>
+        <translation>Остановить макросы</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Mouse buttons</source>
         <translation>Кнопки мыши</translation>
     </message>

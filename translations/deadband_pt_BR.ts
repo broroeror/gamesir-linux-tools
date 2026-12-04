@@ -635,7 +635,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     </message>
     <message>
         <location line="+14"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+226"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+241"/>
         <source>Sequence</source>
         <translation>Sequência</translation>
     </message>
@@ -657,7 +657,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     </message>
     <message>
         <location line="+15"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+144"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+200"/>
         <source>Step </source>
         <translation>Etapa </translation>
     </message>
@@ -669,7 +669,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="-71"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="-127"/>
         <location filename="../qml/App/Theme.qml" line="+95"/>
         <source>Button</source>
         <translation>Botão</translation>
@@ -691,7 +691,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+190"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+246"/>
         <source>Duplicate</source>
         <translation>Duplicar</translation>
     </message>
@@ -1022,37 +1022,37 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>Atribuir uma tecla</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="-467"/>
-        <location line="+381"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="-535"/>
+        <location line="+449"/>
         <source>Left Click</source>
         <translation>Clique esquerdo</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-449"/>
+        <location line="+449"/>
         <source>Right Click</source>
         <translation>Clique direito</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-449"/>
+        <location line="+449"/>
         <source>Middle Click</source>
         <translation>Clique do meio</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-449"/>
+        <location line="+449"/>
         <source>Back</source>
         <translation>Voltar</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-449"/>
+        <location line="+449"/>
         <source>Forward</source>
         <translation>Avançar</translation>
     </message>
     <message>
-        <location line="-297"/>
+        <location line="-353"/>
         <source>Mouse </source>
         <translation>Mouse </translation>
     </message>
@@ -1063,12 +1063,12 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     </message>
     <message>
         <location line="+1"/>
-        <location line="+271"/>
+        <location line="+327"/>
         <source>Media</source>
         <translation>Mídia</translation>
     </message>
     <message>
-        <location line="-156"/>
+        <location line="-212"/>
         <source>⏺ Record</source>
         <translation>⏺ Gravar</translation>
     </message>
@@ -1098,12 +1098,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>  ·  executa uma macro</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Repeat while held</source>
-        <translation>Repetir enquanto segurado</translation>
-    </message>
-    <message>
-        <location line="+46"/>
+        <location line="+35"/>
         <source>♻ Free unused slots</source>
         <translation>♻ Liberar espaços sem uso</translation>
     </message>
@@ -1113,7 +1108,52 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>Limpa macros armazenadas sem atribuição (a edição pode deixar macros órfãs).</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+11"/>
+        <source>Playback</source>
+        <translation>Reprodução</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Once</source>
+        <translation>Uma vez</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>While held</source>
+        <translation>Enquanto pressionado</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Until stopped</source>
+        <translation>Até parar</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Repeats for as long as you hold the button.</source>
+        <translation>Repete enquanto você mantiver o botão pressionado.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Plays once per press.</source>
+        <translation>Toca uma vez por clique.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Repeats after one press until you press a button set to Stop macros. Pick that button here. Turning the mouse off also stops it.</source>
+        <translation>Repete após um clique até você pressionar um botão definido como “Parar macros”. Escolha esse botão aqui. Desligar o mouse também a interrompe.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Stop with</source>
+        <translation>Parar com</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>⚠ No button is set to Stop macros yet, so only turning the mouse off would stop this macro.</source>
+        <translation>⚠ Nenhum botão está definido como “Parar macros”, então só desligar o mouse interromperia esta macro.</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>Action</source>
         <translation>Ação</translation>
     </message>
@@ -1242,7 +1282,12 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>Alternar DPI</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
+        <source>Stop macros</source>
+        <translation>Parar macros</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Mouse buttons</source>
         <translation>Botões do mouse</translation>
     </message>

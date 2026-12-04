@@ -635,7 +635,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
     </message>
     <message>
         <location line="+14"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+226"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+241"/>
         <source>Sequence</source>
         <translation>Secuencia</translation>
     </message>
@@ -657,7 +657,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
     </message>
     <message>
         <location line="+15"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+144"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+200"/>
         <source>Step </source>
         <translation>Paso </translation>
     </message>
@@ -669,7 +669,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="-71"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="-127"/>
         <location filename="../qml/App/Theme.qml" line="+95"/>
         <source>Button</source>
         <translation>Botón</translation>
@@ -691,7 +691,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+190"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+246"/>
         <source>Duplicate</source>
         <translation>Duplicar</translation>
     </message>
@@ -1022,37 +1022,37 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
         <translation>Asignar una tecla</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="-467"/>
-        <location line="+381"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="-535"/>
+        <location line="+449"/>
         <source>Left Click</source>
         <translation>Clic izquierdo</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-449"/>
+        <location line="+449"/>
         <source>Right Click</source>
         <translation>Clic derecho</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-449"/>
+        <location line="+449"/>
         <source>Middle Click</source>
         <translation>Clic central</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-449"/>
+        <location line="+449"/>
         <source>Back</source>
         <translation>Atrás</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-449"/>
+        <location line="+449"/>
         <source>Forward</source>
         <translation>Adelante</translation>
     </message>
     <message>
-        <location line="-297"/>
+        <location line="-353"/>
         <source>Mouse </source>
         <translation>Ratón </translation>
     </message>
@@ -1063,12 +1063,12 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+271"/>
+        <location line="+327"/>
         <source>Media</source>
         <translation>Multimedia</translation>
     </message>
     <message>
-        <location line="-156"/>
+        <location line="-212"/>
         <source>⏺ Record</source>
         <translation>⏺ Grabar</translation>
     </message>
@@ -1098,12 +1098,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
         <translation>  ·  ejecuta una macro</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Repeat while held</source>
-        <translation>Repetir al mantener</translation>
-    </message>
-    <message>
-        <location line="+46"/>
+        <location line="+35"/>
         <source>♻ Free unused slots</source>
         <translation>♻ Liberar espacios sin usar</translation>
     </message>
@@ -1113,7 +1108,52 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
         <translation>Borra macros guardadas sin asignación (la edición puede dejar macros huérfanas).</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+11"/>
+        <source>Playback</source>
+        <translation>Reproducción</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Once</source>
+        <translation>Una vez</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>While held</source>
+        <translation>Mientras se mantiene</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Until stopped</source>
+        <translation>Hasta detenerla</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Repeats for as long as you hold the button.</source>
+        <translation>Se repite mientras mantengas pulsado el botón.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Plays once per press.</source>
+        <translation>Se reproduce una vez por pulsación.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Repeats after one press until you press a button set to Stop macros. Pick that button here. Turning the mouse off also stops it.</source>
+        <translation>Se repite tras una pulsación hasta que pulses un botón asignado a «Detener macros». Elige ese botón aquí. Apagar el ratón también la detiene.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Stop with</source>
+        <translation>Detener con</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>⚠ No button is set to Stop macros yet, so only turning the mouse off would stop this macro.</source>
+        <translation>⚠ Ningún botón tiene asignado «Detener macros», así que solo apagar el ratón detendría esta macro.</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>Action</source>
         <translation>Acción</translation>
     </message>
@@ -1242,7 +1282,12 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
         <translation>Alternar DPI</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
+        <source>Stop macros</source>
+        <translation>Detener macros</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Mouse buttons</source>
         <translation>Botones del ratón</translation>
     </message>

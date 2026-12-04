@@ -156,6 +156,12 @@ class Button:
         return cls.function_(0x07, param=0x00)
 
     @classmethod
+    def stop_macros(cls):
+        # 'stop all macros': behaviour nibble 0x2, no operand. Proven on a G502 X
+        # (2026-12-04): it ends a REPEAT_FOREVER macro running on another button.
+        return cls.decode(bytes([BEHAVIOR_MACRO_STOP_ALL << 4, 0x00, 0x00, 0x00]))
+
+    @classmethod
     def gshift_trigger(cls):
         # G-Shift activation button; param 0xFF matches tilt/cycle — VERIFY on device
         return cls.function_(0x0B, param=0xFF)

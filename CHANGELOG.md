@@ -27,6 +27,11 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   unused, before turning itself off (1, 5, 10 or 20 minutes). Included in
   backups. Found by [@henryford](https://github.com/henryford) (#56).
 
+- **G502 X macros that repeat until stopped.** The Macros tab's **Playback**
+  choice is now Once, While held, or **Until stopped**: one press starts the
+  macro, and a button you set to the new **Stop macros** action ends it. It's
+  stored on the mouse, so it works with Deadband closed.
+
 ### Fixed
 - **G7 Pro dongle with its controller off.** Some dongles stay connected when
   their controller turns off or sleeps, so Deadband offered settings that could

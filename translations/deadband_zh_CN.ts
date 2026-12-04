@@ -635,7 +635,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+14"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+226"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+241"/>
         <source>Sequence</source>
         <translation>序列</translation>
     </message>
@@ -657,7 +657,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+15"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+144"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+200"/>
         <source>Step </source>
         <translation>步骤 </translation>
     </message>
@@ -669,7 +669,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="-71"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="-127"/>
         <location filename="../qml/App/Theme.qml" line="+95"/>
         <source>Button</source>
         <translation>按键</translation>
@@ -691,7 +691,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+190"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+246"/>
         <source>Duplicate</source>
         <translation>复制步骤</translation>
     </message>
@@ -1022,37 +1022,37 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>分配按键</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="-467"/>
-        <location line="+381"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="-535"/>
+        <location line="+449"/>
         <source>Left Click</source>
         <translation>左键</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-449"/>
+        <location line="+449"/>
         <source>Right Click</source>
         <translation>右键</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-449"/>
+        <location line="+449"/>
         <source>Middle Click</source>
         <translation>中键</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-449"/>
+        <location line="+449"/>
         <source>Back</source>
         <translation>后退</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-449"/>
+        <location line="+449"/>
         <source>Forward</source>
         <translation>前进</translation>
     </message>
     <message>
-        <location line="-297"/>
+        <location line="-353"/>
         <source>Mouse </source>
         <translation>鼠标 </translation>
     </message>
@@ -1063,12 +1063,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+271"/>
+        <location line="+327"/>
         <source>Media</source>
         <translation>媒体</translation>
     </message>
     <message>
-        <location line="-156"/>
+        <location line="-212"/>
         <source>⏺ Record</source>
         <translation>⏺ 录制</translation>
     </message>
@@ -1098,12 +1098,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>  ·  运行宏</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Repeat while held</source>
-        <translation>按住时重复</translation>
-    </message>
-    <message>
-        <location line="+46"/>
+        <location line="+35"/>
         <source>♻ Free unused slots</source>
         <translation>♻ 清除未使用槽位</translation>
     </message>
@@ -1113,7 +1108,52 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>清除未被引用的已保存宏（编辑后可能留有孤立宏）。</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+11"/>
+        <source>Playback</source>
+        <translation>播放方式</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Once</source>
+        <translation>一次</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>While held</source>
+        <translation>按住时</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Until stopped</source>
+        <translation>直到停止</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Repeats for as long as you hold the button.</source>
+        <translation>按住按键期间重复执行。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Plays once per press.</source>
+        <translation>每按一次执行一次。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Repeats after one press until you press a button set to Stop macros. Pick that button here. Turning the mouse off also stops it.</source>
+        <translation>按一次后重复执行，直到按下设为“停止宏”的按键。请在此选择该按键。关闭鼠标也会停止。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Stop with</source>
+        <translation>停止按键</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>⚠ No button is set to Stop macros yet, so only turning the mouse off would stop this macro.</source>
+        <translation>⚠ 尚无按键设为“停止宏”，只有关闭鼠标才能停止此宏。</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>Action</source>
         <translation>动作</translation>
     </message>
@@ -1242,7 +1282,12 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>循环 DPI</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
+        <source>Stop macros</source>
+        <translation>停止宏</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Mouse buttons</source>
         <translation>鼠标按键</translation>
     </message>

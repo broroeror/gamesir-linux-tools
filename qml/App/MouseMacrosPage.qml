@@ -5,17 +5,20 @@ import App 1.0
 
 // Mouse macros tab, modelled on the controller MacroPage. LEFT: the sequence with a
 // generic "+ Add event" (+ ⏺ Record). RIGHT: a dense grouped button picker (which
-// button's macro, Repeat toggle in its header) and — always visible, greyed until a
+// button's macro) and — always visible, greyed until a
 // step is selected — the step editor, where you choose WHAT the step does
 // (Key / Click / Scroll / Media / Text) and its target inline (the keyboard is a
-// popout to keep the panel clean). Everything sits in a FitScroll so the panels fit
+// popout to keep the panel clean). A Playback card picks Once / While held /
+// Toggle; Toggle needs another button set to Stop macros, since the mouse can't
+// stop a repeating macro from the button that started it (G HUB's one-button
+// toggle runs on the PC). Everything sits in a FitScroll so the panels fit
 // the window; edits stage the macro on that button (debounced) into the shared queue.
 Item {
     id: page
 
     property int btn: -1
     property var steps: []
-    property bool repeat: false
+    property string mode: "once"     // once | hold (while held) | toggle (until Stop macros)
     property real speed: 1.0        // playback multiplier, higher = faster
     property int sel: -1
     property var clip: null
@@ -41,7 +44,7 @@ Item {
         if (!(m && m.steps) && page.btn >= 0) m = mouse.savedMacro(page.btn)
         page.unreadable = !!(m && m.unreadable)
         page.steps = (m && m.steps) ? m.steps.map(function (s) { return Object.assign({}, s) }) : []
-        page.repeat = m && m.repeat === true
+        page.mode = (m && m.mode) ? m.mode : ((m && m.repeat === true) ? "hold" : "once")
         page.speed = (m && m.speed) ? m.speed : 1.0
         page.sel = page.steps.length ? 0 : -1
     }
@@ -64,7 +67,7 @@ Item {
     function restage() {
         if (page.btn < 0) return
         if (page.steps.length)
-            mouse.stageMacro(page.btn, JSON.stringify({ steps: page.steps, repeat: page.repeat,
+            mouse.stageMacro(page.btn, JSON.stringify({ steps: page.steps, mode: page.mode,
                                                         speed: page.speed }))
         else
             mouse.unstageItem("macro:" + page.btn)
@@ -77,6 +80,18 @@ Item {
         if (page.sel >= a.length) page.sel = a.length - 1
         stageTimer.restart()
     }
+    // the button that stops a Toggle macro: one set to Stop macros, staged or saved
+    function isStopButton(i) {
+        return mouse.pending["default:" + i] === "Stop macros"
+               || (mouse.pending["default:" + i] === undefined && mouse.bindings[String(i)] === "Stop macros")
+    }
+    readonly property bool hasStopButton: {
+        var _deps = [mouse.pending, mouse.bindings]
+        for (var j = 0; j < mouse.buttonList.length; j++)
+            if (page.isStopButton(mouse.buttonList[j].index)) return true
+        return false
+    }
+
     function setField(i, key, val) { if (i >= 0 && i < page.steps.length) { page.steps[i][key] = val; touch() } }
     function setMedia(i, code, name) { if (i >= 0) { page.steps[i].code = code; page.steps[i].name = name; touch() } }
     function setType(i, t) {
@@ -300,28 +315,13 @@ Item {
                     Layout.fillWidth: true; Layout.alignment: Qt.AlignTop
                     spacing: 12
 
-                    // dense grouped button picker; Repeat toggle sits in the header
+                    // dense grouped button picker
                     Card {
                         title: qsTranslate("UI", "Button")
                         Layout.fillWidth: true
                         spacing: 5
                         headerValue: (mouse.macroSlotsFree >= 0 ? mouse.macroSlotsFree + qsTranslate("UI", " slots free") : "")
                                      + (page.committedMacro ? qsTranslate("UI", "  ·  runs a macro") : "")
-                        headerRight: Component {
-                            Row {
-                                spacing: 8
-                                Text { text: qsTranslate("UI", "Repeat while held"); color: Theme.textDim
-                                       anchors.verticalCenter: parent.verticalCenter
-                                       font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
-                                ToggleSwitch {
-                                    id: repToggle
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    checked: page.repeat
-                                    onToggled: { page.repeat = repToggle.checked; page.touch() }
-                                    Connections { target: page; function onRepeatChanged() { repToggle.checked = page.repeat } }
-                                }
-                            }
-                        }
                         Repeater {
                             model: mouse.buttonGroups
                             delegate: RowLayout {
@@ -368,6 +368,77 @@ Item {
                                 color: Theme.textFaint
                                 font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
                             }
+                        }
+                    }
+
+                    // how the macro plays. Toggle needs a second button set to Stop
+                    // macros: the mouse can't stop a repeating macro from the button
+                    // that started it (measured on a G502 X).
+                    Card {
+                        title: qsTranslate("UI", "Playback")
+                        Layout.fillWidth: true
+                        spacing: 6
+                        Flow {
+                            width: parent.width; spacing: 6
+                            Repeater {
+                                model: [["once", qsTranslate("UI", "Once")],
+                                        ["hold", qsTranslate("UI", "While held")],
+                                        ["toggle", qsTranslate("UI", "Until stopped")]]
+                                delegate: PillButton {
+                                    required property var modelData
+                                    label: modelData[1]
+                                    highlight: page.mode === modelData[0]
+                                    onClicked: { page.mode = modelData[0]; page.touch() }
+                                }
+                            }
+                        }
+                        Text {
+                            width: parent.width; wrapMode: Text.WordWrap
+                            visible: page.mode !== "toggle"
+                            text: page.mode === "hold"
+                                  ? qsTranslate("UI", "Repeats for as long as you hold the button.")
+                                  : qsTranslate("UI", "Plays once per press.")
+                            color: Theme.textFaint
+                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                        }
+                        Text {
+                            width: parent.width; wrapMode: Text.WordWrap
+                            visible: page.mode === "toggle"
+                            text: qsTranslate("UI", "Repeats after one press until you press a button set to Stop macros. Pick that button here. Turning the mouse off also stops it.")
+                            color: Theme.textFaint
+                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                        }
+                        RowLayout {
+                            visible: page.mode === "toggle"
+                            width: parent.width; spacing: 8
+                            Text {
+                                text: qsTranslate("UI", "Stop with"); color: Theme.textFaint
+                                Layout.preferredWidth: 52; Layout.alignment: Qt.AlignTop | Qt.AlignLeft
+                                topPadding: 6
+                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                            }
+                            Flow {
+                                Layout.fillWidth: true; spacing: 6
+                                Repeater {
+                                    model: mouse.buttonList
+                                    delegate: PillButton {
+                                        required property var modelData
+                                        // never the left button: that would leave no way to click
+                                        visible: modelData.index !== page.btn && modelData.index !== 0
+                                        label: modelData.name
+                                        highlight: { var _deps = [mouse.pending, mouse.bindings]
+                                                     return page.isStopButton(modelData.index) }
+                                        onClicked: mouse.stage("default", modelData.index, "stop-macros")
+                                    }
+                                }
+                            }
+                        }
+                        Text {
+                            width: parent.width; wrapMode: Text.WordWrap
+                            visible: page.mode === "toggle" && !page.hasStopButton
+                            text: qsTranslate("UI", "⚠ No button is set to Stop macros yet, so only turning the mouse off would stop this macro.")
+                            color: Theme.warn
+                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
                         }
                     }
 

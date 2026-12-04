@@ -16,7 +16,7 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__)))))
-from vendors.logitech import config, onboard, remap   # noqa: E402
+from vendors.logitech import config, macros, onboard, remap   # noqa: E402
 
 SIZE, NSEC, NPROF, NBTN = 255, 16, 5, 11
 INFO = {'sector_size': SIZE, 'sector_count': NSEC, 'profile_count': NPROF,
@@ -364,6 +364,44 @@ def main():
     saved = config.profile_bindings(dev, 1, SIZE)['macros'].get(3)
     check('profile_bindings returns the saved macro for the macros tab',
           ok and saved and [s.get('text') for s in saved['steps']] == ['saved'], msg)
+
+    # Playback modes. The G502 X can't stop a REPEAT_FOREVER macro from the
+    # button that started it, but a 'stop all macros' button does (2026-12-04).
+    key = [{'t': 'key', 'combo': 'f24', 'hold': 0, 'delay': 150}]
+    tails = {mode: config.build_macro_body({'steps': key, 'mode': mode})[-2:]
+             for mode in config.MACRO_MODES}
+    check('once / while held / until stopped end in END / 02 END / 03 END',
+          tails['hold'] == b'\x02\xff' and tails['toggle'] == b'\x03\xff'
+          and tails['once'][-1] == 0xff and tails['once'][0] not in (0x02, 0x03), tails)
+    check('an old {"repeat": true} macro still builds as while-held',
+          config.build_macro_body({'steps': key, 'repeat': True})
+          == config.build_macro_body({'steps': key, 'mode': 'hold'}))
+    try:
+        config.build_macro_body({'steps': key, 'mode': 'sometimes'})
+        bad_mode_refused = False
+    except ValueError:
+        bad_mode_refused = True
+    check('an unknown playback mode is refused', bad_mode_refused)
+    for mode in config.MACRO_MODES:
+        body = config.build_macro_body({'steps': key, 'mode': mode})
+        back = config.steps_from_ops([op for op in macros.walk(body, 0) if op[0] != 'end'])
+        check(f'a saved "{mode}" macro reads back as "{mode}"',
+              back is not None and back['mode'] == mode
+              and back['repeat'] == (mode == 'hold'), back)
+    stop = config.binding_from_spec('stop-macros')
+    check('"Stop macros" is 20 00 00 00 and named so',
+          stop.raw == bytes([0x20, 0, 0, 0]) and config.friendly_binding(stop) == 'Stop macros')
+    dev = FakeMouse()
+    ok, msg = config.apply_edits(dev, INFO, HEADERS, 1,
+                                 button_changes={3: stop},
+                                 macro_changes={5: {'steps': key, 'mode': 'toggle'}})
+    saved = onboard.OnboardProfile.decode(dev.read_sector(1, SIZE))
+    check('a macro until stopped saves together with its stop button',
+          ok and saved.buttons[3].raw == bytes([0x20, 0, 0, 0])
+          and saved.buttons[5].kind == 'macro', msg)
+    check('the stop button is not mistaken for a macro reference',
+          all(s >= 6 for s, _a in [(b.macro_sector, b.macro_address)
+                                   for b in saved.buttons if b.kind == 'macro']))
 
     # #77: G HUB leaves 0xFF in the rate byte; that is "not set", not 4 Hz
     unset = make_profile('U')

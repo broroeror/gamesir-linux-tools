@@ -187,7 +187,8 @@ the controls disabled while it runs.
 
 Pick a button on the left, assign it on the right. Targets are the mouse buttons
 (M1–M5), a keyboard key or combination, the DPI controls (up, down, cycle, and
-**Sniper**, the hold-to-drop-DPI button), or **Disabled**.
+**Sniper**, the hold-to-drop-DPI button), **Stop macros** (ends a macro set to
+play until stopped), or **Disabled**.
 
 **G-Shift** is a second layer: hold a button assigned as the G-Shift trigger and
 every other button uses its G-Shift binding instead. Switch between **Default** and
@@ -212,8 +213,21 @@ Assign a multi-step macro to any button. Build one with **+ Add event**, or pres
 Each step is a key, a mouse click, a scroll, a media key, or a block of text, with
 its own **hold** and **delay** timings. **Speed** scales every timing on playback,
 which is useful because the mouse's macro engine spends a little time per step, so a
-recorded macro plays back slightly slower than you typed it. **Repeat while held**
-loops the macro until you release the button.
+recorded macro plays back slightly slower than you typed it.
+
+**Playback** sets how the macro runs:
+
+- **Once** — one run per press.
+- **While held** — repeats until you let go of the button.
+- **Until stopped** — repeats after one press until you press a button set to
+  **Stop macros**. Pick that button under **Stop with**; it's saved together with
+  the macro. Turning the mouse off stops it too.
+
+A second press of the same button doesn't stop a repeating macro. The mouse can't
+do that by itself: Logitech's software offers a one-button toggle only while it's
+running on the PC, and its onboard memory mode supports one-shot macros only.
+These playback modes are stored on the mouse, so they work with Deadband closed
+and on any computer.
 
 Macros live in the mouse's flash, which has room for **10** of them. Flash can't be
 rewritten in place, so changing a button's macro writes a new slot and strands the

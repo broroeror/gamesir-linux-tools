@@ -55,6 +55,8 @@ def friendly_binding(b):
         return 'G-Shift'
     if b.kind == 'macro':
         return 'Macro'
+    if b.behavior == onboard.BEHAVIOR_MACRO_STOP_ALL:
+        return 'Stop macros'
     if b.kind == 'unset':
         return 'unset'
     return b.detail
@@ -70,6 +72,26 @@ def friendly_binding(b):
 #   {'t':'text',  'text':'hello',             'delay':30}  type a string (auto-shift)
 # mouse-button step labels (the action a step performs, named like the buttons)
 _CLICK_NAMES = {1: 'Left Click', 2: 'Right Click', 3: 'Middle Click', 4: 'Back', 5: 'Forward'}
+
+
+# How a macro plays: 'once' per press, 'hold' = repeat while the button is held
+# (REPEAT_UNTIL_RELEASE), 'toggle' = repeat from its press until a button bound
+# to "Stop macros" is pressed (REPEAT_FOREVER). A second press of the same button
+# does NOT stop it (measured on a G502 X); G HUB's one-button toggle runs on the
+# PC. Turning the mouse off also stops it. Older defs carry only
+# {'repeat': bool}, read as hold/once.
+MACRO_MODES = ('once', 'hold', 'toggle')
+
+
+def macro_mode(macrodef):
+    if not isinstance(macrodef, dict):
+        return 'once'
+    mode = macrodef.get('mode')
+    if mode in MACRO_MODES:
+        return mode
+    if mode is not None:
+        raise ValueError(f'unknown macro mode {mode!r}')
+    return 'hold' if macrodef.get('repeat') else 'once'
 
 
 def _macro_steps(macrodef):
@@ -161,8 +183,11 @@ def build_macro_body(macrodef):
         n += 1
     if n == 0:
         raise ValueError('macro has no steps')
-    if isinstance(macrodef, dict) and macrodef.get('repeat'):
+    mode = macro_mode(macrodef)
+    if mode == 'hold':
         m.repeat_until_release()          # loop while the button is held
+    elif mode == 'toggle':
+        m.repeat_forever()                # loop until the button is pressed again
     return m.build()
 
 
@@ -246,16 +271,17 @@ def read_macro_ops(dev, sector, address, size, max_sectors=8):
 
 def steps_from_ops(ops):
     """Opcodes -> a macro def build_macro_body would turn back into the same
-    bytes ({'steps', 'repeat'}), or None when the editor can't represent them."""
-    steps, i, repeat = [], 0, False
+    bytes ({'steps', 'mode', 'repeat'}), or None when the editor can't represent
+    them."""
+    steps, i, mode = [], 0, 'once'
 
     def ms_at(j):
         return (ops[j][1] << 8) | ops[j][2] if j < len(ops) and ops[j][0] == 'delay' else None
 
     while i < len(ops):
         name = ops[i][0]
-        if name == 'repeat-until-release' and i == len(ops) - 1:
-            repeat = True
+        if name in ('repeat-until-release', 'repeat-forever') and i == len(ops) - 1:
+            mode = 'hold' if name == 'repeat-until-release' else 'toggle'
             break
         if name in ('press', 'mouse-press'):
             j, hold = i + 1, ms_at(i + 1)
@@ -292,7 +318,7 @@ def steps_from_ops(ops):
         steps.append(step)
     if not steps:
         return None
-    return {'steps': _join_typing(steps), 'repeat': repeat}
+    return {'steps': _join_typing(steps), 'mode': mode, 'repeat': mode == 'hold'}
 
 
 def _join_typing(steps):
@@ -332,8 +358,7 @@ def macro_summary(macrodef):
     """Short human label for a whole macro def (chips / button preview)."""
     parts = [macro_step_label(s) for s in _macro_steps(macrodef)]
     label = ' · '.join(parts) or 'empty'
-    if isinstance(macrodef, dict) and macrodef.get('repeat'):
-        label += ' ⟳'
+    label += {'hold': ' ⟳', 'toggle': ' ⇄'}.get(macro_mode(macrodef), '')
     return label
 
 
