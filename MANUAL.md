@@ -262,12 +262,13 @@ dongle `3537:109c`. On the other controllers, use the Start / pause mode control
 
 Some controllers fail Linux's very first setup request in XInput mode and fall
 back to another mode within a second. In `dmesg` it reads
-`can't set config #1, error -71`, then the controller reappears under a different
-ID. Known so far:
+`can't set config #1, error -71` (on the G7 Pro 8K receiver, `error -110`), then
+the controller reappears under a different ID. Known so far:
 
 | Controller | XInput ID that fails | Falls back to |
 | --- | --- | --- |
 | G7 Pro 8K PC, newer plain black units (wired) | `3537:1034` | `3537:10b8` |
+| G7 Pro 8K PC, newer plain black units (receiver) | `3537:1035` | `3537:10b8` |
 | G7 SE, firmware 6.64 | `3537:10a0` | `3537:1082` |
 
 A kernel setting fixes it by making that first request the way Windows does. To
@@ -282,7 +283,13 @@ then unplug the controller, plug it back in and switch it to XInput (on the G7 P
 from the table for your controller; for several, separate them with commas
 (`3537:1034:r,3537:10a0:r`).
 
-To keep it, add `usbcore.quirks=3537:1034:r` to your kernel command line. Where
+Writing this file **replaces** the whole list. If
+`cat /sys/module/usbcore/parameters/quirks` already shows entries (for example
+from `usbcore.quirks=` on your kernel command line), keep them and add yours at
+the end, separated by a comma.
+
+To keep it, add `usbcore.quirks=3537:1034:r` to your kernel command line (or
+append `,3537:1034:r` to an existing `usbcore.quirks=` entry, since only one is used). Where
 that lives depends on your bootloader: for GRUB it's `GRUB_CMDLINE_LINUX_DEFAULT`
 in `/etc/default/grub` (then `sudo grub-mkconfig -o /boot/grub/grub.cfg`), for
 systemd-boot the `options` line in your entry under `/boot/loader/entries/`. Your

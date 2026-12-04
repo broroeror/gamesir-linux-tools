@@ -1,0 +1,18 @@
+[project]
+name = "deadband"
+version = "0.8.0.dev0"
+description = "Linux configuration app for GameSir controllers and Logitech mice"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+    "PySide6>=6.5",
+    # The PyPI wheels ship both the libusb `hid` module and a `hidraw` module;
+    # hidcompat prefers `hidraw`, which is the backend the app needs.
+    "hidapi>=0.14",
+]
+
+[tool.uv]
+# Flat layout of scripts run from the repo (deadband.py), not an installable
+# package: uv only manages the environment.
+package = false

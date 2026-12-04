@@ -1179,6 +1179,14 @@ class GamesirBridge(QObject):
             return ('Press M + Xbox to cycle the controller to Xbox mode, where '
                     'its lighting is editable. The other two modes work in games '
                     'but expose no configuration channel.')
+        if profiles.active() is profiles.G7_8K_HID:
+            # 10b8: its XInput identity (1034 wired, 1035 receiver) failed
+            # Linux's first setup request and it fell back here. The mode
+            # buttons alone can't fix that; the usbcore quirk `r` can (#44).
+            return ('G7 Pro 8K in plain-HID mode (3537:10b8). Hold View + Menu to '
+                    'switch to XInput; if it falls back here again, Linux needs the '
+                    'usbcore quirk 3537:1034:r (cable) or 3537:1035:r (receiver) '
+                    '(Manual → Troubleshooting).')
         if profiles.active() is profiles.TARANTULA_PRO_8K:
             return ('Not in PC/Xbox mode. Hold Home + X for 2 seconds (until the '
                     'light turns green) to switch to PC mode.')
