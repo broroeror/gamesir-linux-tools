@@ -224,6 +224,26 @@ with the hidraw backend. To try it without installing:
 nix run codeberg:Epaphroditus/gamesir-linux-tools-nix
 ```
 
+The flake builds Deadband from this repository at whatever version your
+`flake.lock` pinned when you added it, so `--doctor` reporting an old version
+means the lock needs a `nix flake update`. To follow a specific release
+instead, point the flake's `upstream-src` input at its tag (thanks to
+[@addy419](https://github.com/addy419), #83):
+
+```nix
+inputs = {
+  gamesir-upstream = {
+    url = "github:broroeror/gamesir-linux-tools/v0.7.0";   # the release you want
+    flake = false;
+  };
+  gamesir-linux-tools = {
+    url = "git+https://codeberg.org/Epaphroditus/gamesir-linux-tools-nix";
+    inputs.nixpkgs.follows = "nixpkgs";
+    inputs.upstream-src.follows = "gamesir-upstream";
+  };
+};
+```
+
 ### Any distro (installer script)
 
 > **SteamOS / Steam Deck:** skip step 1 and go straight to step 2 — don't use
