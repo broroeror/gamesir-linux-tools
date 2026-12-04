@@ -59,6 +59,11 @@ class DetectionTests(unittest.TestCase):
                 self.assertFalse(g7.is_candidate(pid, product))
         self.assertIsNone(profiles.detect_one(0x10f1, 'GameSir-T4 Kaleid'))
 
+    def test_tri_mode_dongle_is_configurable(self):
+        self.assertIs(profiles.detect_one(0x10c3, 'GameSir-G7 Pro'), profiles.G7_PRO)
+        self.assertIn(0x10c3, g7.CONFIG_PIDS)
+        self.assertFalse(g7.connection_kind(0x10c3))
+
     def test_black_yellow_edition_is_configurable(self):
         for pid, wired in ((0x106a, True), (0x106b, False)):
             self.assertIs(profiles.detect_one(pid, 'GameSir-G7 Pro'), profiles.G7_PRO)
