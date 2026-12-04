@@ -36,6 +36,11 @@
         <translation>在顶栏选择配置文件（1–4）以读取和编辑设置。</translation>
     </message>
     <message>
+        <location line="+9"/>
+        <source>Stick resolution (both sticks)</source>
+        <translation>摇杆分辨率（左右摇杆共用）</translation>
+    </message>
+    <message>
         <location filename="../qml/App/AxisSide.qml" line="+184"/>
         <location filename="../qml/App/MotionPage.qml" line="+371"/>
         <source>Deadzone</source>

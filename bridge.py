@@ -154,6 +154,7 @@ class GamesirBridge(QObject):
     controllersChanged = Signal()   # the set of connected controllers changed
     demoModeChanged = Signal()      # demo mode toggled on/off
     pollRateStateChanged = Signal()
+    stickResolutionChanged = Signal()
     backupBusyChanged = Signal()
     backupProgress = Signal(int, int)   # done, total
     backupStatus = Signal(bool, str)    # ok, message
@@ -169,6 +170,8 @@ class GamesirBridge(QObject):
                        self.controllerChanged, self.controllersChanged,
                        self.backupBusyChanged):
             signal.connect(self.pollRateStateChanged.emit)
+        for signal in (self.configLoaded, self.pendingChanged, self.controllerChanged):
+            signal.connect(self.stickResolutionChanged.emit)
         # Cached snapshots so we only emit when something actually changes
         # (avoids waking every QML binding 60x/s for nothing).
         self._input_sig = None
@@ -978,6 +981,9 @@ class GamesirBridge(QObject):
                     'intensity': blk[1] if len(blk) > 1 else 100,
                     'points': [list(pt) for pt in pts]}
         out = {}
+        resolution = vals.get(p.SHARED_STICK_RESOLUTION)
+        if resolution and resolution[0] in range(5):
+            out['stick_resolution'] = 12 - resolution[0]
         if p.ST_TRAJ is not None:  out['st_traj'] = cfg.enum_index(g(p.ST_TRAJ), cfg.TRAJ)
         if p.RS_TRAJ is not None:  out['rs_traj'] = cfg.enum_index(g(p.RS_TRAJ), cfg.TRAJ)
         def hair(side, addr):
@@ -2661,6 +2667,30 @@ class GamesirBridge(QObject):
         return out
 
     @Slot(int)
+    def setStickResolution(self, bits):
+        addr = self._prof.SHARED_STICK_RESOLUTION
+        edit = state.get('edit_profile') or state.get('profile')
+        loaded = self._config.get('stick_resolution')
+        if (addr is None or loaded is None or bits not in range(8, 13)
+                or self._backup_busy or self._loaded_profile != edit
+                or self._config_loading is not None or self._config_generation != control.generation()
+                or self._prof is not profiles.active()):
+            return
+        if bits == loaded:
+            if self._pending.pop((edit, addr), None) is not None:
+                self.pendingChanged.emit()
+            return
+        self._queue(addr, [12 - bits], 'Stick resolution (both sticks)', f'{bits}-bit')
+
+    @Property(int, notify=stickResolutionChanged)
+    def stickResolution(self):
+        edit = state.get('edit_profile') or state.get('profile')
+        pending = self._pending.get((edit, self._prof.SHARED_STICK_RESOLUTION))
+        if pending:
+            return 12 - pending['data'][0]
+        return self._config.get('stick_resolution', -1)
+
+    @Slot(int)
     def setPoll(self, index):
         if self._prof.POLL_RATE is None or not 0 <= index < len(self._prof.POLL_RATES):
             return
@@ -2935,6 +2965,8 @@ class GamesirBridge(QObject):
             self._config[self._addr_to_hair[addr - 2] + '_hair_max'] = data[0]
         elif addr == self._prof.POLL_RATE:
             self._config['poll'] = data[0]
+        elif addr == self._prof.SHARED_STICK_RESOLUTION:
+            self._config['stick_resolution'] = 12 - data[0]
         elif addr in self._addr_to_remap:
             rec = self._config.setdefault('remap', {})
             if self._prof is profiles.G7_SE:

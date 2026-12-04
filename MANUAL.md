@@ -69,7 +69,8 @@ that, switch on **Swap** under the light names on the Lights page; Deadband reme
 Tune how the sticks and triggers behave, per profile:
 
 - **Sticks** — deadzone min/max, anti-deadzone, trajectory, and a **response curve**
-  (presets **or** a draggable custom curve), for both sticks.
+  (presets **or** a draggable custom curve), for both sticks. On the G7 Pro 8K PC,
+  **Stick resolution (both sticks)** selects 8–12 bits for both sticks in the current profile.
 - **Triggers** — deadzones, a **hair-trigger** point, and a response curve.
 - **Vibration** — left / right motor strength (on controllers that have motors).
 - **Motion** — the gyro's activation, output, deadzones and curve (on controllers

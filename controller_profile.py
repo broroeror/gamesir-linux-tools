@@ -132,6 +132,7 @@ class ControllerProfile:
     # poll / report rate (address AND encoding vary; see poll_rates)
     POLL_RATE: Optional[int] = None
     POLL_RATES: tuple = tuple(_cy.POLL_RATES)
+    SHARED_STICK_RESOLUTION: Optional[int] = None
 
     # trigger block: LT base + these fixed intra-block offsets, RT = +RT_OFFSET
     LT_DZ_MIN: Optional[int] = None
@@ -219,7 +220,8 @@ class ControllerProfile:
         read 2 bytes on a 16-bit model (dz_wide) else 1; curve blocks read their
         format length; other scalars read 1. Skips unsupported (None) fields."""
         dzlen = 2 if self.dz_wide else 1
-        bytes1 = [self.VIB_L, self.VIB_R, self.POLL_RATE, self.ST_TRAJ, self.RS_TRAJ]
+        bytes1 = [self.VIB_L, self.VIB_R, self.POLL_RATE, self.SHARED_STICK_RESOLUTION,
+                  self.ST_TRAJ, self.RS_TRAJ]
         if self.write_style == 't4n2':
             bytes1 += [self.extras.get('DPAD_SWAP'), self.extras.get('DPAD_LOCK')]
         dz = [self.LT_DZ_MIN, self.LT_DZ_MAX, self.LT_ADZ_MIN, self.LT_ADZ_MAX,
@@ -258,6 +260,7 @@ class ControllerProfile:
         pairs = [
             (self.VIB_L, 'Vibration L'), (self.VIB_R, 'Vibration R'),
             (self.POLL_RATE, 'Poll rate'),
+            (self.SHARED_STICK_RESOLUTION, 'Stick resolution (both sticks)'),
             (self.ST_TRAJ, 'Left stick trajectory'), (self.RS_TRAJ, 'Right stick trajectory'),
             (self.LT_DZ_MIN, 'LT deadzone min'), (self.LT_DZ_MAX, 'LT deadzone max'),
             (self.LT_ADZ_MIN, 'LT anti-deadzone min'), (self.LT_ADZ_MAX, 'LT anti-deadzone max'),
@@ -560,6 +563,7 @@ G7_8K = ControllerProfile(
     # captures 34-49 (2026-07-09). So: dz_wide + 8K addresses + 5-point stick curve.
     VIB_L=_cy.VIB_L, VIB_R=_cy.VIB_R,
     POLL_RATE=_cy.POLL_RATE,                # same reg (0x002e) as the Cyclone, but
+    SHARED_STICK_RESOLUTION=0x0030,         # Royal2 Connect capture: either stick writes 12 - bits
     POLL_RATES=('250 Hz', '500 Hz', '1000 Hz',   # the 8K exposes a much taller
                 '2000 Hz', '4000 Hz', '8000 Hz'),  # ladder: codes 0..5 (live cap 17)
     dz_wide=True, stick_curve_npts=5,       # 16-bit ×10 deadzones; 5-point stick curves

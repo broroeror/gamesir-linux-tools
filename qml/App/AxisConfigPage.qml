@@ -41,6 +41,25 @@ Item {
                 }
             }
 
+            Card {
+                visible: page.isStick && bridge.profile > 0 && bridge.stickResolution >= 8
+                enabled: !bridge.backupBusy
+                width: parent.width
+                title: qsTranslate("UI", "Stick resolution (both sticks)")
+                Flow {
+                    width: parent.width; spacing: 6
+                    Repeater {
+                        model: [8, 9, 10, 11, 12]
+                        delegate: PillButton {
+                            required property int modelData
+                            label: modelData + "-bit"
+                            highlight: bridge.stickResolution === modelData
+                            onClicked: bridge.setStickResolution(modelData)
+                        }
+                    }
+                }
+            }
+
             // ---- mirrored halves: left side | divider | right side --------------
             RowLayout {
                 visible: bridge.profile > 0

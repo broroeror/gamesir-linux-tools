@@ -36,6 +36,11 @@
         <translation>上部バーでプロファイル（1～4）を選択して設定を読み込み、編集します。</translation>
     </message>
     <message>
+        <location line="+9"/>
+        <source>Stick resolution (both sticks)</source>
+        <translation>スティック解像度（左右共通）</translation>
+    </message>
+    <message>
         <location filename="../qml/App/AxisSide.qml" line="+184"/>
         <location filename="../qml/App/MotionPage.qml" line="+371"/>
         <source>Deadzone</source>
