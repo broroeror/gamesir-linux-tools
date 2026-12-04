@@ -190,6 +190,9 @@ m = FM()
 eng = QQmlApplicationEngine()
 eng.addImportPath(os.path.join(REPO, "qml"))
 eng.rootContext().setContextProperty("bridge", b)
+from background import InertBackground
+_inert_background = InertBackground()   # no real tray / autostart file
+eng.rootContext().setContextProperty('background', _inert_background)
 eng.rootContext().setContextProperty("mouse", m)
 eng.rootContext().setContextProperty("assetsDir",
     QUrl.fromLocalFile(os.path.join(REPO, "assets") + "/").toString())

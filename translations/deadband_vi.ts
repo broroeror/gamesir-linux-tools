@@ -4,7 +4,7 @@
 <context>
     <name>LanguageManager</name>
     <message>
-        <location filename="../i18n.py" line="+98"/>
+        <location filename="../i18n.py" line="+100"/>
         <source>System language</source>
         <translation>Ngôn ngữ hệ thống</translation>
     </message>
@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+772"/>
+        <location filename="../qml/Main.qml" line="+792"/>
         <source>Left Stick</source>
         <translation>Cần trái</translation>
     </message>
@@ -549,7 +549,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+782"/>
+        <location filename="../qml/Main.qml" line="+839"/>
         <source>Presets</source>
         <translation>Mẫu có sẵn</translation>
     </message>
@@ -976,7 +976,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/Main.qml" line="-146"/>
+        <location filename="../qml/Main.qml" line="-203"/>
         <source>Retry</source>
         <translation>Thử lại</translation>
     </message>
@@ -1590,7 +1590,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+536"/>
+        <location filename="../qml/Main.qml" line="+593"/>
         <source>Background</source>
         <translation>Nền</translation>
     </message>
@@ -1737,7 +1737,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Đang thử…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1057"/>
+        <location filename="../qml/Main.qml" line="-1114"/>
         <source>this profile</source>
         <translation>cấu hình này</translation>
     </message>
@@ -2110,6 +2110,26 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
     </message>
     <message>
         <location line="+12"/>
+        <source>Startup and tray</source>
+        <translation>Khởi động và khay hệ thống</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Start Deadband when I log in. It starts in the system tray, without opening the window.</source>
+        <translation>Khởi động Deadband khi đăng nhập. Ứng dụng chạy trong khay hệ thống mà không mở cửa sổ.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Keep running in the tray when I close the window. A controller being configured is handed back to games while the window is closed.</source>
+        <translation>Tiếp tục chạy trong khay khi đóng cửa sổ. Tay cầm đang được cấu hình sẽ được trả lại cho trò chơi khi cửa sổ đóng.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Your desktop doesn&apos;t show tray icons, so these are off. On GNOME, the AppIndicator extension adds them.</source>
+        <translation>Môi trường của bạn không hiển thị biểu tượng khay, nên các tùy chọn này bị tắt. Trên GNOME, tiện ích AppIndicator sẽ thêm chúng.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Appearance</source>
         <translation>Giao diện</translation>
     </message>
@@ -2307,7 +2327,7 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <translation>🩺 Chẩn đoán…</translation>
     </message>
     <message>
-        <location filename="../i18n.py" line="-79"/>
+        <location filename="../i18n.py" line="-81"/>
         <source>Linear</source>
         <translation>Tuyến tính</translation>
     </message>
@@ -2490,6 +2510,16 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <location line="+1"/>
         <source>20 min</source>
         <translation>20 phút</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Show Deadband</source>
+        <translation>Hiện Deadband</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quit</source>
+        <translation>Thoát</translation>
     </message>
 </context>
 </TS>

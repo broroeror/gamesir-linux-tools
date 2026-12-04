@@ -4,7 +4,7 @@
 <context>
     <name>LanguageManager</name>
     <message>
-        <location filename="../i18n.py" line="+98"/>
+        <location filename="../i18n.py" line="+100"/>
         <source>System language</source>
         <translation>システムの言語</translation>
     </message>
@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+772"/>
+        <location filename="../qml/Main.qml" line="+792"/>
         <source>Left Stick</source>
         <translation>左スティック</translation>
     </message>
@@ -549,7 +549,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+782"/>
+        <location filename="../qml/Main.qml" line="+839"/>
         <source>Presets</source>
         <translation>プリセット</translation>
     </message>
@@ -976,7 +976,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/Main.qml" line="-146"/>
+        <location filename="../qml/Main.qml" line="-203"/>
         <source>Retry</source>
         <translation>再試行</translation>
     </message>
@@ -1590,7 +1590,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+536"/>
+        <location filename="../qml/Main.qml" line="+593"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
@@ -1737,7 +1737,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>テスト中…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1057"/>
+        <location filename="../qml/Main.qml" line="-1114"/>
         <source>this profile</source>
         <translation>このプロファイル</translation>
     </message>
@@ -2110,6 +2110,26 @@ Deadband will retry when you choose Configure controller.</source>
     </message>
     <message>
         <location line="+12"/>
+        <source>Startup and tray</source>
+        <translation>起動とトレイ</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Start Deadband when I log in. It starts in the system tray, without opening the window.</source>
+        <translation>ログイン時に Deadband を起動します。ウィンドウを開かずにシステムトレイで起動します。</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Keep running in the tray when I close the window. A controller being configured is handed back to games while the window is closed.</source>
+        <translation>ウィンドウを閉じてもトレイで動作を続けます。設定中のコントローラーは、ウィンドウを閉じている間ゲームに戻されます。</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Your desktop doesn&apos;t show tray icons, so these are off. On GNOME, the AppIndicator extension adds them.</source>
+        <translation>お使いのデスクトップはトレイアイコンを表示しないため、これらは無効です。GNOME では AppIndicator 拡張機能で表示できます。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Appearance</source>
         <translation>外観</translation>
     </message>
@@ -2307,7 +2327,7 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>🩺 診断…</translation>
     </message>
     <message>
-        <location filename="../i18n.py" line="-79"/>
+        <location filename="../i18n.py" line="-81"/>
         <source>Linear</source>
         <translation>リニア</translation>
     </message>
@@ -2490,6 +2510,16 @@ Deadband will retry when you choose Configure controller.</source>
         <location line="+1"/>
         <source>20 min</source>
         <translation>20 分</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Show Deadband</source>
+        <translation>Deadband を表示</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quit</source>
+        <translation>終了</translation>
     </message>
 </context>
 </TS>

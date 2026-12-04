@@ -43,6 +43,9 @@ def main():
     engine.addImportPath(str(source / 'qml'))
     context = engine.rootContext()
     context.setContextProperty('bridge', pad)
+    from background import InertBackground
+    _inert_background = InertBackground()   # no real tray / autostart file
+    context.setContextProperty('background', _inert_background)
     context.setContextProperty('mouse', mouse)
     # Main.qml binds Settings -> Language to the app's LanguageManager (#64);
     # English, with the test's own settings scope, so a saved choice can't leak in

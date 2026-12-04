@@ -12,9 +12,29 @@ Window {
     height: 720
     minimumWidth: 840
     minimumHeight: 620
-    visible: true
+    // started at login with --tray: stay in the tray until opened from it
+    visible: !background.startHidden
     color: Theme.bg
     title: "Deadband"
+
+    // Closing either hides to the tray (Settings → Startup) or quits; the app no
+    // longer quits on its own when the last window closes.
+    onClosing: function (close) {
+        if (background.shouldHideOnClose()) {
+            close.accepted = false
+            win.hide()
+            background.windowWasHidden()
+        } else {
+            Qt.quit()
+        }
+    }
+    Connections {
+        target: background
+        function onShowRequested() {
+            win.show(); win.raise(); win.requestActivate()
+            background.windowShown()
+        }
+    }
 
     property int currentTab: 0
     property bool settingsOpen: false
@@ -975,6 +995,63 @@ Window {
                             model: i18n.languageNames
                             currentIndex: i18n.languageCodes.indexOf(i18n.language)
                             onActivated: index => i18n.setLanguage(i18n.languageCodes[index])
+                        }
+
+                        Divider {}
+
+                        // ------------------------------------------ Startup and tray
+                        SectionHeader { text: qsTranslate("UI", "Startup and tray") }
+                        Row {
+                            width: parent.width; spacing: 12
+                            enabled: background.trayAvailable
+                            opacity: enabled ? 1 : 0.45
+                            ToggleSwitch {
+                                id: loginSw
+                                anchors.verticalCenter: parent.verticalCenter
+                                checked: background.startAtLogin
+                                onToggled: {
+                                    var err = background.setStartAtLogin(loginSw.checked)
+                                    loginSw.checked = background.startAtLogin
+                                    startupError.text = err
+                                }
+                            }
+                            Text {
+                                width: parent.width - 60; wrapMode: Text.WordWrap
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: qsTranslate("UI", "Start Deadband when I log in. It starts in the system tray, without opening the window.")
+                                color: Theme.textDim; font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontS
+                            }
+                        }
+                        Row {
+                            width: parent.width; spacing: 12
+                            enabled: background.trayAvailable
+                            opacity: enabled ? 1 : 0.45
+                            ToggleSwitch {
+                                id: traySw
+                                anchors.verticalCenter: parent.verticalCenter
+                                checked: background.closeToTray
+                                onToggled: background.setCloseToTray(traySw.checked)
+                            }
+                            Text {
+                                width: parent.width - 60; wrapMode: Text.WordWrap
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: qsTranslate("UI", "Keep running in the tray when I close the window. A controller being configured is handed back to games while the window is closed.")
+                                color: Theme.textDim; font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontS
+                            }
+                        }
+                        Text {
+                            id: startupError
+                            visible: text.length > 0
+                            width: parent.width; wrapMode: Text.WordWrap
+                            color: Theme.warn; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                        }
+                        Text {
+                            visible: !background.trayAvailable
+                            width: parent.width; wrapMode: Text.WordWrap
+                            text: qsTranslate("UI", "Your desktop doesn't show tray icons, so these are off. On GNOME, the AppIndicator extension adds them.")
+                            color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
                         }
 
                         Divider {}

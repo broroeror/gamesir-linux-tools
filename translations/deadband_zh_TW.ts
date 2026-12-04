@@ -4,7 +4,7 @@
 <context>
     <name>LanguageManager</name>
     <message>
-        <location filename="../i18n.py" line="+98"/>
+        <location filename="../i18n.py" line="+100"/>
         <source>System language</source>
         <translation>系統語言</translation>
     </message>
@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+772"/>
+        <location filename="../qml/Main.qml" line="+792"/>
         <source>Left Stick</source>
         <translation>左搖桿</translation>
     </message>
@@ -549,7 +549,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+782"/>
+        <location filename="../qml/Main.qml" line="+839"/>
         <source>Presets</source>
         <translation>預設</translation>
     </message>
@@ -976,7 +976,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/Main.qml" line="-146"/>
+        <location filename="../qml/Main.qml" line="-203"/>
         <source>Retry</source>
         <translation>重試</translation>
     </message>
@@ -1590,7 +1590,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+536"/>
+        <location filename="../qml/Main.qml" line="+593"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
@@ -1737,7 +1737,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>測試中…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1057"/>
+        <location filename="../qml/Main.qml" line="-1114"/>
         <source>this profile</source>
         <translation>此設定檔</translation>
     </message>
@@ -2110,6 +2110,26 @@ Deadband will retry when you choose Configure controller.</source>
     </message>
     <message>
         <location line="+12"/>
+        <source>Startup and tray</source>
+        <translation>啟動與系統匣</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Start Deadband when I log in. It starts in the system tray, without opening the window.</source>
+        <translation>登入時啟動 Deadband。它會在系統匣中啟動，不開啟視窗。</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Keep running in the tray when I close the window. A controller being configured is handed back to games while the window is closed.</source>
+        <translation>關閉視窗後繼續在系統匣中執行。視窗關閉期間，正在設定的控制器會交還給遊戲。</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Your desktop doesn&apos;t show tray icons, so these are off. On GNOME, the AppIndicator extension adds them.</source>
+        <translation>你的桌面不顯示系統匣圖示，因此這些選項已關閉。在 GNOME 中，AppIndicator 擴充功能可以加入圖示。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Appearance</source>
         <translation>外觀</translation>
     </message>
@@ -2307,7 +2327,7 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>🩺 診斷…</translation>
     </message>
     <message>
-        <location filename="../i18n.py" line="-79"/>
+        <location filename="../i18n.py" line="-81"/>
         <source>Linear</source>
         <translation>線性</translation>
     </message>
@@ -2490,6 +2510,16 @@ Deadband will retry when you choose Configure controller.</source>
         <location line="+1"/>
         <source>20 min</source>
         <translation>20 分鐘</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Show Deadband</source>
+        <translation>顯示 Deadband</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quit</source>
+        <translation>結束</translation>
     </message>
 </context>
 </TS>

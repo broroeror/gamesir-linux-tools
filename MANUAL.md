@@ -138,6 +138,23 @@ every button where Deadband will draw it; paint over it and choose the result.
 Each controller model keeps its own picture, and it stays on your computer. If
 the file is moved or deleted, Deadband goes back to its own drawing.
 
+### Startup and tray
+
+Two switches under **Settings → Startup and tray**, both off unless you turn them
+on:
+
+- **Start Deadband when I log in** adds a standard autostart entry
+  (`~/.config/autostart/deadband.desktop`) that starts Deadband in the system
+  tray, without opening the window. Turning it off removes the entry.
+- **Keep running in the tray when I close the window** makes the close button
+  hide the window instead of quitting. Click the tray icon to bring it back, or
+  use its menu to quit.
+
+While the window is hidden, a controller you were configuring (G7 Pro, G7 SE,
+Kaleid) is handed back to games. Both need a desktop that shows tray icons; on
+GNOME that takes the AppIndicator extension. You can also start Deadband in the
+tray yourself with `deadband --tray`.
+
 ## The mouse (G502 X)
 
 Pick the **G502 X** from the device selector in the header and the app switches to

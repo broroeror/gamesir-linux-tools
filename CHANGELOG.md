@@ -32,6 +32,11 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   macro, and a button you set to the new **Stop macros** action ends it. It's
   stored on the mouse, so it works with Deadband closed.
 
+- **Start at login and keep running in the tray**, both off by default, under
+  Settings → Startup and tray. Closing the window to the tray hands any
+  controller being configured back to games. `deadband --tray` starts straight
+  into the tray.
+
 ### Fixed
 - **G7 Pro dongle with its controller off.** Some dongles stay connected when
   their controller turns off or sleeps, so Deadband offered settings that could

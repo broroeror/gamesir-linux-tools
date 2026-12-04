@@ -54,6 +54,8 @@ _BRIDGE_LABELS = (
     QT_TRANSLATE_NOOP('UI', '5 min'),
     QT_TRANSLATE_NOOP('UI', '10 min'),
     QT_TRANSLATE_NOOP('UI', '20 min'),
+    QT_TRANSLATE_NOOP('UI', 'Show Deadband'),       # tray menu (background.py)
+    QT_TRANSLATE_NOOP('UI', 'Quit'),
 )
 
 

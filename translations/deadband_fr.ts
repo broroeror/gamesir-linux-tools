@@ -4,7 +4,7 @@
 <context>
     <name>LanguageManager</name>
     <message>
-        <location filename="../i18n.py" line="+98"/>
+        <location filename="../i18n.py" line="+100"/>
         <source>System language</source>
         <translation>Langue du système</translation>
     </message>
@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+772"/>
+        <location filename="../qml/Main.qml" line="+792"/>
         <source>Left Stick</source>
         <translation>Stick gauche</translation>
     </message>
@@ -549,7 +549,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+782"/>
+        <location filename="../qml/Main.qml" line="+839"/>
         <source>Presets</source>
         <translation>Préréglages</translation>
     </message>
@@ -976,7 +976,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/Main.qml" line="-146"/>
+        <location filename="../qml/Main.qml" line="-203"/>
         <source>Retry</source>
         <translation>Réessayer</translation>
     </message>
@@ -1590,7 +1590,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+536"/>
+        <location filename="../qml/Main.qml" line="+593"/>
         <source>Background</source>
         <translation>Arrière-plan</translation>
     </message>
@@ -1737,7 +1737,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Test en cours…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1057"/>
+        <location filename="../qml/Main.qml" line="-1114"/>
         <source>this profile</source>
         <translation>ce profil</translation>
     </message>
@@ -2110,6 +2110,26 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
     </message>
     <message>
         <location line="+12"/>
+        <source>Startup and tray</source>
+        <translation>Démarrage et zone de notification</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Start Deadband when I log in. It starts in the system tray, without opening the window.</source>
+        <translation>Lancer Deadband à l’ouverture de session. Il démarre dans la zone de notification, sans ouvrir la fenêtre.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Keep running in the tray when I close the window. A controller being configured is handed back to games while the window is closed.</source>
+        <translation>Continuer dans la zone de notification à la fermeture de la fenêtre. Une manette en cours de configuration est rendue aux jeux tant que la fenêtre est fermée.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Your desktop doesn&apos;t show tray icons, so these are off. On GNOME, the AppIndicator extension adds them.</source>
+        <translation>Votre bureau n’affiche pas d’icônes de notification, ces options sont donc désactivées. Sous GNOME, l’extension AppIndicator les ajoute.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Appearance</source>
         <translation>Apparence</translation>
     </message>
@@ -2307,7 +2327,7 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>🩺 Diagnostic…</translation>
     </message>
     <message>
-        <location filename="../i18n.py" line="-79"/>
+        <location filename="../i18n.py" line="-81"/>
         <source>Linear</source>
         <translation>Linéaire</translation>
     </message>
@@ -2490,6 +2510,16 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <location line="+1"/>
         <source>20 min</source>
         <translation>20 min</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Show Deadband</source>
+        <translation>Afficher Deadband</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quit</source>
+        <translation>Quitter</translation>
     </message>
 </context>
 </TS>

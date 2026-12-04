@@ -33,26 +33,33 @@ def _parse_cli():
     parser.add_argument('--probe', action='store_true',
                         help='with --doctor: also ask connected devices a few '
                              'read-only questions (close Deadband first)')
+    parser.add_argument('--tray', action='store_true',
+                        help='start in the system tray without opening the window '
+                             '(what "Start Deadband when I log in" uses)')
     parser.add_argument('--version', action='version',
                         version=f'%(prog)s {__version__}')
     options, passthrough = parser.parse_known_args()
     if options.doctor:
         from doctor import run_cli
         raise SystemExit(run_cli())
-    # Leave any Qt command-line arguments for QGuiApplication.
+    # Leave any Qt command-line arguments for QApplication.
     sys.argv[:] = [sys.argv[0], *passthrough]
+    return options
 
 
-_parse_cli()
+OPTIONS = _parse_cli()
 
 from PySide6.QtCore import QUrl, QSettings
-from PySide6.QtGui import QGuiApplication, QIcon
+from PySide6.QtGui import QIcon
+# QApplication rather than QGuiApplication: the tray icon is a Qt Widgets object
+from PySide6.QtWidgets import QApplication
 from PySide6.QtQml import QQmlApplicationEngine
 
 from reader import read_controller, press_select_loop, release_controller
 from bridge import GamesirBridge
 from mouse_bridge import MouseBridge
 from i18n import LanguageManager
+from background import Background
 import kwin
 import mousegrab
 
@@ -97,7 +104,7 @@ def main():
         if not kwin.available():
             mousegrab.start()   # EVIOCGRAB fallback (non-KDE); KDE uses the KWin plugin
 
-    app = QGuiApplication(sys.argv)
+    app = QApplication(sys.argv)
     app.aboutToQuit.connect(release_controller)
     app.setApplicationName(APP_NAME)
     app.setOrganizationName(ORG_NAME)
@@ -119,6 +126,10 @@ def main():
     engine.rootContext().setContextProperty('bridge', bridge)
     mouse = MouseBridge()
     engine.rootContext().setContextProperty('mouse', mouse)
+    background = Background(app, bridge, start_hidden=OPTIONS.tray,
+                            icon_path=icon_path if os.path.exists(icon_path) else None)
+    language.languageChanged.connect(background.retranslate)
+    engine.rootContext().setContextProperty('background', background)
     engine.rootContext().setContextProperty('appVersion', __version__)
     engine.rootContext().setContextProperty(
         'assetsDir', QUrl.fromLocalFile(ASSETS_DIR + os.sep).toString())

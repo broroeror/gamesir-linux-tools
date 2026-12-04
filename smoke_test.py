@@ -259,6 +259,9 @@ def main():
     engine.addImportPath(qml_dir)
     bridge = GamesirBridge()
     engine.rootContext().setContextProperty('bridge', bridge)
+    from background import InertBackground
+    _inert_background = InertBackground()   # no real tray / autostart file
+    engine.rootContext().setContextProperty('background', _inert_background)
     engine.rootContext().setContextProperty('appVersion', 'smoke')
     engine.rootContext().setContextProperty(
         'assetsDir', QUrl.fromLocalFile(os.path.join(HERE, 'assets') + os.sep).toString())

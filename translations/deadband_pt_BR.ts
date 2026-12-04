@@ -4,7 +4,7 @@
 <context>
     <name>LanguageManager</name>
     <message>
-        <location filename="../i18n.py" line="+98"/>
+        <location filename="../i18n.py" line="+100"/>
         <source>System language</source>
         <translation>Idioma do sistema</translation>
     </message>
@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+772"/>
+        <location filename="../qml/Main.qml" line="+792"/>
         <source>Left Stick</source>
         <translation>Analógico esquerdo</translation>
     </message>
@@ -549,7 +549,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+782"/>
+        <location filename="../qml/Main.qml" line="+839"/>
         <source>Presets</source>
         <translation>Predefinições</translation>
     </message>
@@ -976,7 +976,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/Main.qml" line="-146"/>
+        <location filename="../qml/Main.qml" line="-203"/>
         <source>Retry</source>
         <translation>Tentar novamente</translation>
     </message>
@@ -1590,7 +1590,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+536"/>
+        <location filename="../qml/Main.qml" line="+593"/>
         <source>Background</source>
         <translation>Plano de fundo</translation>
     </message>
@@ -1737,7 +1737,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>Testando…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1057"/>
+        <location filename="../qml/Main.qml" line="-1114"/>
         <source>this profile</source>
         <translation>este perfil</translation>
     </message>
@@ -2110,6 +2110,26 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
     </message>
     <message>
         <location line="+12"/>
+        <source>Startup and tray</source>
+        <translation>Inicialização e bandeja</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Start Deadband when I log in. It starts in the system tray, without opening the window.</source>
+        <translation>Iniciar o Deadband ao entrar na sessão. Ele inicia na bandeja do sistema, sem abrir a janela.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Keep running in the tray when I close the window. A controller being configured is handed back to games while the window is closed.</source>
+        <translation>Continuar na bandeja ao fechar a janela. Um controle em configuração é devolvido aos jogos enquanto a janela está fechada.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Your desktop doesn&apos;t show tray icons, so these are off. On GNOME, the AppIndicator extension adds them.</source>
+        <translation>Seu ambiente não mostra ícones na bandeja, então isto está desativado. No GNOME, a extensão AppIndicator os adiciona.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Appearance</source>
         <translation>Aparência</translation>
     </message>
@@ -2307,7 +2327,7 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <translation>🩺 Diagnóstico…</translation>
     </message>
     <message>
-        <location filename="../i18n.py" line="-79"/>
+        <location filename="../i18n.py" line="-81"/>
         <source>Linear</source>
         <translation>Linear</translation>
     </message>
@@ -2490,6 +2510,16 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <location line="+1"/>
         <source>20 min</source>
         <translation>20 min</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Show Deadband</source>
+        <translation>Mostrar Deadband</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quit</source>
+        <translation>Sair</translation>
     </message>
 </context>
 </TS>
