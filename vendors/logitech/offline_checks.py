@@ -369,7 +369,7 @@ def main():
     # button that started it, but a 'stop all macros' button does (2026-12-04).
     key = [{'t': 'key', 'combo': 'f24', 'hold': 0, 'delay': 150}]
     tails = {mode: config.build_macro_body({'steps': key, 'mode': mode})[-2:]
-             for mode in config.MACRO_MODES}
+             for mode in config.ONBOARD_MODES}
     check('once / while held / until stopped end in END / 02 END / 03 END',
           tails['hold'] == b'\x02\xff' and tails['toggle'] == b'\x03\xff'
           and tails['once'][-1] == 0xff and tails['once'][0] not in (0x02, 0x03), tails)
@@ -382,7 +382,7 @@ def main():
     except ValueError:
         bad_mode_refused = True
     check('an unknown playback mode is refused', bad_mode_refused)
-    for mode in config.MACRO_MODES:
+    for mode in config.ONBOARD_MODES:
         body = config.build_macro_body({'steps': key, 'mode': mode})
         back = config.steps_from_ops([op for op in macros.walk(body, 0) if op[0] != 'end'])
         check(f'a saved "{mode}" macro reads back as "{mode}"',

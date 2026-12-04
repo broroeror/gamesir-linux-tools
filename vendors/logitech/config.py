@@ -79,8 +79,10 @@ _CLICK_NAMES = {1: 'Left Click', 2: 'Right Click', 3: 'Middle Click', 4: 'Back',
 # to "Stop macros" is pressed (REPEAT_FOREVER). A second press of the same button
 # does NOT stop it (measured on a G502 X); G HUB's one-button toggle runs on the
 # PC. Turning the mouse off also stops it. Older defs carry only
-# {'repeat': bool}, read as hold/once.
-MACRO_MODES = ('once', 'hold', 'toggle')
+# {'repeat': bool}, read as hold/once. 'pctoggle' is the one-button toggle
+# Deadband plays itself (hostmacro.py): never written to the mouse as a macro.
+ONBOARD_MODES = ('once', 'hold', 'toggle')
+MACRO_MODES = ONBOARD_MODES + ('pctoggle',)
 
 
 def macro_mode(macrodef):
@@ -184,6 +186,8 @@ def build_macro_body(macrodef):
     if n == 0:
         raise ValueError('macro has no steps')
     mode = macro_mode(macrodef)
+    if mode == 'pctoggle':
+        raise ValueError('a Toggle macro is played by Deadband, not stored on the mouse')
     if mode == 'hold':
         m.repeat_until_release()          # loop while the button is held
     elif mode == 'toggle':
@@ -358,7 +362,7 @@ def macro_summary(macrodef):
     """Short human label for a whole macro def (chips / button preview)."""
     parts = [macro_step_label(s) for s in _macro_steps(macrodef)]
     label = ' · '.join(parts) or 'empty'
-    label += {'hold': ' ⟳', 'toggle': ' ⇄'}.get(macro_mode(macrodef), '')
+    label += {'hold': ' ⟳', 'toggle': ' ⇄', 'pctoggle': ' ⏯'}.get(macro_mode(macrodef), '')
     return label
 
 

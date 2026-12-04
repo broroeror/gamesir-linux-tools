@@ -7,6 +7,14 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
 
 ## [Unreleased]
 
+### Added
+- **G502 X Toggle macros.** A fourth Playback choice: one press starts the
+  macro, the next press of the same button stops it, like G HUB's toggle. The
+  mouse can't do that by itself, so the button sends an unused key (F24 to F13)
+  and Deadband plays the macro through a virtual keyboard while it's running
+  (in the tray, say). It uses none of the mouse's macro slots. The mouse udev
+  rule now grants access to the G502 X's input and to `/dev/uinput` for this.
+
 ## [0.8.0] — 2026-12-04
 
 ### Added

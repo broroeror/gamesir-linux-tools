@@ -33,6 +33,10 @@ if _LOGI not in sys.path:
     sys.path.insert(0, _LOGI)
 import hidpp                     # noqa: E402
 import config as logi_config     # noqa: E402  (vendors/logitech/config.py)
+import onboard                   # noqa: E402
+from vendors.logitech import hostmacro, pctoggles   # noqa: E402  (Toggle macros)
+
+TOGGLE_LABEL = 'Toggle macro'    # a button whose trigger key runs a PC-side toggle
 
 # Canonical G502 X button names, keyed by onboard-profile slot index. Kept in sync
 # with MouseView.qml's `buttons` table (the visual source of truth) so a queued-
@@ -90,6 +94,7 @@ class MouseBridge(QObject):
     _applyDone = Signal(bool, str, 'QVariantMap')               # ok, status, binds
     _macroSlotsDone = Signal(int)                              # free macro sector count
     _reclaimDone = Signal(bool, str, int)                      # ok, message, free-after
+    pcTogglesChanged = Signal()  # Toggle macros (played by Deadband) were saved or removed
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -240,10 +245,17 @@ class MouseBridge(QObject):
         self.statusChanged.emit()
 
     def _set_binds(self, binds):
-        self._bindings = binds.get('buttons', {})
+        self._bindings = dict(binds.get('buttons', {}))
         self._gbindings = binds.get('gbuttons', {})
         if 'macros' in binds:
-            self._saved_macros = binds['macros']
+            self._saved_macros = dict(binds['macros'])
+        # a button sending a Toggle's trigger key runs that Toggle macro
+        for usage, entry in pctoggles.load().items():
+            btn = str(entry.get('button'))
+            if (entry.get('profile') == (self._selected or self._active)
+                    and self._bindings.get(btn) == hostmacro.TRIGGER_NAMES[usage]):
+                self._bindings[btn] = TOGGLE_LABEL
+                self._saved_macros[btn] = pctoggles.macrodef(entry)
         self.bindingsChanged.emit()
         sensor = binds.get('sensor')
         rng = binds.get('range')
@@ -622,6 +634,18 @@ class MouseBridge(QObject):
                                          for i in idxs]}
                 for g, idxs in BUTTON_GROUPS]
 
+    @Slot(result=str)
+    def pcToggleProblem(self):
+        """Why a Toggle macro couldn't play on this computer, or ''. Checked when
+        the Playback card shows Toggle, so it follows a fix without a restart."""
+        if not sys.platform.startswith('linux'):
+            return 'toggle-linux-only'
+        if not hostmacro.can_create_device():
+            return 'toggle-no-uinput'
+        if hostmacro.mouse_nodes() and not hostmacro.can_read_mouse():
+            return 'toggle-no-read'
+        return ''
+
     @Slot(int, result='QVariantMap')
     def stagedMacro(self, button):
         """The staged macro def for a button ({'steps':[...], 'mode':str,
@@ -804,6 +828,13 @@ class MouseBridge(QObject):
             return                                       # ignore an out-of-range button
         try:
             mdef = json.loads(macro_json)
+            if logi_config.macro_mode(mdef) == 'pctoggle':
+                # played by Deadband: nothing goes to the mouse's macro memory
+                hostmacro.compile_steps(mdef)             # validate (raises ValueError)
+                self._pending_macros[int(button)] = mdef
+                self._pending.pop(f'default:{int(button)}', None)
+                self.pendingChanged.emit()
+                return
             body = logi_config.build_macro_body(mdef)    # validate (raises ValueError)
         except (ValueError, TypeError, json.JSONDecodeError) as e:
             self._set_status(f'bad macro: {e}')
@@ -981,7 +1012,10 @@ class MouseBridge(QObject):
                 sensor['report_rate_hz'] = int(v)
         if dpi:
             sensor['dpi'] = dpi
-        macro_changes = {int(b): m for b, m in macro_snapshot.items()}
+        macro_changes = {int(b): m for b, m in macro_snapshot.items()
+                         if logi_config.macro_mode(m) != 'pctoggle'}
+        pc_changes = {int(b): m for b, m in macro_snapshot.items()
+                      if logi_config.macro_mode(m) == 'pctoggle'}
         with self._io:
             dev = hidpp.find_device()
             if dev is None:
@@ -995,12 +1029,42 @@ class MouseBridge(QObject):
                     # the one the mouse is currently running
                     active = target or dev.current_profile()
                     active_hdr = [h for h in headers if h[0] == active] or [(active, 1)]
+                    toggles = pctoggles.load()
+                    new_toggles = {}
+                    if pc_changes:
+                        prof = onboard.OnboardProfile.decode(
+                            dev.read_sector(active, info['sector_size']), sector=active)
+                        in_use = {b.key for i, b in enumerate(prof.buttons + prof.gbuttons)
+                                  if b.kind == 'send-key' and b.modifiers == 0
+                                  and not (i < len(prof.buttons) and i in pc_changes)}
+                        for btn, mdef in sorted(pc_changes.items()):
+                            usage = pctoggles.pick_trigger(
+                                {u: e for u, e in toggles.items() if u not in new_toggles},
+                                active, btn, in_use | set(new_toggles))
+                            if usage is None:
+                                self._applyDone.emit(False, 'all 12 Toggle keys (F13-F24) are '
+                                                     'in use; free one first', {})
+                                return
+                            button_changes[btn] = onboard.Button.key(usage)
+                            new_toggles[usage] = {'profile': active, 'button': btn,
+                                                  'steps': mdef.get('steps', []),
+                                                  'speed': mdef.get('speed', 1.0)}
                     ok, msg = logi_config.apply_edits(
                         dev, info, headers, active,
                         button_changes=button_changes, gshift_changes=gshift_changes,
                         sensor=sensor, macro_changes=macro_changes, backup_headers=active_hdr)
                     # the mouse only loads a profile when it's selected: make it
                     # pick up what we just wrote, or the change isn't felt
+                    if ok:
+                        # every primary button this Apply rebound drops a Toggle
+                        # it had, then the new Toggles are recorded
+                        changed = set(button_changes) | set(macro_changes)
+                        kept = {u: e for u, e in toggles.items()
+                                if not (e.get('profile') == active and e.get('button') in changed)}
+                        kept.update(new_toggles)
+                        if kept != toggles:
+                            pctoggles.save(kept)
+                            self.pcTogglesChanged.emit()
                     if ok and not dev.reload_profile(active):
                         msg += " (saved; switch profile once to make the mouse use it)"
                     binds = self._read_both(dev, active, info['sector_size']) if ok else {}

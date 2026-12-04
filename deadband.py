@@ -129,6 +129,14 @@ def main():
     background = Background(app, bridge, start_hidden=OPTIONS.tray,
                             icon_path=icon_path if os.path.exists(icon_path) else None)
     language.languageChanged.connect(background.retranslate)
+    if sys.platform.startswith('linux'):
+        # G502 X Toggle macros play here, while Deadband runs (tray included).
+        # Nothing is opened unless one is configured.
+        from vendors.logitech import hostmacro, pctoggles
+        toggles = hostmacro.ToggleService()
+        toggles.set_toggles(pctoggles.by_keycode())
+        mouse.pcTogglesChanged.connect(lambda: toggles.set_toggles(pctoggles.by_keycode()))
+        app.aboutToQuit.connect(toggles.stop)
     engine.rootContext().setContextProperty('background', background)
     engine.rootContext().setContextProperty('appVersion', __version__)
     engine.rootContext().setContextProperty(
