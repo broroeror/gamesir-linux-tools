@@ -367,6 +367,11 @@ TARGET_CATEGORIES = [
     ('Mouse',    MOUSE_TARGETS),
 ]
 _CODE_TO_LABEL = {c: n for _cat, items in TARGET_CATEGORIES for n, c in items}
+# GameSir Connect's SHIFT (hold for the profile's second layer) stores this
+# target code (#87). Deadband shows it by name and leaves it alone, but can't set
+# it or edit the shift layer yet, so it is NOT one of the offered targets.
+SHIFT_CODE = 0xE7
+_CODE_TO_LABEL.setdefault(SHIFT_CODE, 'Shift')
 
 
 def target_label(code):
