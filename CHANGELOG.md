@@ -24,6 +24,17 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   and Deadband plays the macro through a virtual keyboard while it's running
   (in the tray, say). It uses none of the mouse's macro slots. The mouse udev
   rule now grants access to the G502 X's input and to `/dev/uinput` for this.
+- A button set to **Shift** in GameSir's app now shows as "Shift" instead of
+  `0xe7` (#87). Setting Shift and editing the shift layer aren't supported yet.
+
+### Fixed
+- `deadband --doctor --probe` could report "no reply" from controllers that
+  answer late while streaming input fast, like the Tarantula Pro 8K, or file an
+  answer under the wrong question. Each answer is now matched to its question,
+  and each question is asked up to three times (#73).
+- The diagnostic report no longer tells owners of other Logitech mice (a G203,
+  say) to install the mouse udev rule. Deadband only configures the G502 X, so
+  it now says it leaves that mouse alone (#86).
 
 ## [0.8.0] — 2026-12-04
 

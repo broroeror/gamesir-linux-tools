@@ -30,6 +30,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # vendors we care about: GameSir controllers + the Logitech mouse work
 VENDOR_NAMES = {0x3537: 'GameSir', 0x046D: 'Logitech'}
+# Logitech ids Deadband configures: the G502 X (wired, wireless) and its
+# LIGHTSPEED receiver (vendors/logitech/hidpp.py).
+LOGI_SUPPORTED = (0xC098, 0x409F, 0xC547)
 
 # Sourced from the protocol module rather than copied, because the copy already
 # drifted: the app learned to name other G7 Pro editions and this table didn't,
@@ -1074,11 +1077,19 @@ def collect():
                 'until it comes up as 3537:1012; its lighting is editable only '
                 'there. Input works in every mode.')
 
-    monodes = [n for n in rep['nodes'] if n['vid'] == 0x046D]
+    logi_nodes = [n for n in rep['nodes'] if n['vid'] == 0x046D]
+    monodes = [n for n in logi_nodes if n['pid'] in LOGI_SUPPORTED]
     if monodes and all(n['verdict'] == 'no-access' for n in monodes):
         rep['verdict'].append(
             'Logitech mouse found but not openable — install its udev rule '
             '(Settings shows the commands on the mouse page) and replug.')
+    elif logi_nodes and not monodes:
+        # Another Logitech mouse (#86: a G203): the rule is deliberately
+        # G502 X-only, so "install the rule" would be wrong advice.
+        names = sorted({n['product'] or f'046d:{n["pid"]:04x}' for n in logi_nodes})
+        rep['verdict'].append(
+            f'{", ".join(names)} found. Deadband only configures the Logitech '
+            'G502 X LIGHTSYNC, so it leaves this mouse alone; nothing to fix.')
     try:
         rep['usb_links'] = _usb_links()
     except Exception:
