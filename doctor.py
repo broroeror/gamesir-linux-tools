@@ -1263,18 +1263,7 @@ def _probe_gamesir():
         try:
             dev.open_path(path)
             dev.set_nonblocking(True)
-            for label, cmd in (('firmware (0f 09)', (0x0F, 0x09)),
-                               ('active profile (0f 0b)', (0x0F, 0x0B)),
-                               ('read bank 1 @0x0000 x16 (0f 04)', (0x0F, 0x04, 0x01, 0x00, 0x00, 0x10))):
-                dev.write(pad(*cmd))
-                replies, end = [], time.time() + 0.6
-                while time.time() < end:
-                    r = dev.read(64)
-                    if r and r[0] == 0x10:
-                        replies.append(bytes(r[:24]).hex(' '))
-                    time.sleep(0.01)
-                out.append(f'    {label}: ' + ('; '.join(sorted(set(replies))[:3]) or 'no reply'))
-                time.sleep(0.1)
+            out += _family_questions(dev)
         except Exception as e:
             out.append(f'    could not ask it: {e!r}')
         finally:
@@ -1286,6 +1275,43 @@ def _probe_gamesir():
         out.append('- none to ask (no GameSir HID config channel that Deadband '
                    'can\'t already use)')
     return out
+
+
+# The family's read-only questions, each with the reply that answers it. Pads
+# like the Tarantula 8K answer LATE while streaming input -- up to 8000 reports a
+# second -- so a reply is matched to its question (a late one used to land in the
+# next question's window and read as 'no reply', #73), the stream is drained as
+# fast as it comes, and each question is asked up to three times, as the app does.
+FAMILY_QUESTIONS = (
+    ('firmware (0f 09)', (0x0F, 0x09), (0x10, 0x0A)),
+    ('active profile (0f 0b)', (0x0F, 0x0B), (0x10, 0x0C)),
+    ('read bank 1 @0x0000 x16 (0f 04)', (0x0F, 0x04, 0x01, 0x00, 0x00, 0x10),
+     (0x10, 0x05, 0x01, 0x00, 0x00)),
+)
+
+
+def _family_questions(dev, tries=3, wait=0.8):
+    """Ask a family-protocol pad the read-only questions; one line each."""
+    from gs_common import pad
+    lines = []
+    for label, cmd, want in FAMILY_QUESTIONS:
+        answer, streamed = None, 0
+        for _attempt in range(tries):
+            dev.write(pad(*cmd))
+            end = time.time() + wait
+            while time.time() < end and answer is None:
+                r = dev.read(64)
+                if not r:
+                    time.sleep(0.0005)
+                elif bytes(r[:len(want)]) == bytes(want):
+                    answer = bytes(r[:24]).hex(' ')
+                else:
+                    streamed += 1
+            if answer is not None:
+                break
+        note = f'  ({streamed} input reports streamed meanwhile)' if streamed else ''
+        lines.append(f'    {label}: {answer or "no reply"}{note}')
+    return lines
 
 
 def _ask(dev, cmd, want, wait=0.6):
