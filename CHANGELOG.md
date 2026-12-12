@@ -40,6 +40,9 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   `0xe7` (#87). Setting Shift and editing the shift layer aren't supported yet.
 
 ### Fixed
+- **"Charging" on the G7 Pro 8K PC Aimlabs edition.** Its pad flags charging in a
+  different byte from the Nioh's, so the status bar never showed it. Deadband
+  now reads both. Found by [@Veyrqo](https://github.com/Veyrqo) (#89).
 - **G7 Pro Save no longer loses edits.** If the controller wasn't open for
   configuration, Save cleared your edits without a message, and the editor showed
   them as saved. A write that failed partway reported only the writes before it.
