@@ -28,6 +28,12 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   `0xe7` (#87). Setting Shift and editing the shift layer aren't supported yet.
 
 ### Fixed
+- **G7 Pro Save no longer loses edits.** If the controller wasn't open for
+  configuration, Save cleared your edits without a message, and the editor showed
+  them as saved. A write that failed partway reported only the writes before it.
+  Now Save refuses with the reason, and every edit that didn't reach the pad
+  stays staged so you can Save again. Found by
+  [@Marcio2AA](https://github.com/Marcio2AA) (#88).
 - `deadband --doctor --probe` could report "no reply" from controllers that
   answer late while streaming input fast, like the Tarantula Pro 8K, or file an
   answer under the wrong question. Each answer is now matched to its question,

@@ -3150,52 +3150,93 @@ class GamesirBridge(QObject):
             self._set_apply_status("Apply refused: the controller isn't answering "
                                    'the dongle. Turn it on, then Apply again.')
             return
+        if self._backup_busy or not self._pending:
+            return
+        # Edits stay staged until their write lands (#88, found by @Marcio2AA):
+        # this path used to fold every edit into the cache and clear the queue
+        # BEFORE writing, so a refused first write (no claimed session, e.g.
+        # the udev rule missing) lost every edit with no message, and a write
+        # failing midway reported only the writes before it ("Applied 2/2").
+        if (self._prof is profiles.G7_PRO
+                and (not state.get('config_claimed') or state.get('driving') is None
+                     or state.get('driving') != state.get('selected'))):
+            reason = ('no permission to open it over USB; install the udev rule and replug it'
+                      if state.get('access') == 'no-access' else state.get('config_status') or '')
+            self._set_apply_status("Apply refused: the controller isn't open for configuration"
+                                   + (f' ({reason})' if reason else '')
+                                   + '. Your edits are kept.')
+            return
         edit = state.get('edit_profile') or state.get('profile')
         default_bank = self._prof.profile_bank(edit)
         if default_bank is None:
+            self._set_apply_status('Apply refused: no profile selected to edit. '
+                                   'Your edits are kept.')
             return
-        changes = [(r.get('bank', default_bank), r['addr'], r['data'])
-                   for r in self._pending.values()]
-        for r in self._pending.values():
-            if r.get('kind') != 'motion':      # motion isn't in the config cache
-                self._fold(r['addr'], r['data'])
-        if self._m_dirty:                      # staged motion becomes the baseline
-            self._m_loaded = copy.deepcopy(self._m)
-            self._m_dirty = False
-        self._m_init = {}                      # any staged full block is being written
+        snapshot_pending = copy.deepcopy(self._pending)
+        snapshot_motion = copy.deepcopy(self._m) if self._m_dirty else None
+        jobs = [(key, r, r.get('bank', default_bank), r['addr'], list(r['data']))
+                for key, r in snapshot_pending.items()]
 
-        style = self._prof.write_style     # capture: don't reframe if we switch
+        prof = self._prof
+        style = prof.write_style           # capture: don't reframe if we switch
         gen = control.generation()         # pin to the live device session
+        self._backup_busy = True           # one Apply at a time
+        self.backupBusyChanged.emit()
         self._set_apply_status('Applying…')
         def run():
-            written = []
-            for bank, addr, data in changes:
-                # write_reg refuses once the handle is rebound, so a controller
-                # switch mid-Apply drops the remaining edits rather than writing
-                # them to the newly-selected unit.
-                if not control.write_reg(bank, addr, list(data), write_style=style, gen=gen):
-                    break
-                expected = list(data)
-                if (self._prof is profiles.G7_PRO and addr in g7pro.TRIGGER_REMAPS
-                        and expected[:2] == [0, 0]):
-                    expected = [0]
-                elif (self._prof is profiles.G7_PRO
-                      and addr in {a for _n, a in g7pro.REMAP_SLOTS}
-                      and expected[:2] == [0, 0]):
-                    expected = [0]
-                written.append((bank, addr, expected))
-                time.sleep(0.03)   # these controllers DROP back-to-back vendor
-                                   # commands (a multi-byte curve block right after
-                                   # another edit is the classic casualty); pace
-                                   # each write like the reset path already does
-            self._verify_applied(written, gen)
-            if self._prof is profiles.G7_PRO:
-                self._loaded_profile = None
-                if any(bank == 0x20 for bank, _addr, _data in written):
-                    self._g7_dock = None
+            written, failed_at = [], None
+            try:
+                for key, r, bank, addr, data in jobs:
+                    # write_reg refuses once the handle is rebound, so a controller
+                    # switch mid-Apply drops the remaining edits rather than writing
+                    # them to the newly-selected unit.
+                    if not control.write_reg(bank, addr, list(data), write_style=style, gen=gen):
+                        failed_at = addr
+                        break
+                    # landed: it's the new baseline; unstage it unless the user
+                    # staged the same field again meanwhile
+                    if r.get('kind') != 'motion':      # motion isn't in the config cache
+                        self._fold(addr, data)
+                    if self._pending.get(key) == r:
+                        del self._pending[key]
+                    expected = list(data)
+                    if (prof is profiles.G7_PRO and addr in g7pro.TRIGGER_REMAPS
+                            and expected[:2] == [0, 0]):
+                        expected = [0]
+                    elif (prof is profiles.G7_PRO
+                          and addr in {a for _n, a in g7pro.REMAP_SLOTS}
+                          and expected[:2] == [0, 0]):
+                        expected = [0]
+                    written.append((bank, addr, expected))
+                    time.sleep(0.03)   # these controllers DROP back-to-back vendor
+                                       # commands (a multi-byte curve block right after
+                                       # another edit is the classic casualty); pace
+                                       # each write like the reset path already does
+                if failed_at is None:
+                    if snapshot_motion is not None:    # staged motion is the baseline
+                        self._m_loaded = snapshot_motion
+                        self._m_dirty = self._m != snapshot_motion
+                    self._m_init = {}                  # the staged full blocks went out
+                self._verify_applied(written, gen)
+                if failed_at is not None:
+                    self._set_apply_status(
+                        f'⚠ Save stopped at {self._addr_name(failed_at)}: '
+                        f'{len(written)} of {len(jobs)} written, the other '
+                        f'{len(jobs) - len(written)} kept. Check the controller is '
+                        'connected, then Save again.')
+                if prof is profiles.G7_PRO:
+                    # a re-read discards staged edits: only once none are left
+                    if not self._pending:
+                        self._loaded_profile = None
+                    if any(bank == 0x20 for bank, _addr, _data in written):
+                        self._g7_dock = None
+            except Exception as e:
+                self._set_apply_status(f'Apply failed: {e}. Unsaved edits are kept.')
+            finally:
+                self._backup_busy = False
+                self.backupBusyChanged.emit()
+                self.pendingChanged.emit()
         threading.Thread(target=run, daemon=True).start()
-        self._pending = {}
-        self.pendingChanged.emit()
 
     def _apply_transactional(self):
         if self._backup_busy or not self._pending:
