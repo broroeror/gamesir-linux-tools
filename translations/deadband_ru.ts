@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+794"/>
+        <location filename="../qml/Main.qml" line="+843"/>
         <source>Left Stick</source>
         <translation>Левый стик</translation>
     </message>
@@ -185,7 +185,7 @@
     <message>
         <location line="+1"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-532"/>
+        <location filename="../qml/Main.qml" line="-575"/>
         <location line="+13"/>
         <source>JSON files (*.json)</source>
         <translation>Файлы JSON (*.json)</translation>
@@ -549,7 +549,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+841"/>
+        <location filename="../qml/Main.qml" line="+884"/>
         <source>Presets</source>
         <translation>Предустановки</translation>
     </message>
@@ -1272,7 +1272,7 @@ Use Configure controller above to edit or refresh settings.</source>
     <message>
         <location filename="../qml/App/MousePage.qml" line="-60"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-832"/>
+        <location filename="../qml/Main.qml" line="-881"/>
         <source>Buttons</source>
         <translation>Кнопки</translation>
     </message>
@@ -1400,8 +1400,8 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+362"/>
-        <location line="+470"/>
+        <location filename="../qml/Main.qml" line="+368"/>
+        <location line="+513"/>
         <source>Configure controller</source>
         <translation>Настроить контроллер</translation>
     </message>
@@ -1462,7 +1462,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location filename="../qml/App/StatusPill.qml" line="+20"/>
-        <location filename="../qml/Main.qml" line="-340"/>
+        <location filename="../qml/Main.qml" line="-383"/>
         <source>Connected</source>
         <translation>Подключён</translation>
     </message>
@@ -1615,7 +1615,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+593"/>
+        <location filename="../qml/Main.qml" line="+636"/>
         <source>Background</source>
         <translation>Фон</translation>
     </message>
@@ -1768,7 +1768,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Тестирование…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1116"/>
+        <location filename="../qml/Main.qml" line="-1165"/>
         <source>this profile</source>
         <translation>этот профиль</translation>
     </message>
@@ -1794,12 +1794,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+793"/>
+        <location line="+842"/>
         <source>Motion</source>
         <translation>Движение</translation>
     </message>
     <message>
-        <location line="-792"/>
+        <location line="-841"/>
         <source>Device</source>
         <translation>Устройство</translation>
     </message>
@@ -1810,17 +1810,17 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+766"/>
+        <location line="+815"/>
         <source>Macros</source>
         <translation>Макросы</translation>
     </message>
     <message>
-        <location line="-764"/>
+        <location line="-813"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
     <message>
-        <location line="+127"/>
+        <location line="+133"/>
         <source>Theme imported</source>
         <translation>Тема импортирована</translation>
     </message>
@@ -2011,7 +2011,22 @@ Same setting as System Settings → Game Controller; applied live and remembered
         <translation>Включите контроллер. Ваши изменения сохранятся в очереди, и их можно будет записать, когда он вернётся.</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+31"/>
+        <source>Above 1000 Hz, Proton games can fall behind</source>
+        <translation>Выше 1000 Гц игры в Proton могут отставать</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Native Linux games handle any rate. Games running through Proton or Wine can lag more and more while the sticks move, because Wine passes on every report one by one. For those, 1000 Hz is the safe choice.</source>
+        <translation>Нативные игры для Linux работают с любой частотой. Игры через Proton или Wine могут отставать всё сильнее, пока стики двигаются, потому что Wine передаёт каждый отчёт по одному. Для них безопасный выбор — 1000 Гц.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Got it</source>
+        <translation>Понятно</translation>
+    </message>
+    <message>
+        <location line="+39"/>
         <source>⚠ Found your controller, but a library it needs isn&apos;t installed</source>
         <translation>⚠ Контроллер найден, но нужная библиотека не установлена</translation>
     </message>

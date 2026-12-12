@@ -115,6 +115,12 @@ Window {
         category: "controllers"
         property string namesJson: "{}"     // {usb port id: friendly name}
     }
+    // One-off notes the user has dismissed ("Got it"), so they don't nag.
+    Settings {
+        id: hints
+        category: "hints"
+        property bool protonPollRateSeen: false
+    }
     Component.onCompleted: {
         Theme.density = appearance.density
         applyThemeJson()
@@ -684,6 +690,49 @@ Window {
                     width: parent.width; wrapMode: Text.WordWrap
                     color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
                     text: qsTranslate("UI", "Turn the controller on. Changes you've made stay waiting and can be saved once it's back.")
+                }
+            }
+        }
+
+        // ---------------------------------------------- poll rate above 1000 Hz
+        // Proton/Wine queue every controller report (one per SDL event, no
+        // coalescing), so a fast pad with moving sticks makes Proton games lag
+        // more and more (#21, measured: 0.35 s -> 12 s in 25 s at 8000 Hz inside
+        // a game; flat at 1000 Hz). Native games are fine. A note, not a block.
+        Rectangle {
+            visible: win.activeDevice === "controller" && !hints.protonPollRateSeen
+                     && bridge.pollRateIndex >= 0
+                     && parseInt(bridge.pollRates[bridge.pollRateIndex]) > 1000
+            Layout.fillWidth: true
+            Layout.leftMargin: 20; Layout.rightMargin: 20; Layout.topMargin: 10
+            implicitHeight: Math.max(pollNote.implicitHeight, pollGotIt.implicitHeight) + 20
+            radius: Theme.radius
+            color: Theme.card; border.color: Theme.cardBorder; border.width: 1
+            RowLayout {
+                anchors.fill: parent
+                anchors.margins: 10; anchors.leftMargin: 14; anchors.rightMargin: 10
+                spacing: 12
+                Column {
+                    id: pollNote
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Text {
+                        width: parent.width; wrapMode: Text.WordWrap
+                        color: Theme.text; font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontM; font.weight: Font.DemiBold
+                        text: qsTranslate("UI", "Above 1000 Hz, Proton games can fall behind")
+                    }
+                    Text {
+                        width: parent.width; wrapMode: Text.WordWrap
+                        color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                        text: qsTranslate("UI", "Native Linux games handle any rate. Games running through Proton or Wine can lag more and more while the sticks move, because Wine passes on every report one by one. For those, 1000 Hz is the safe choice.")
+                    }
+                }
+                PillButton {
+                    id: pollGotIt
+                    Layout.alignment: Qt.AlignVCenter
+                    label: qsTranslate("UI", "Got it")
+                    onClicked: hints.protonPollRateSeen = true
                 }
             }
         }

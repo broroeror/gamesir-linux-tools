@@ -8,6 +8,13 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
 ## [Unreleased]
 
 ### Added
+- **A note when the poll rate is above 1000 Hz**: Proton and Wine games can fall
+  further and further behind at those rates while the sticks move, because
+  Wine passes on every controller report one by one. Native games are fine.
+  "Got it" hides the note for good. The Manual's Troubleshooting has the
+  details. Thanks to [@thegodworm](https://github.com/thegodworm),
+  [@DersonB](https://github.com/DersonB), [@pbarcadia](https://github.com/pbarcadia)
+  and [@jyehughes](https://github.com/jyehughes) for narrowing it down (#21).
 - **Newer Tarantula Pro 8K units**, the green MenaRD edition among them, which use
   `3537:10ff` in PC mode. They answer the same questions with the same settings
   layout as the `103d`. Thanks to [@skeleporter](https://github.com/skeleporter),

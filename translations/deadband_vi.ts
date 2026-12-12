@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+794"/>
+        <location filename="../qml/Main.qml" line="+843"/>
         <source>Left Stick</source>
         <translation>Cần trái</translation>
     </message>
@@ -185,7 +185,7 @@
     <message>
         <location line="+1"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-532"/>
+        <location filename="../qml/Main.qml" line="-575"/>
         <location line="+13"/>
         <source>JSON files (*.json)</source>
         <translation>Tệp JSON (*.json)</translation>
@@ -549,7 +549,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+841"/>
+        <location filename="../qml/Main.qml" line="+884"/>
         <source>Presets</source>
         <translation>Mẫu có sẵn</translation>
     </message>
@@ -1272,7 +1272,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     <message>
         <location filename="../qml/App/MousePage.qml" line="-60"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-832"/>
+        <location filename="../qml/Main.qml" line="-881"/>
         <source>Buttons</source>
         <translation>Nút</translation>
     </message>
@@ -1400,8 +1400,8 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+362"/>
-        <location line="+470"/>
+        <location filename="../qml/Main.qml" line="+368"/>
+        <location line="+513"/>
         <source>Configure controller</source>
         <translation>Cấu hình tay cầm</translation>
     </message>
@@ -1462,7 +1462,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location filename="../qml/App/StatusPill.qml" line="+20"/>
-        <location filename="../qml/Main.qml" line="-340"/>
+        <location filename="../qml/Main.qml" line="-383"/>
         <source>Connected</source>
         <translation>Đã kết nối</translation>
     </message>
@@ -1615,7 +1615,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+593"/>
+        <location filename="../qml/Main.qml" line="+636"/>
         <source>Background</source>
         <translation>Nền</translation>
     </message>
@@ -1768,7 +1768,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Đang thử…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1116"/>
+        <location filename="../qml/Main.qml" line="-1165"/>
         <source>this profile</source>
         <translation>cấu hình này</translation>
     </message>
@@ -1794,12 +1794,12 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+1"/>
-        <location line="+793"/>
+        <location line="+842"/>
         <source>Motion</source>
         <translation>Chuyển động</translation>
     </message>
     <message>
-        <location line="-792"/>
+        <location line="-841"/>
         <source>Device</source>
         <translation>Thiết bị</translation>
     </message>
@@ -1810,17 +1810,17 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+1"/>
-        <location line="+766"/>
+        <location line="+815"/>
         <source>Macros</source>
         <translation>Macro</translation>
     </message>
     <message>
-        <location line="-764"/>
+        <location line="-813"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
     <message>
-        <location line="+127"/>
+        <location line="+133"/>
         <source>Theme imported</source>
         <translation>Đã nhập chủ đề</translation>
     </message>
@@ -2011,7 +2011,22 @@ Giống Cài đặt hệ thống → Tay cầm trò chơi; áp dụng ngay và �
         <translation>Hãy bật tay cầm. Các thay đổi của bạn vẫn đang chờ và có thể lưu khi tay cầm kết nối lại.</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+31"/>
+        <source>Above 1000 Hz, Proton games can fall behind</source>
+        <translation>Trên 1000 Hz, game chạy qua Proton có thể bị trễ</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Native Linux games handle any rate. Games running through Proton or Wine can lag more and more while the sticks move, because Wine passes on every report one by one. For those, 1000 Hz is the safe choice.</source>
+        <translation>Game Linux gốc chạy tốt ở mọi tần số. Game chạy qua Proton hoặc Wine có thể trễ ngày càng nhiều khi cần analog di chuyển, vì Wine chuyển từng báo cáo một. Với những game đó, 1000 Hz là lựa chọn an toàn.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Got it</source>
+        <translation>Đã hiểu</translation>
+    </message>
+    <message>
+        <location line="+39"/>
         <source>⚠ Found your controller, but a library it needs isn&apos;t installed</source>
         <translation>⚠ Đã tìm thấy tay cầm nhưng thiếu thư viện cần thiết</translation>
     </message>

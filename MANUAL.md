@@ -398,6 +398,26 @@ Controller plugin** reading the joystick evdev node directly. Fixes, best first:
   exclusive grab on the joystick node. While it's on, evdev games (Steam/SDL)
   won't see the pad either, so prefer the plugin toggle on KDE.
 
+### Games lag more and more at poll rates above 1000 Hz (Proton)
+
+Some pads can report up to 8000 times a second: the G7 Pro 8K PC and the
+Tarantula Pro 8K. Native Linux games handle that fine. Games running through
+**Proton or Wine** can fall further and further behind while the sticks move:
+first a fraction of a second, then several seconds, as if replaying old input.
+
+It isn't the controller or Linux. Wine's controller driver passes every report
+on one at a time, through a queue with no limit, and nothing drops the old ones.
+Next to a running game it can't keep up with a fast pad, so the queue grows. We
+measured it in a Proton game (#21): at 8000 Hz with a stick moving, the delay
+grew from 0.35 s to 12 s within 25 seconds. At 1000 Hz it stayed around 1 ms.
+Sticks at rest barely add anything, because Linux only passes on changes, so
+it's worst with zero deadzone or a stick that never settles.
+
+- **For Proton and Wine games, use 1000 Hz or lower.** Set it in the **Poll
+  rate** menu, then Save. Higher rates are fine for native games.
+- There's no Proton setting that avoids it today: turning off Wine's SDL input
+  makes the game lose the controller instead.
+
 ### Backups ended up in /root
 
 You ran the app under `sudo`, where `~` resolves to `/root`. Install the udev rule

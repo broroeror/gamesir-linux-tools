@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+794"/>
+        <location filename="../qml/Main.qml" line="+843"/>
         <source>Left Stick</source>
         <translation>左搖桿</translation>
     </message>
@@ -185,7 +185,7 @@
     <message>
         <location line="+1"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-532"/>
+        <location filename="../qml/Main.qml" line="-575"/>
         <location line="+13"/>
         <source>JSON files (*.json)</source>
         <translation>JSON 檔案 (*.json)</translation>
@@ -549,7 +549,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+841"/>
+        <location filename="../qml/Main.qml" line="+884"/>
         <source>Presets</source>
         <translation>預設</translation>
     </message>
@@ -1272,7 +1272,7 @@ Use Configure controller above to edit or refresh settings.</source>
     <message>
         <location filename="../qml/App/MousePage.qml" line="-60"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-832"/>
+        <location filename="../qml/Main.qml" line="-881"/>
         <source>Buttons</source>
         <translation>按鍵</translation>
     </message>
@@ -1400,8 +1400,8 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+362"/>
-        <location line="+470"/>
+        <location filename="../qml/Main.qml" line="+368"/>
+        <location line="+513"/>
         <source>Configure controller</source>
         <translation>設定控制器</translation>
     </message>
@@ -1462,7 +1462,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location filename="../qml/App/StatusPill.qml" line="+20"/>
-        <location filename="../qml/Main.qml" line="-340"/>
+        <location filename="../qml/Main.qml" line="-383"/>
         <source>Connected</source>
         <translation>已連接</translation>
     </message>
@@ -1615,7 +1615,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+593"/>
+        <location filename="../qml/Main.qml" line="+636"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
@@ -1768,7 +1768,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>測試中…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1116"/>
+        <location filename="../qml/Main.qml" line="-1165"/>
         <source>this profile</source>
         <translation>此設定檔</translation>
     </message>
@@ -1794,12 +1794,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+793"/>
+        <location line="+842"/>
         <source>Motion</source>
         <translation>動作感應</translation>
     </message>
     <message>
-        <location line="-792"/>
+        <location line="-841"/>
         <source>Device</source>
         <translation>裝置</translation>
     </message>
@@ -1810,17 +1810,17 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+766"/>
+        <location line="+815"/>
         <source>Macros</source>
         <translation>巨集</translation>
     </message>
     <message>
-        <location line="-764"/>
+        <location line="-813"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
     <message>
-        <location line="+127"/>
+        <location line="+133"/>
         <source>Theme imported</source>
         <translation>主題已匯入</translation>
     </message>
@@ -2011,7 +2011,22 @@ Same setting as System Settings → Game Controller; applied live and remembered
         <translation>請開啟控制器。你的變更會保留在待儲存清單中，控制器恢復後即可儲存。</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+31"/>
+        <source>Above 1000 Hz, Proton games can fall behind</source>
+        <translation>高於 1000 Hz 時，Proton 遊戲可能會出現延遲</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Native Linux games handle any rate. Games running through Proton or Wine can lag more and more while the sticks move, because Wine passes on every report one by one. For those, 1000 Hz is the safe choice.</source>
+        <translation>原生 Linux 遊戲在任何回報率下都沒問題。透過 Proton 或 Wine 執行的遊戲在搖桿移動時，延遲可能越來越大，因為 Wine 會逐一傳遞每份報告。對這些遊戲來說，1000 Hz 是穩妥的選擇。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Got it</source>
+        <translation>知道了</translation>
+    </message>
+    <message>
+        <location line="+39"/>
         <source>⚠ Found your controller, but a library it needs isn&apos;t installed</source>
         <translation>⚠ 已找到控制器，但尚未安裝所需程式庫</translation>
     </message>
