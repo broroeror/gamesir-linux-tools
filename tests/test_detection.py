@@ -181,6 +181,10 @@ class DetectionTests(unittest.TestCase):
         self.assertIs(profiles.detect_one(0x103d, 'GameSir-Tarantula Pro'), profiles.TARANTULA_PRO_8K)
         self.assertIn(0x103d, profiles.TARANTULA_PRO_8K.usb_products)
         self.assertIn(0x103d, profiles.TARANTULA_PRO_8K.wired_products)
+        # newer units / MenaRD edition (#73), with the PC-mode product string
+        self.assertIs(profiles.detect_one(0x10ff, 'Xbox 360 Controller for Windows'),
+                      profiles.TARANTULA_PRO_8K)
+        self.assertIn(0x10ff, profiles.TARANTULA_PRO_8K.wired_products)
         self.assertNotIn(0x103c, profiles.TARANTULA_PRO_8K.usb_products)
         self.assertFalse(profiles.TARANTULA_PRO_8K.has_battery)
 

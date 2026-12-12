@@ -652,7 +652,7 @@ G7_8K = ControllerProfile(
 
 
 # --- registry + detection ----------------------------------------------------
-# --- Tarantula Pro 8K : GameSir Tarantula Pro 8K (3537:103d) -----------------
+# --- Tarantula Pro 8K : GameSir Tarantula Pro 8K (3537:103d, 10ff) -----------
 # Wired-only PC pad. Decoded from Windows captures of GameSir Connect v1.16.7 and
 # a read-only dump of the project's own pad on Linux (2026-10-02); details in
 # Controller Testing/Tarantula Pro 8k/FINDINGS.md.
@@ -697,8 +697,12 @@ def _tar_motion(m):
 TARANTULA_PRO_8K = ControllerProfile(
     name='GameSir Tarantula 8K',
     short='Tarantula 8K',
-    usb_products=(0x103d,),
-    wired_products=(0x103d,),               # wired-only controller
+    # 10ff: newer units, the green MenaRD edition among them (#73). Same
+    # firmware family (0242 on one, 0249 on another), same answers to the
+    # family questions, and the same registers read back (0x20/0x21 = 75/75,
+    # poll rate 0x002e with the same codes; reported by jyehughes on #21).
+    usb_products=(0x103d, 0x10ff),
+    wired_products=(0x103d, 0x10ff),        # wired-only controller
     write_style='cyclone',                  # bare 0f03 writes (captures T3/T4/T7/T10)
     input_style='cyclone_0x12',             # live 0x12 on the vendor hidraw
     profile_banks=(1, 2, 3, 4),             # the manual's four configurations; the

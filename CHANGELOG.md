@@ -8,6 +8,11 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
 ## [Unreleased]
 
 ### Added
+- **Newer Tarantula Pro 8K units**, the green MenaRD edition among them, which use
+  `3537:10ff` in PC mode. They answer the same questions with the same settings
+  layout as the `103d`. Thanks to [@skeleporter](https://github.com/skeleporter),
+  [@Edgar-Egg](https://github.com/Edgar-Egg) and
+  [@jyehughes](https://github.com/jyehughes) (#73).
 - **GameSir Super Nova** on its 2.4 GHz dongle (`3537:103e`, PC mode): button
   remaps, vibration strength with a test pulse, stick and trigger deadzones, and
   the battery level (or "Charging") in the status bar. Every save writes whole

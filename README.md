@@ -122,7 +122,9 @@ can't positively identify. Fork it and customize it however you like.
 > nine extra buttons (L4, R4, C1–C4, T1–T3), macros, sticks, triggers, gyro and
 > poll rate. Lighting isn't supported yet. If it shows up as `3537:103c` instead, it
 > has auto-detected a different platform; GameSir's manual switches it to PC mode
-> with **Home + X held for 2 seconds**.
+> with **Home + X held for 2 seconds**. Newer units, the green MenaRD edition among
+> them, use `3537:10ff` in PC mode. They answer exactly like `103d` and are
+> recognised from owners' reports, so tell us how it goes on #73.
 >
 > **G7 Pro** support was contributed by [@brcly](https://github.com/brcly) and
 > verified on their hardware rather than mine. It covers the **Shadow Ember**
@@ -531,7 +533,8 @@ Save switches to the profile you're editing and back, and Export / Restore walk
 each profile in turn, confirming every switch; all four are writable.
 
 **Tarantula Pro 8K:** rebinds for all nine programmable buttons, macros,
-sticks, triggers, gyro and poll rate up to 8000 Hz, in its PC mode (`3537:103d`).
+sticks, triggers, gyro and poll rate up to 8000 Hz, in its PC mode (`3537:103d`;
+newer units and the MenaRD edition use `10ff`).
 Decoded from USB captures and verified on my own pad. Lighting isn't supported yet.
 
 **Super Nova:** button remaps, vibration, stick and trigger deadzones, and
