@@ -305,7 +305,8 @@ dongle `3537:109c`. On the other controllers, use the Start / pause mode control
 
 Some controllers fail Linux's very first setup request in XInput mode and fall
 back to another mode within a second. In `dmesg` it reads
-`can't set config #1, error -71` (on the G7 Pro 8K receiver, `error -110`), then
+`can't set config #1, error -71` (on the G7 Pro 8K receiver, `error -110`; on
+the G7 Pro Shadow Ember, `can't read configurations, error -110`), then
 the controller reappears under a different ID. Known so far:
 
 | Controller | XInput ID that fails | Falls back to |
@@ -313,6 +314,7 @@ the controller reappears under a different ID. Known so far:
 | G7 Pro 8K PC, newer plain black units (wired) | `3537:1034` | `3537:10b8` |
 | G7 Pro 8K PC, newer plain black units (receiver) | `3537:1035` | `3537:10b8` |
 | G7 SE, firmware 6.64 | `3537:10a0` | `3537:1082` |
+| G7 Pro Shadow Ember, pad firmware 2.55 (wired) | `3537:109b` | `3537:1022` |
 
 A kernel setting fixes it by making that first request the way Windows does. To
 try it until the next reboot:
