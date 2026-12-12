@@ -34,6 +34,10 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   Now Save refuses with the reason, and every edit that didn't reach the pad
   stays staged so you can Save again. Found by
   [@Marcio2AA](https://github.com/Marcio2AA) (#88).
+- A G7 Pro in a game mode without a settings channel (firmware 2.55's
+  `6700`/`6701`, which still call themselves "GameSir-G7 Pro") is no longer
+  tried as an untested edition. That loop claimed it, waited, let go and tried
+  again every few seconds, kicking you out of the editor (#88).
 - `deadband --doctor --probe` could report "no reply" from controllers that
   answer late while streaming input fast, like the Tarantula Pro 8K, or file an
   answer under the wrong question. Each answer is now matched to its question,

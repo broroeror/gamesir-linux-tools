@@ -1049,13 +1049,41 @@ G7_STATUS_NO_PAD = ("The dongle is connected, but the controller isn't answering
                     'Turn the controller on.')
 
 
+def _iface0_is_vendor(sysfs):
+    """Is the USB device's interface 0 vendor class (0xff), as on every G7 Pro
+    configuration identity? Unknown (no sysfs, e.g. macOS) counts as yes, so
+    nothing changes where it can't be checked."""
+    if not sysfs:
+        return True
+    real = os.path.realpath(sysfs)
+    try:
+        with open(os.path.join(real, f'{os.path.basename(real)}:1.0', 'bInterfaceClass'),
+                  encoding='ascii') as stream:
+            return int(stream.read().strip(), 16) == 0xFF
+    except (OSError, ValueError):
+        return True
+
+
 def read_session_g7usb(ctrl):
     """Own a ready G7 vendor interface and multiplex config/live input."""
     global _active_usb_handle
     usbmeta = ctrl.get('usb') or {}
+    candidate = (ctrl['pid'] if g7pro.is_candidate(ctrl['pid'], ctrl.get('product'))
+                 else None)
+    if candidate is not None and not _iface0_is_vendor(usbmeta.get('sysfs')):
+        # A G7 Pro in a plain-HID game mode (#88: firmware 2.55's 6700/6701,
+        # gamepad + keyboard + mouse) still names itself "GameSir-G7 Pro". Tried
+        # as an untested edition it was claimed, stayed silent, was released
+        # and retried every few seconds, which kept kicking the user out of the
+        # editor. It has no settings channel, so leave it to games.
+        state['config_claimed'] = False
+        state['config_status'] = (f'This G7 Pro mode ({g7pro.VID:04x}:{ctrl["pid"]:04x}) '
+                                  'has no settings channel, so Deadband leaves it to games.')
+        state['config_phase'] = 'failed'
+        state['mode_ok'] = False
+        time.sleep(1.0)
+        return
     try:
-        candidate = (ctrl['pid'] if g7pro.is_candidate(ctrl['pid'], ctrl.get('product'))
-                     else None)
         handle = g7pro.open_device(usbmeta['bus'], usbmeta['address'],
                                    usbmeta['sysfs'], candidate=candidate)
     except Exception as exc:
