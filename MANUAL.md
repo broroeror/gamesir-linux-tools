@@ -417,6 +417,9 @@ it's worst with zero deadzone or a stick that never settles.
   rate** menu, then Save. Higher rates are fine for native games.
 - There's no Proton setting that avoids it today: turning off Wine's SDL input
   makes the game lose the controller instead.
+- It's reported to Proton as
+  [ValveSoftware/Proton#10482](https://github.com/ValveSoftware/Proton/issues/10482);
+  follow it there for a fix.
 
 ### Backups ended up in /root
 
