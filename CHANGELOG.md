@@ -53,6 +53,13 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   `6700`/`6701`, which still call themselves "GameSir-G7 Pro") is no longer
   tried as an untested edition. That loop claimed it, waited, let go and tried
   again every few seconds, kicking you out of the editor (#88).
+- **Keyboard and mouse binds on G7 Pro firmware 2.55.** That firmware refuses
+  them over the cable and then stops answering until it's replugged. Through
+  the dongle it takes one per connection, and one on the profile in use sends
+  the pad straight to its game mode. Save now explains the first and last cases
+  instead of trying, and through the dongle writes one bind at a time,
+  reconnecting between them, after your other edits. Other firmware saves as
+  before (#88).
 - A G7 Pro that refuses a setting (`3c 06 01`) no longer gets the same reads
   sent again four times a second. On firmware 2.55 the pad then refuses every
   request until it is replugged; Deadband now stops asking and says to replug

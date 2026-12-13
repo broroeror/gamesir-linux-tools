@@ -3176,6 +3176,32 @@ class GamesirBridge(QObject):
         snapshot_motion = copy.deepcopy(self._m) if self._m_dirty else None
         jobs = [(key, r, r.get('bank', default_bank), r['addr'], list(r['data']))
                 for key, r in snapshot_pending.items()]
+        kb_keys = set()
+        if self._prof is profiles.G7_PRO and g7pro.keyboard_binds_limited(state.get('firmware')):
+            # Keyboard/mouse binds on firmware 2.55 (#88; see protocol.py): never
+            # wired, never on the running profile, one per session, after the
+            # other edits.
+            kb = [(key, bank, g7pro.keyboard_bind_name(addr, data))
+                  for key, _r, bank, addr, data in jobs]
+            kb = [(key, bank, name) for key, bank, name in kb if name]
+            if kb:
+                names = ', '.join(name for _key, _bank, name in kb)
+                if state.get('wired'):
+                    self._set_apply_status(
+                        f'Apply refused: on this firmware, keyboard and mouse binds ({names}) '
+                        'can only be saved through the wireless dongle. Connect the '
+                        'controller by its dongle and Save again. Your edits are kept.')
+                    return
+                if any(bank == self._prof.profile_bank(state.get('profile'))
+                       for _key, bank, _name in kb):
+                    self._set_apply_status(
+                        f'Apply refused: on this firmware, keyboard and mouse binds ({names}) '
+                        "can't be saved to the profile the controller is using. Edit "
+                        'another profile, Save, then switch the controller to it. Your '
+                        'edits are kept.')
+                    return
+                kb_keys = {key for key, _bank, _name in kb}
+                jobs.sort(key=lambda job: job[0] in kb_keys)    # stable: kb binds last
 
         prof = self._prof
         style = prof.write_style           # capture: don't reframe if we switch
@@ -3185,12 +3211,30 @@ class GamesirBridge(QObject):
         self._set_apply_status('Applying…')
         def run():
             written, failed_at = [], None
+            kb_written = []
+            session = gen
+            verified = False
             try:
+                if kb_keys:
+                    state['g7_kb_writing'] = True
                 for key, r, bank, addr, data in jobs:
+                    if key in kb_keys:
+                        if not kb_written:
+                            # confirm the other edits while the pad still answers
+                            self._verify_applied(written, session)
+                            verified = True
+                        else:
+                            # the pad refuses everything after a keyboard bind
+                            # until a new session: reopen it before the next one
+                            session = self._g7_new_session(session)
+                            if session is None:
+                                failed_at = addr
+                                break
                     # write_reg refuses once the handle is rebound, so a controller
                     # switch mid-Apply drops the remaining edits rather than writing
                     # them to the newly-selected unit.
-                    if not control.write_reg(bank, addr, list(data), write_style=style, gen=gen):
+                    if not control.write_reg(bank, addr, list(data), write_style=style,
+                                             gen=session):
                         failed_at = addr
                         break
                     # landed: it's the new baseline; unstage it unless the user
@@ -3207,7 +3251,7 @@ class GamesirBridge(QObject):
                           and addr in {a for _n, a in g7pro.REMAP_SLOTS}
                           and expected[:2] == [0, 0]):
                         expected = [0]
-                    written.append((bank, addr, expected))
+                    (kb_written if key in kb_keys else written).append((bank, addr, expected))
                     time.sleep(0.03)   # these controllers DROP back-to-back vendor
                                        # commands (a multi-byte curve block right after
                                        # another edit is the classic casualty); pace
@@ -3217,7 +3261,17 @@ class GamesirBridge(QObject):
                         self._m_loaded = snapshot_motion
                         self._m_dirty = self._m != snapshot_motion
                     self._m_init = {}                  # the staged full blocks went out
-                self._verify_applied(written, gen)
+                if kb_written:
+                    # read the keyboard binds back in a fresh session too
+                    fresh = self._g7_new_session(session) if session is not None else None
+                    if fresh is not None:
+                        self._verify_applied(written + kb_written, fresh)
+                    else:
+                        self._set_apply_status('⚠ Keyboard binds sent, but the controller '
+                                               "didn't reconnect to confirm them.")
+                elif not verified:
+                    self._verify_applied(written, gen)
+                written = written + kb_written
                 if failed_at is not None:
                     self._set_apply_status(
                         f'⚠ Save stopped at {self._addr_name(failed_at)}: '
@@ -3233,10 +3287,28 @@ class GamesirBridge(QObject):
             except Exception as e:
                 self._set_apply_status(f'Apply failed: {e}. Unsaved edits are kept.')
             finally:
+                state['g7_kb_writing'] = False
                 self._backup_busy = False
                 self.backupBusyChanged.emit()
                 self.pendingChanged.emit()
         threading.Thread(target=run, daemon=True).start()
+
+    def _g7_new_session(self, gen, timeout=10.0):
+        """Have the reader close the G7 session and open a new one (firmware
+        2.55 refuses everything after a keyboard bind until then, #88), and
+        wait for it. Returns the new session's generation, or None."""
+        state['g7_restart'] = True
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            new = control.generation()
+            if (new != gen and state.get('config_claimed')
+                    and state.get('driving') is not None
+                    and state.get('driving') == state.get('selected')):
+                time.sleep(0.5)            # a few heartbeats before writing
+                return new if control.generation() == new else None
+            time.sleep(0.05)
+        state.pop('g7_restart', None)
+        return None
 
     def _apply_transactional(self):
         if self._backup_busy or not self._pending:
