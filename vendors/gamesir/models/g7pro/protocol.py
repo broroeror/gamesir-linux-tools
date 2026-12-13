@@ -11,6 +11,7 @@ package.  This is an independent integration for Deadband's transport model.
 
 from __future__ import annotations
 
+import os
 import struct
 import time
 
@@ -515,8 +516,23 @@ def open_device(bus: int, address: int, sysfs: str, candidate=None):
     """Open a configuration-ready wired controller or wireless dongle; `candidate`
     is the id of an untested edition (is_candidate) to allow as well."""
     pids = CONFIG_PIDS + ((candidate,) if candidate is not None else ())
-    return InterruptHandle.open(VID, pids, bus, address, sysfs,
-                                IFACE, EP_OUT, EP_IN)
+    handle = InterruptHandle.open(VID, pids, bus, address, sysfs,
+                                  IFACE, EP_OUT, EP_IN)
+    # With the opt-in xpad hand-off installed (#88), nothing else moves the pad
+    # into its game mode, so closing the handle does (unless the caller clears
+    # before_close because it is about to reopen the session).
+    from vendors.gamesir.models.g7pro import handoff
+    if handoff.installed() and handoff.applies(_sysfs_product(sysfs)):
+        handle.before_close = lambda: handoff.hand_to_games(handle)
+    return handle
+
+
+def _sysfs_product(sysfs):
+    try:
+        with open(os.path.join(os.path.realpath(sysfs), 'idProduct'), encoding='ascii') as stream:
+            return int(stream.read().strip(), 16)
+    except (OSError, TypeError, ValueError):
+        return None
 
 
 def open_transition_device(bus: int, address: int, sysfs: str):

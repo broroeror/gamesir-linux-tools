@@ -27,6 +27,7 @@ import button_capture
 import vendors.gamesir.control as control
 import controller_profile as profiles
 from vendors.gamesir.models.g7pro import protocol as g7pro
+from vendors.gamesir.models.g7pro import handoff as g7handoff
 from vendors.gamesir.models.kaleid import protocol as kaleid
 from vendors.gamesir.models.g7se import protocol as g7se
 from vendors.gamesir.models.g7se import input as g7se_input
@@ -52,6 +53,7 @@ def release_controller():
     """Best-effort synchronous release used by the GUI shutdown hook."""
     global _active_usb_handle
     state['config_wanted'] = False
+    g7handoff.drop_lock()
     handle = _active_usb_handle
     if handle is not None:
         try:
@@ -347,6 +349,9 @@ def read_controller():
     last_id = None      # id of the unit we last drove; used to blank the profile
                         # only when the driven UNIT changes (not on every reconnect)
     while True:
+        # the opt-in G7 xpad hand-off's helper leaves the pad alone while this
+        # says Deadband wants to configure it (#88); a no-op unless installed
+        g7handoff.sync_lock(bool(state.get('config_wanted', True)) and not state.get('demo'))
         # Demo mode: the bridge owns `state` (a synthetic controller) and there's
         # no hardware to read, so idle here instead of scanning/blanking it, and
         # answer the bridge's queued register reads with defaults.
@@ -1107,6 +1112,7 @@ def read_session_g7usb(ctrl):
     state['config_phase'] = 'claimed'
     state['g7_pad_absent'] = False
     on_dongle = g7pro.connection_kind(ctrl['pid']) is False
+    handoff_on = getattr(handle, 'before_close', None) is not None
     state['access'] = 'ok'
     state['edit_profile'] = state.get('edit_profile') or state.get('profile') or 1
     gen = control.generation()
@@ -1136,6 +1142,7 @@ def read_session_g7usb(ctrl):
                 last_info = now
             if now - last_scan >= 1.0:
                 last_scan = now
+                g7handoff.sync_lock(bool(state.get('config_wanted', True)))
                 ids = [c['id'] for c in _rescan()]
                 if ctrl['id'] not in ids or state.get('selected') not in (None, ctrl['id']):
                     break
@@ -1200,11 +1207,20 @@ def read_session_g7usb(ctrl):
                         state['firmware'] = fw
     except Exception as exc:
         session_error = True
-        state['config_wanted'] = False
+        if not (handoff_on and getattr(exc, 'errno', None) == errno.ENODEV):
+            state['config_wanted'] = False
+        # With the xpad hand-off, ENODEV is the pad re-enumerating (turned off
+        # and on, unplugged): keep wanting configuration so its next
+        # configuration identity is claimed rather than sent to games by the
+        # helper.
         state['config_status'] = 'USB session ended: ' + str(exc)
         state['config_phase'] = 'failed'
     finally:
         control.clear_device()
+        if state.get('config_wanted', True):
+            # not letting go (the unit vanished or another was picked, or it is
+            # coming back): don't send it to games under ourselves
+            handle.before_close = None
         try:
             handle.close()
         except Exception:
@@ -1216,7 +1232,11 @@ def read_session_g7usb(ctrl):
         state['g7_pad_absent'] = False
         state.update(gyro=None, accel=None, imu_time=0.0)
         if not state.get('config_wanted') and not telemetry_error and not session_error:
-            state['config_status'] = 'Released to games'
+            g7handoff.drop_lock()
+            # through the dongle the start-up only takes as the pad connects
+            state['config_status'] = ('Released to games. Turn the controller off and on '
+                                      'to play with it.' if handoff_on and on_dongle
+                                      else 'Released to games')
             state['config_phase'] = 'released'
 
 

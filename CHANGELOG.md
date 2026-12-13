@@ -39,6 +39,16 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
 - A button set to **Shift** in GameSir's app now shows as "Shift" instead of
   `0xe7` (#87). Setting Shift and editing the shift layer aren't supported yet.
 
+- **An opt-in xpad hand-off for the G7 Pro Shadow Ember on firmware 2.55**
+  (`3537:109b`/`109c`). On that firmware the kernel's xpad driver takes the pad
+  out of its configuration mode as soon as it connects, so Deadband can't open
+  it. Settings → Controllers now has a "Firmware 2.55…" button next to it that
+  shows the commands to keep xpad off that pad only and to install a small
+  helper that sends it to its game mode when it connects, unless Deadband is
+  configuring it. Deadband does the same when it lets go. Other controllers,
+  GameSir's included, keep xpad. The same button shows how to remove it.
+  Found and tested by [@Marcio2AA](https://github.com/Marcio2AA) (#88).
+
 ### Fixed
 - **"Charging" on the G7 Pro 8K PC Aimlabs edition.** Its pad flags charging in a
   different byte from the Nioh's, so the status bar never showed it. Deadband

@@ -2318,7 +2318,7 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>Aucun appareil connecté.</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>port </source>
         <translation>port </translation>
     </message>
@@ -2328,7 +2328,32 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>nom…</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
+        <source>Firmware 2.55…</source>
+        <translation>Firmware 2.55…</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>The xpad hand-off for this G7 Pro is installed: xpad is kept off it, a helper sends it to its game mode when it connects, and Deadband does the same when it lets go. To undo it, run this, then replug the controller:</source>
+        <translation>Le relais xpad de ce G7 Pro est installé : xpad est tenu à l&apos;écart, un utilitaire le passe en mode jeu à la connexion et Deadband fait de même quand il le libère. Pour l&apos;annuler, exécutez ceci puis rebranchez la manette :</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>On firmware 2.55, the kernel&apos;s xpad driver takes this G7 Pro out of its configuration mode as soon as it connects, so Deadband can&apos;t open it. This keeps xpad off this controller only (3537:109b and 109c) and installs a small helper that sends it to its game mode instead, unless Deadband is configuring it. Other controllers keep xpad. Deadband won&apos;t run anything itself; to install it, run this:</source>
+        <translation>Avec le firmware 2.55, le pilote xpad du noyau fait sortir ce G7 Pro de son mode configuration dès sa connexion, et Deadband ne peut pas l&apos;ouvrir. Ceci tient xpad à l&apos;écart de cette seule manette (3537:109b et 109c) et installe un petit utilitaire qui la passe en mode jeu à sa place, sauf si Deadband la configure. Les autres manettes gardent xpad. Deadband n&apos;exécute rien lui-même ; pour l&apos;installer, exécutez ceci :</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>On NixOS /etc/udev/rules.d is generated: add the two rules through services.udev.packages instead (with the helper&apos;s path changed to a store path).</source>
+        <translation>Sous NixOS, /etc/udev/rules.d est généré : ajoutez plutôt les deux règles via services.udev.packages (avec un chemin du store pour l&apos;utilitaire).</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Copy commands</source>
+        <translation>Copier les commandes</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Backup &amp; Restore</source>
         <translation>Sauvegarde et restauration</translation>
     </message>

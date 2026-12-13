@@ -2318,7 +2318,7 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>未连接任何设备。</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>port </source>
         <translation>端口 </translation>
     </message>
@@ -2328,7 +2328,32 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>名称…</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
+        <source>Firmware 2.55…</source>
+        <translation>固件 2.55…</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>The xpad hand-off for this G7 Pro is installed: xpad is kept off it, a helper sends it to its game mode when it connects, and Deadband does the same when it lets go. To undo it, run this, then replug the controller:</source>
+        <translation>已为此 G7 Pro 安装 xpad 交接：xpad 不会接管它，连接时由辅助程序将其切换到游戏模式，Deadband 释放它时也会这样做。要撤销，请运行以下命令，然后重新插拔手柄：</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>On firmware 2.55, the kernel&apos;s xpad driver takes this G7 Pro out of its configuration mode as soon as it connects, so Deadband can&apos;t open it. This keeps xpad off this controller only (3537:109b and 109c) and installs a small helper that sends it to its game mode instead, unless Deadband is configuring it. Other controllers keep xpad. Deadband won&apos;t run anything itself; to install it, run this:</source>
+        <translation>在固件 2.55 上，内核的 xpad 驱动会在此 G7 Pro 连接后立即使其退出配置模式，导致 Deadband 无法打开它。此操作仅让 xpad 不接管这款手柄（3537:109b 和 109c），并安装一个小型辅助程序代为将其切换到游戏模式（Deadband 正在配置时除外）。其他手柄仍使用 xpad。Deadband 不会自行运行任何命令；要安装，请运行：</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>On NixOS /etc/udev/rules.d is generated: add the two rules through services.udev.packages instead (with the helper&apos;s path changed to a store path).</source>
+        <translation>在 NixOS 上 /etc/udev/rules.d 是生成的：请改用 services.udev.packages 添加这两条规则（并将辅助程序路径改为 store 路径）。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Copy commands</source>
+        <translation>复制命令</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Backup &amp; Restore</source>
         <translation>备份与恢复</translation>
     </message>
