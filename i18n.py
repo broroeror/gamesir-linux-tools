@@ -9,7 +9,7 @@ LANGUAGES = (
     ('', 'System language'), ('en', 'English'),
     ('zh_TW', '繁體中文'), ('zh_CN', '简体中文'), ('vi', 'Tiếng Việt'),
     ('ru', 'Русский'), ('es', 'Español'), ('pt_BR', 'Português (Brasil)'),
-    ('de', 'Deutsch'), ('fr', 'Français'), ('ja', '日本語'),
+    ('de', 'Deutsch'), ('fr', 'Français'), ('ja', '日本語'), ('uk', 'Українська'),
 )
 CATALOGS = Path(__file__).resolve().parent / 'translations'
 
