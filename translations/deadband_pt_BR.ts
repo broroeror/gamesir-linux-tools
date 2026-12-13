@@ -452,7 +452,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     <message>
         <location line="+9"/>
         <location filename="../qml/App/Lights8kPage.qml" line="+121"/>
-        <location line="+185"/>
+        <location line="+193"/>
         <location filename="../qml/App/LightsPage.qml" line="+203"/>
         <source>Brightness</source>
         <translation>Brilho</translation>
@@ -468,7 +468,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>%1 min</translation>
     </message>
     <message>
-        <location filename="../qml/App/Lights8kPage.qml" line="-207"/>
+        <location filename="../qml/App/Lights8kPage.qml" line="-215"/>
         <source>Controller Light</source>
         <translation>Iluminação do controle</translation>
     </message>
@@ -483,7 +483,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>Indicador Home</translation>
     </message>
     <message>
-        <location line="+89"/>
+        <location line="+97"/>
         <source>Quadrant </source>
         <translation>Quadrante </translation>
     </message>
@@ -499,7 +499,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     </message>
     <message>
         <location line="+17"/>
-        <location filename="../qml/App/LightsPage.qml" line="+220"/>
+        <location filename="../qml/App/LightsPage.qml" line="+230"/>
         <source>Restore default lighting</source>
         <translation>Restaurar iluminação</translation>
     </message>
@@ -511,7 +511,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     </message>
     <message>
         <location line="+14"/>
-        <location filename="../qml/App/LightsPage.qml" line="-194"/>
+        <location filename="../qml/App/LightsPage.qml" line="-204"/>
         <source>Power</source>
         <translation>Energia</translation>
     </message>
@@ -589,7 +589,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>Ativar ao levantar</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+103"/>
         <source>Home and Profile lights the wrong way round on your controller?</source>
         <translation>As luzes Home e de perfil estão trocadas no seu controle?</translation>
     </message>
@@ -622,6 +622,11 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <location line="+1"/>
         <source>Play</source>
         <translation>Reproduzir</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Pause</source>
+        <translation>Pausar</translation>
     </message>
     <message>
         <location filename="../qml/App/MacroPage.qml" line="+148"/>

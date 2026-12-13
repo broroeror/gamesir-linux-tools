@@ -452,7 +452,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     <message>
         <location line="+9"/>
         <location filename="../qml/App/Lights8kPage.qml" line="+121"/>
-        <location line="+185"/>
+        <location line="+193"/>
         <location filename="../qml/App/LightsPage.qml" line="+203"/>
         <source>Brightness</source>
         <translation>Luminosité</translation>
@@ -468,7 +468,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>%1 min</translation>
     </message>
     <message>
-        <location filename="../qml/App/Lights8kPage.qml" line="-207"/>
+        <location filename="../qml/App/Lights8kPage.qml" line="-215"/>
         <source>Controller Light</source>
         <translation>Éclairage de la manette</translation>
     </message>
@@ -483,7 +483,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Voyant Home</translation>
     </message>
     <message>
-        <location line="+89"/>
+        <location line="+97"/>
         <source>Quadrant </source>
         <translation>Quadrant </translation>
     </message>
@@ -499,7 +499,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+17"/>
-        <location filename="../qml/App/LightsPage.qml" line="+220"/>
+        <location filename="../qml/App/LightsPage.qml" line="+230"/>
         <source>Restore default lighting</source>
         <translation>Rétablir l’éclairage par défaut</translation>
     </message>
@@ -511,7 +511,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+14"/>
-        <location filename="../qml/App/LightsPage.qml" line="-194"/>
+        <location filename="../qml/App/LightsPage.qml" line="-204"/>
         <source>Power</source>
         <translation>Alimentation</translation>
     </message>
@@ -589,7 +589,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Réveiller en soulevant</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+103"/>
         <source>Home and Profile lights the wrong way round on your controller?</source>
         <translation>Les voyants Home et de profil sont inversés sur votre manette ?</translation>
     </message>
@@ -622,6 +622,11 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <location line="+1"/>
         <source>Play</source>
         <translation>Lire</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Pause</source>
+        <translation>Pause</translation>
     </message>
     <message>
         <location filename="../qml/App/MacroPage.qml" line="+148"/>

@@ -452,7 +452,7 @@ Use Configure controller above to edit or refresh settings.</source>
     <message>
         <location line="+9"/>
         <location filename="../qml/App/Lights8kPage.qml" line="+121"/>
-        <location line="+185"/>
+        <location line="+193"/>
         <location filename="../qml/App/LightsPage.qml" line="+203"/>
         <source>Brightness</source>
         <translation>Яркость</translation>
@@ -468,7 +468,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>%1 мин</translation>
     </message>
     <message>
-        <location filename="../qml/App/Lights8kPage.qml" line="-207"/>
+        <location filename="../qml/App/Lights8kPage.qml" line="-215"/>
         <source>Controller Light</source>
         <translation>Подсветка контроллера</translation>
     </message>
@@ -483,7 +483,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Индикатор Home</translation>
     </message>
     <message>
-        <location line="+89"/>
+        <location line="+97"/>
         <source>Quadrant </source>
         <translation>Сектор </translation>
     </message>
@@ -499,7 +499,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+17"/>
-        <location filename="../qml/App/LightsPage.qml" line="+220"/>
+        <location filename="../qml/App/LightsPage.qml" line="+230"/>
         <source>Restore default lighting</source>
         <translation>Сбросить подсветку</translation>
     </message>
@@ -511,7 +511,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+14"/>
-        <location filename="../qml/App/LightsPage.qml" line="-194"/>
+        <location filename="../qml/App/LightsPage.qml" line="-204"/>
         <source>Power</source>
         <translation>Питание</translation>
     </message>
@@ -589,7 +589,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Пробуждение при поднятии</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+103"/>
         <source>Home and Profile lights the wrong way round on your controller?</source>
         <translation>Подсветка Home и профиля перепутана на контроллере?</translation>
     </message>
@@ -622,6 +622,11 @@ Use Configure controller above to edit or refresh settings.</source>
         <location line="+1"/>
         <source>Play</source>
         <translation>Воспроизвести</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Pause</source>
+        <translation>Пауза</translation>
     </message>
     <message>
         <location filename="../qml/App/MacroPage.qml" line="+148"/>

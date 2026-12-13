@@ -452,7 +452,7 @@ Use Configure controller above to edit or refresh settings.</source>
     <message>
         <location line="+9"/>
         <location filename="../qml/App/Lights8kPage.qml" line="+121"/>
-        <location line="+185"/>
+        <location line="+193"/>
         <location filename="../qml/App/LightsPage.qml" line="+203"/>
         <source>Brightness</source>
         <translation>亮度</translation>
@@ -468,7 +468,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>%1 分鐘</translation>
     </message>
     <message>
-        <location filename="../qml/App/Lights8kPage.qml" line="-207"/>
+        <location filename="../qml/App/Lights8kPage.qml" line="-215"/>
         <source>Controller Light</source>
         <translation>控制器燈光</translation>
     </message>
@@ -483,7 +483,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>Home 指示燈</translation>
     </message>
     <message>
-        <location line="+89"/>
+        <location line="+97"/>
         <source>Quadrant </source>
         <translation>象限 </translation>
     </message>
@@ -499,7 +499,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+17"/>
-        <location filename="../qml/App/LightsPage.qml" line="+220"/>
+        <location filename="../qml/App/LightsPage.qml" line="+230"/>
         <source>Restore default lighting</source>
         <translation>還原預設燈光</translation>
     </message>
@@ -511,7 +511,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+14"/>
-        <location filename="../qml/App/LightsPage.qml" line="-194"/>
+        <location filename="../qml/App/LightsPage.qml" line="-204"/>
         <source>Power</source>
         <translation>電源</translation>
     </message>
@@ -589,7 +589,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>拿起喚醒</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+103"/>
         <source>Home and Profile lights the wrong way round on your controller?</source>
         <translation>控制器的 Home 燈與設定檔燈對調了嗎？</translation>
     </message>
@@ -622,6 +622,11 @@ Use Configure controller above to edit or refresh settings.</source>
         <location line="+1"/>
         <source>Play</source>
         <translation>播放</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Pause</source>
+        <translation>暫停</translation>
     </message>
     <message>
         <location filename="../qml/App/MacroPage.qml" line="+148"/>

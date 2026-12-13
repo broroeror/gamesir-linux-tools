@@ -486,13 +486,16 @@ Item {
             font.family: Theme.fontFamily; font.bold: true; font.pixelSize: parent.height * 0.5
         }
     }
+    // With L5/R5 the bumper row holds four tags 0.06 apart, narrower than a
+    // full-size tag, so they'd overlap: shrink that row like the Tarantula's.
+    readonly property real _topRowScale: supportsControl("L5") || supportsControl("R5") ? 0.72 : 1.0
     EdgeMarker { name: "LT"; on: bridge.leftTrigger > 0.06 }
-    EdgeMarker { name: "LB"; on: root.btn("lb") }
-    EdgeMarker { name: "RB"; on: root.btn("rb") }
+    EdgeMarker { name: "LB"; on: root.btn("lb"); scale_: root._topRowScale }
+    EdgeMarker { name: "RB"; on: root.btn("rb"); scale_: root._topRowScale }
     EdgeMarker { name: "RT"; on: bridge.rightTrigger > 0.06 }
     EdgeMarker { name: "L4"; on: root.btn("l4"); visible: !root.isTar && root.supportsControl(name) }
-    EdgeMarker { name: "L5"; on: root.btn("l5"); visible: root.supportsControl(name) }
-    EdgeMarker { name: "R5"; on: root.btn("r5"); visible: root.supportsControl(name) }
+    EdgeMarker { name: "L5"; on: root.btn("l5"); visible: root.supportsControl(name); scale_: root._topRowScale }
+    EdgeMarker { name: "R5"; on: root.btn("r5"); visible: root.supportsControl(name); scale_: root._topRowScale }
     EdgeMarker { name: "R4"; on: root.btn("r4"); visible: !root.isTar && root.supportsControl(name) }
 
     // Tarantula's programmable buttons: C1-C4 along the face, T1-T3 on the top

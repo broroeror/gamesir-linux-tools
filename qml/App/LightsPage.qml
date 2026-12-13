@@ -202,7 +202,7 @@ Item {
                     width: parent.width
                     Text { text: qsTranslate("UI", "Brightness"); color: Theme.textDim
                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
-                    Item { width: parent.width - briLbl.width - 70; height: 1 }
+                    RowFill {}
                     Text { id: briLbl; text: bridge.brightness + "%"; color: Theme.text
                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
                 }
@@ -215,7 +215,7 @@ Item {
                     width: parent.width
                     Text { text: qsTranslate("UI", "Speed"); color: Theme.textDim
                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
-                    Item { width: parent.width - spdLbl.width - 42; height: 1 }
+                    RowFill {}
                     Text { id: spdLbl; text: bridge.speed + ""; color: Theme.text
                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
                 }
@@ -237,7 +237,7 @@ Item {
                     Text { text: qsTranslate("UI", "Audio reactive"); color: Theme.text
                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontM
                            anchors.verticalCenter: parent.verticalCenter }
-                    Item { width: parent.width - 130 - audioSw.width; height: 1 }
+                    RowFill {}
                     ToggleSwitch { id: audioSw; onToggled: bridge.setAudioReactive(audioSw.checked) }
                 }
                 Text {
@@ -251,7 +251,7 @@ Item {
                     Text { text: qsTranslate("UI", "Pick-up to wake"); color: Theme.text
                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontM
                            anchors.verticalCenter: parent.verticalCenter }
-                    Item { width: parent.width - 130 - wakeSw.width; height: 1 }
+                    RowFill {}
                     ToggleSwitch { id: wakeSw; onToggled: bridge.setPickupWake(wakeSw.checked) }
                 }
                 Text { text: qsTranslate("UI", "Sleep timer"); color: Theme.textDim
@@ -305,14 +305,24 @@ Item {
                 // center column is too narrow to hold them on one line, instead of
                 // spilling over the neighbouring cards.
                 Flow {
+                    id: zoneChips
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: Math.min(page.nZones * 96 + (page.nZones - 1) * 6, centerArea.width)
+                    // every chip as wide as the longest zone name (swatch + gap +
+                    // padding), at least 96, so translated names stay inside
+                    readonly property int chipW: {
+                        let w = 0
+                        for (let i = 0; i < page.nZones; ++i)
+                            w = Math.max(w, chipFm.advanceWidth(qsTranslate("UI", bridge.lightNames[i] || "")))
+                        return Math.max(96, Math.ceil(w) + 16 + 6 + 20)
+                    }
+                    FontMetrics { id: chipFm; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
+                    width: Math.min(page.nZones * chipW + (page.nZones - 1) * 6, centerArea.width)
                     spacing: 6
                     Repeater {
                         model: page.nZones
                         delegate: Rectangle {
                             required property int index
-                            width: 96; height: 40; radius: 8
+                            width: zoneChips.chipW; height: 40; radius: 8
                             color: "#1A1C22"
                             border.color: page.sel === index ? Theme.accent : Theme.cardBorder
                             border.width: page.sel === index ? 2 : 1
@@ -372,7 +382,7 @@ Item {
             spacing: 16
 
             Card {
-                title: qsTranslate("UI", "Zone — ") + (bridge.lightNames[page.sel] || ""); Layout.fillWidth: true
+                title: qsTranslate("UI", "Zone — ") + qsTranslate("UI", bridge.lightNames[page.sel] || ""); Layout.fillWidth: true
                 ColorPicker {
                     id: picker; width: parent.width
                     onEdited: page.onZoneEdited(c)
@@ -411,7 +421,7 @@ Item {
                 Row {
                     width: parent.width; spacing: 8
                     TextButton { label: qsTranslate("UI", "Randomize"); onClicked: page.randomizeFrame() }
-                    TextButton { label: page.playing ? "Pause" : qsTranslate("UI", "Play")
+                    TextButton { label: page.playing ? qsTranslate("UI", "Pause") : qsTranslate("UI", "Play")
                                  visible: bridge.lightingPlaybackSupported
                                  onClicked: page.togglePlay() }
                 }

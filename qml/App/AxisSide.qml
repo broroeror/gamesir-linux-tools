@@ -253,7 +253,7 @@ Item {
                         width: parent.width
                         Text { text: qsTranslate("UI", "Intensity"); color: Theme.textDim
                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
-                        Item { width: parent.width - 90; height: 1 }
+                        RowFill {}
                         Text { text: root.intensity + "%"; color: Theme.text
                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
                     }
@@ -300,7 +300,7 @@ Item {
                         width: parent.width
                         Text { text: qsTranslate("UI", "Threshold"); color: Theme.textDim
                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
-                        Item { width: parent.width - 110; height: 1 }
+                        RowFill {}
                         Text { text: hairRange.lo + "–" + hairRange.hi; color: Theme.text
                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
                     }
@@ -345,7 +345,7 @@ Item {
                 Row {
                     width: parent.width
                     Text { text: qsTranslate("UI", "X / Y sensitivity"); color: Theme.textDim }
-                    Item { width: parent.width - 150; height: 1 }
+                    RowFill {}
                     Text { text: root.g7Sensitivity + "%"; color: Theme.text }
                 }
                 AccentSlider {

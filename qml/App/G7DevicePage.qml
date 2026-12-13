@@ -59,7 +59,7 @@ Item {
             Row {
                 width: parent.width
                 Text { text: qsTranslate("UI", "Auto on / off"); color: Theme.text; font.family: Theme.fontFamily }
-                Item { width: parent.width - 150; height: 1 }
+                RowFill {}
                 ToggleSwitch {
                     checked: page.autoOn
                     onToggled: { page.autoOn = checked; bridge.setG7Extra("dock_auto", checked ? 1 : 0) }
@@ -69,7 +69,7 @@ Item {
                 width: parent.width
                 Text { text: qsTranslate("UI", "Brightness"); color: Theme.textDim
                        font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
-                Item { width: parent.width - 110; height: 1 }
+                RowFill {}
                 Text { text: dockBright.value + "%"; color: Theme.text
                        font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
             }
