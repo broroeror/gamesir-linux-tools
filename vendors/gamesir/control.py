@@ -640,6 +640,16 @@ def _reset_reads():
         nova2lite.reset_session_state()
 
 
+def drop_pending_reads():
+    """Forget queued and in-flight reads but keep the results already in, e.g.
+    when the device has stopped answering, so the pump doesn't resend them
+    forever."""
+    global _inflight
+    with _read_lock:
+        _read_q.clear()
+        _inflight = None
+
+
 def request_regs(reqs):
     """Queue a batch of (bank, addr, length) reads, clearing their old results
     so a caller can tell fresh values from stale ones."""

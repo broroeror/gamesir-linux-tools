@@ -53,6 +53,10 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   `6700`/`6701`, which still call themselves "GameSir-G7 Pro") is no longer
   tried as an untested edition. That loop claimed it, waited, let go and tried
   again every few seconds, kicking you out of the editor (#88).
+- A G7 Pro that refuses a setting (`3c 06 01`) no longer gets the same reads
+  sent again four times a second. On firmware 2.55 the pad then refuses every
+  request until it is replugged; Deadband now stops asking and says to replug
+  it (#88).
 - `deadband --doctor --probe` could report "no reply" from controllers that
   answer late while streaming input fast, like the Tarantula Pro 8K, or file an
   answer under the wrong question. Each answer is now matched to its question,

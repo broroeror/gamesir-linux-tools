@@ -1049,6 +1049,10 @@ G7_STATUS_NO_PAD = ("The dongle is connected, but the controller isn't answering
                     'Turn the controller on.')
 
 
+G7_STATUS_REJECTING = ('The controller rejected a setting and stopped answering. '
+                       'Unplug and replug it, then Save again.')
+
+
 def _iface0_is_vendor(sysfs):
     """Is the USB device's interface 0 vendor class (0xff), as on every G7 Pro
     configuration identity? Unknown (no sysfs, e.g. macOS) counts as yes, so
@@ -1106,6 +1110,7 @@ def read_session_g7usb(ctrl):
                               G7_STATUS_CLAIMED)
     state['config_phase'] = 'claimed'
     state['g7_pad_absent'] = False
+    state['g7_rejecting'] = False
     on_dongle = g7pro.connection_kind(ctrl['pid']) is False
     state['access'] = 'ok'
     state['edit_profile'] = state.get('edit_profile') or state.get('profile') or 1
@@ -1198,6 +1203,22 @@ def read_session_g7usb(ctrl):
                     fw = g7pro.firmware_from_payload(report[5:])
                     if fw:
                         state['firmware'] = fw
+                elif report[4] == 0x06 and report[5] != 0:
+                    # `3c 06 <nonzero>` is the pad refusing a request (#88). On
+                    # firmware 2.55, after one refused write it answers EVERY
+                    # request this way until it is replugged, and the read pump
+                    # used to resend the same reads forever (4/s). Drop the
+                    # queue once and say how to recover.
+                    if not state.get('g7_rejecting'):
+                        state['g7_rejecting'] = True
+                        control.drop_pending_reads()
+                        state['config_status'] = G7_STATUS_REJECTING
+                        state['config_phase'] = 'claimed'    # still claimed
+                elif report[4] == 0x06 and state.get('g7_rejecting'):
+                    # an accepted request (`3c 06 00`): it is answering again
+                    state['g7_rejecting'] = False
+                    state['config_status'] = G7_STATUS_CLAIMED
+                    state['config_phase'] = 'claimed'
     except Exception as exc:
         session_error = True
         state['config_wanted'] = False
@@ -1214,6 +1235,7 @@ def read_session_g7usb(ctrl):
         state['driving'] = None
         state['config_claimed'] = False
         state['g7_pad_absent'] = False
+        state['g7_rejecting'] = False
         state.update(gyro=None, accel=None, imu_time=0.0)
         if not state.get('config_wanted') and not telemetry_error and not session_error:
             state['config_status'] = 'Released to games'
