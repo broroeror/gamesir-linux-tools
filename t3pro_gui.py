@@ -41,6 +41,46 @@ def _hex(h, s, v):
     return '#%02x%02x%02x' % (round(r * 255), round(g * 255), round(b * 255))
 
 
+CHORD_EDGE_MS = 80
+
+
+def steps_from_events(events):
+    """Macro steps from recorded [(ms, buttons held from then on)], one step per
+    stretch of time with the same buttons down.
+
+    Two thumbs never land on the same millisecond, so pressing X+Y records a few
+    ms of X first. Such an edge joins the chord it leads into (or out of) when it
+    is short and less than half as long as the chord. A roll like down, down +
+    right, right has the same shape but even timing, and keeps its steps."""
+    runs = []
+    for (start, held), (end, _) in zip(events, events[1:]):
+        if held and end > start:
+            runs.append([frozenset(held), start, end])
+
+    def joins(edge, chord):
+        size = edge[2] - edge[1]
+        return edge[0] < chord[0] and size < CHORD_EDGE_MS and size * 2 < chord[2] - chord[1]
+
+    i = 0
+    while i < len(runs):
+        cur = runs[i]
+        nxt = runs[i + 1] if i + 1 < len(runs) and runs[i + 1][1] == cur[2] else None
+        prev = runs[i - 1] if i and runs[i - 1][2] == cur[1] else None
+        if nxt and joins(cur, nxt):
+            nxt[1] = cur[1]
+        elif prev and joins(cur, prev):
+            prev[2] = cur[2]
+        else:
+            i += 1
+            continue
+        del runs[i]
+        i = 0                                # the chord grew: look at its other edges again
+    runs = runs[:p.MACRO_MAX_STEPS]
+    return [{'kind': 'pad', 'names': sorted(names)[:4], 'hold': max(10, end - start),
+             'delay': max(0, (runs[i + 1][1] if i + 1 < len(runs) else end) - end)}
+            for i, (names, start, end) in enumerate(runs)]
+
+
 class T3ProBridge(QObject):
     presenceChanged = Signal()
     stateChanged = Signal()
@@ -501,7 +541,7 @@ class T3ProBridge(QObject):
 
         def job(t):
             t.set_gamepad_state_report(1)
-            events, prev, t0 = [], set(), None
+            events, prev, t0 = [], frozenset(), None
             end = time.time() + 30
             try:
                 while time.time() < end and not self._rec_stop.is_set():
@@ -515,28 +555,18 @@ class T3ProBridge(QObject):
                     e = r[4:]
                     if e[home_byte] >> home_bit & 1:  # HOME ends the recording
                         break
-                    cur = {n for n, (i, b) in bits.items() if e[i] >> b & 1}
+                    cur = frozenset(n for n, (i, b) in bits.items() if e[i] >> b & 1)
                     now = time.time()
                     if cur != prev:
                         if t0 is None:
                             t0 = now
-                        events.append((int((now - t0) * 1000), frozenset(cur)))
+                        events.append((int((now - t0) * 1000), cur))
                         prev = cur
             finally:
                 t.set_gamepad_state_report(0)
-            # chords: each stretch with buttons down is one step
-            steps, start, held = [], None, frozenset()
-            for ms, cur in events + [(events[-1][0] + 1 if events else 0, frozenset())]:
-                if held and cur != held:
-                    steps.append({'kind': 'pad', 'names': sorted(held)[:4], 'start': start, 'end': ms})
-                if cur and cur != held:
-                    start = ms
-                held = cur
-            out = []
-            for i, s in enumerate(steps[:p.MACRO_MAX_STEPS]):
-                nxt = steps[i + 1]['start'] if i + 1 < len(steps) else s['end']
-                out.append({'kind': 'pad', 'names': s['names'], 'hold': max(10, s['end'] - s['start']),
-                            'delay': max(0, nxt - s['end'])})
+            if prev:                         # still held when the recording stopped
+                events.append((int((time.time() - t0) * 1000), frozenset()))
+            out = steps_from_events(events)
             return {'recorded': (key, out)}
         self._submit(job, '')
 

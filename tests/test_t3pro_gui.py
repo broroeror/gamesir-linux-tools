@@ -34,6 +34,35 @@ class FakeTarantula(p.Tarantula):
         return bytes(payload) + bytes(24)
 
 
+def steps(*events):
+    return [('+'.join(s['names']), s['hold'], s['delay'])
+            for s in t3pro_gui.steps_from_events([(ms, frozenset(b.split())) for ms, b in events])]
+
+
+class RecordedStepsTests(unittest.TestCase):
+    def test_presses_keep_their_order_and_timing(self):
+        self.assertEqual(steps((0, 'LEFT'), (129, ''), (289, 'DOWN'), (410, ''), (937, 'A'), (1104, '')),
+                         [('LEFT', 129, 160), ('DOWN', 121, 527), ('A', 167, 0)])
+
+    def test_two_buttons_pressed_together_are_one_step(self):
+        # as recorded on a real pad: X 12 ms before Y, LT 59 ms before A
+        self.assertEqual(steps((0, 'X'), (12, 'X Y'), (570, ''), (5707, 'LT'), (5766, 'A LT'), (6103, '')),
+                         [('X+Y', 570, 5137), ('A+LT', 396, 0)])
+        self.assertEqual(steps((0, 'X'), (10, 'X Y'), (200, 'Y'), (215, '')), [('X+Y', 215, 0)])
+        self.assertEqual(steps((0, 'X'), (10, 'X Y'), (18, 'A X Y'), (200, 'A'), (210, '')), [('A+X+Y', 210, 0)])
+
+    def test_a_roll_and_a_held_button_keep_their_steps(self):
+        self.assertEqual([s[0] for s in steps((0, 'DOWN'), (50, 'DOWN RIGHT'), (90, 'RIGHT'), (140, 'X'), (200, ''))],
+                         ['DOWN', 'DOWN+RIGHT', 'RIGHT', 'X'])
+        self.assertEqual([s[0] for s in steps((0, 'LB'), (500, 'A LB'), (600, 'LB'), (1000, ''))],
+                         ['LB', 'A+LB', 'LB'])
+
+    def test_nothing_pressed_and_too_many_presses(self):
+        self.assertEqual(steps(), [])
+        many = [e for i in range(20) for e in ((i * 100, 'A'), (i * 100 + 50, ''))]
+        self.assertEqual(len(steps(*many)), p.MACRO_MAX_STEPS)
+
+
 class T3ProBridgeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
