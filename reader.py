@@ -188,8 +188,7 @@ def _pick_selected(controllers):
                  not in (None, profiles.G7_NATIVE, profiles.G7_PRO_OTHER,
                          profiles.G7_PRO_LOCKED, profiles.G7_SE,
                          profiles.G7_SE_OTHER, profiles.G7_8K_HID,
-                         profiles.SUPER_NOVA_OTHER,
-                         profiles.G7_HE)),
+                         profiles.SUPER_NOVA_OTHER)),
                 (live or controllers)[0])
 
 
@@ -396,6 +395,8 @@ def read_controller():
         _bcd = sel.get('bcd') or (device_bcd(sel['nodes'][0]) if sel['nodes'] else None)
         if prof is profiles.G7_SE and g7se.select(_bcd):
             profiles.apply_g7se_layout()               # before the bridge sees it
+        elif prof is profiles.G7_HE and g7se.select_he(_bcd):
+            profiles.apply_g7he_layout()               # same SE-family channel
         profiles.set_active(prof)                      # rest of app follows this
         state['controller'] = prof.short if prof else None
         state['usb_bcd'] = _bcd
@@ -405,7 +406,7 @@ def read_controller():
 
         # These configure over raw USB located through sysfs (usb_transport),
         # which macOS doesn't have, so they can't be opened that way there yet.
-        if (prof in (profiles.G7_PRO, profiles.KALEID, profiles.G7_SE)
+        if (prof in (profiles.G7_PRO, profiles.KALEID, profiles.G7_SE, profiles.G7_HE)
                 and not sys.platform.startswith('linux')):
             state['connected'] = True
             state['mode_ok'] = False
@@ -486,24 +487,30 @@ def read_controller():
             time.sleep(0.3)
             continue
 
-        # G7 SE: verified rear-button remapping and report-rate configuration.
-        if prof is profiles.G7_SE:
+        # G7 SE / G7 HE: verified rear-button remapping and report-rate
+        # configuration over the shared SE-family channel. The HE's tested list
+        # is just 6.64 -- SUPPORTED_DESCRIPTORS would advertise the SE's 6.30
+        # too, which has never been probed on an HE.
+        if profiles.is_se_family(prof):
             state['connected'] = True
             if (g7se.CONFIGURATION_VERIFIED and state.get('config_wanted', True)
                     and _bcd == g7se.TESTED_DESCRIPTOR):
                 read_session_seusb(sel)
             else:
                 state['config_wanted'] = False
+                descriptors = ((g7se.HE_DESCRIPTOR,) if prof is profiles.G7_HE
+                               else g7se.SUPPORTED_DESCRIPTORS)
                 if not g7se.CONFIGURATION_VERIFIED:
-                    state['config_status'] = 'G7 SE configuration disabled: cold-start replies unverified'
+                    state['config_status'] = (f'{prof.short} configuration disabled: '
+                                              'cold-start replies unverified')
                     state['config_phase'] = 'failed'
                 elif _bcd != g7se.TESTED_DESCRIPTOR:
-                    state['config_status'] = ('G7 SE remapping is tested only on firmware '
-                                              + ' and '.join(map(g7se.descriptor_name,
-                                                                 g7se.SUPPORTED_DESCRIPTORS)))
+                    state['config_status'] = (f'{prof.short} remapping is tested only on firmware '
+                                              + ' and '.join(map(g7se.descriptor_name, descriptors)))
                     state['config_phase'] = 'failed'
                 elif not state.get('config_status', '').startswith(
-                        ('G7 SE configuration ended', 'G7 SE input restoration failed')):
+                        (f'{prof.short} configuration ended',
+                         f'{prof.short} input restoration failed')):
                     state['config_status'] = 'Released to games'
                     state['config_phase'] = 'released'
                 read_session_evdev(sel['id'], force_wrong_mode=True)
@@ -533,22 +540,6 @@ def read_controller():
             # (#41) -- both input-only, so don't name one of them
             state['config_status'] = ('G7 SE in an input-only mode: plug it in before '
                                       'booting to get its configurable Xbox mode')
-            state['config_phase'] = 'failed'
-            read_session_evdev(sel['id'], force_wrong_mode=True)
-            state['connected'] = False
-            time.sleep(0.3)
-            continue
-
-        # G7 HE (3537:1065): input works, configuration does not exist yet. It is
-        # not a mode the pad can be switched out of -- a read-only probe of the
-        # family's framings drew no reply at all -- so say that plainly rather
-        # than implying a chord or a firmware update would help.
-        if prof is profiles.G7_HE:
-            state['connected'] = True
-            state['mode_ok'] = False
-            state['config_status'] = ('G7 HE: input works, but no configuration channel '
-                                      'has been identified for this pad, so Deadband '
-                                      'cannot read or change its settings')
             state['config_phase'] = 'failed'
             read_session_evdev(sel['id'], force_wrong_mode=True)
             state['connected'] = False
@@ -973,21 +964,23 @@ def transition_g7_identity(ctrl):
 
 
 def read_session_seusb(ctrl):
-    """Own the G7 SE configuration channel; release xpad on every exit path."""
+    """Own an SE-family (G7 SE / G7 HE) configuration channel; release xpad on
+    every exit path."""
     global _active_usb_handle
     handle = None
     startup = None
+    short = profiles.active().short   # 'G7 SE' / 'G7 HE'; every message below
     try:
         meta = ctrl['usb']
         handle = g7se.open_device(meta['bus'], meta['address'], meta['sysfs'])
         _active_usb_handle = handle
         from vendors.gamesir.models.g7se.startup import Startup
         state.update(config_claimed=True, mode_ok=False,
-                     config_status='Initializing G7 SE rear-button configuration…')
+                     config_status=f'Initializing {short} rear-button configuration…')
         startup = Startup(handle, meta['bus'], meta['address'], meta['sysfs'],
             active=lambda: state.get('config_wanted') and not state.get('demo')
                 and state.get('selected') in (None, ctrl['id'])
-                and profiles.active() is profiles.G7_SE)
+                and profiles.is_se_family(profiles.active()))
         startup.run()
         state.update(driving=ctrl['id'], config_claimed=True, mode_ok=True, access='ok',
                      config_status='Configuring rear buttons · controller unavailable to games')
@@ -998,7 +991,7 @@ def read_session_seusb(ctrl):
         last_heartbeat = last_query = last_scan = 0
         query_sequence = None
         while state.get('config_wanted') and not state.get('demo'):
-            if state.get('selected') not in (None, ctrl['id']) or profiles.active() is not profiles.G7_SE:
+            if state.get('selected') not in (None, ctrl['id']) or not profiles.is_se_family(profiles.active()):
                 break
             startup.check_identity()
             now = time.monotonic()
@@ -1032,7 +1025,7 @@ def read_session_seusb(ctrl):
                     state.update(values)
                     button_capture.record(ctrl['id'])
     except Exception as exc:
-        state['config_status'] = 'G7 SE configuration ended: ' + str(exc)
+        state['config_status'] = f'{short} configuration ended: ' + str(exc)
         state['config_phase'] = 'failed'
         state['access'] = 'no-access' if getattr(exc, 'errno', None) in (errno.EACCES, errno.EPERM) else None
         state['config_wanted'] = False
@@ -1043,14 +1036,14 @@ def read_session_seusb(ctrl):
                 if startup is not None:
                     startup.restore_input()
             except Exception as exc:
-                state['config_status'] = 'G7 SE input restoration failed: ' + str(exc)
+                state['config_status'] = f'{short} input restoration failed: ' + str(exc)
                 state['config_phase'] = 'failed'
             finally:
                 handle.close()
         if _active_usb_handle is handle:
             _active_usb_handle = None
         state.update(driving=None, config_claimed=False, mode_ok=False)
-        if not state.get('config_wanted') and not state.get('config_status', '').startswith(('G7 SE configuration ended', 'G7 SE input restoration failed')):
+        if not state.get('config_wanted') and not state.get('config_status', '').startswith((f'{short} configuration ended', f'{short} input restoration failed')):
             state['config_status'] = 'Released to games'
             state['config_phase'] = 'released'
 

@@ -7,6 +7,12 @@ On 6.30 writes allow only complete L4/R4 records and the captured report-rate
 byte; on 6.64 also the profile settings in SETTINGS_664 and the front-button
 remap slots, each checked by its validator before it is sent.
 The module constants describe the selected firmware; select() switches them.
+
+The G7 HE (3537:1065) shares this channel on its firmware 6.64: own product id,
+480-byte banks and a rear-only remap map (HE_LAYOUT below). It is kept out of
+LAYOUTS because its descriptor collides with the G7 SE's 6.64 entry --
+``select_he()`` applies it instead, and ``HE_PIDS`` names the product for the
+diagnostics.
 """
 
 VID = 0x3537
@@ -83,7 +89,8 @@ SETTINGS_664 = {
 #         not offered.
 LAYOUTS = {
     0x0630: dict(
-        PID=0x1010, RATE_BANKS=(1, 2, 3, 4), RATE_PER_PROFILE=False, POLL_RATE=0x0036,
+        PID=0x1010, PROFILE_SIZE=421, PROFILE_BANKS=(1, 2, 3),
+        RATE_BANKS=(1, 2, 3, 4), RATE_PER_PROFILE=False, POLL_RATE=0x0036,
         RATE_CODES=(0, 1, 2), POLL_RATES=('250 Hz', '500 Hz', '1000 Hz'),
         REMAP_LEN=8, REMAP_SLOTS=(('L4', 0x00ab), ('R4', 0x00c7)), REMAP_DEFAULTS={},
         FULL_VIEW=False, SETTINGS={},
@@ -92,7 +99,8 @@ LAYOUTS = {
                          ('A', 15), ('B', 16), ('X', 17), ('Y', 18), ('View', 22),
                          ('Menu', 23))),
     0x0664: dict(
-        PID=PID_GIP_664, RATE_BANKS=PROFILE_BANKS, RATE_PER_PROFILE=True, POLL_RATE=0x0030,
+        PID=PID_GIP_664, PROFILE_SIZE=421, PROFILE_BANKS=(1, 2, 3),
+        RATE_BANKS=(1, 2, 3), RATE_PER_PROFILE=True, POLL_RATE=0x0030,
         RATE_CODES=(1, 2), POLL_RATES=('500 Hz', '1000 Hz'),
         # Front buttons: 2-byte G7 Pro-style slots (flag 01 + target, 00 00 =
         # default), verified on bank 3 by tools/g7se_write_test_664.py. L4/R4
@@ -116,6 +124,35 @@ LAYOUTS = {
 SUPPORTED_DESCRIPTORS = tuple(LAYOUTS)
 CONFIG_PIDS = tuple(layout['PID'] for layout in LAYOUTS.values())
 LAYOUT_PIDS = {layout['PID']: descriptor for descriptor, layout in LAYOUTS.items()}
+
+# The G7 HE's own firmware-6.64 map. Kept OUT of LAYOUTS because its descriptor
+# (0x0664) collides with the G7 SE's entry above; select_he() applies it instead.
+# Verified on real hardware (reads + one snapshot-checked write): 480-byte banks
+# 1-4 editable, bank 5 probe-only, rear-only remap slots and -- until the pad's
+# 0x0034-0x0037 bytes are understood -- no 250 Hz rate code. Settings reuse the
+# SE 6.64 map byte-for-byte.
+HE_DESCRIPTOR = 0x0664
+HE_PIDS = {0x1065: HE_DESCRIPTOR}      # product id -> tested firmware, for doctor.py
+HE_LAYOUT = dict(
+    PID=0x1065,
+    PROFILE_SIZE=480,               # measured sweeps; bank 5 stays probe-only
+    PROFILE_BANKS=(1, 2, 3, 4),
+    RATE_BANKS=(1, 2, 3, 4),        # rate lives in the edited profile's own bank
+    RATE_PER_PROFILE=True,
+    POLL_RATE=0x0030,
+    RATE_CODES=(1, 2),              # 500/1000 Hz; 250 Hz withheld (0x0034-0x0037 unknown)
+    POLL_RATES=('500 Hz', '1000 Hz'),
+    REMAP_LEN=1,                    # rear records are 00 <src> 01 <target>
+    REMAP_SLOTS=(('L4', 0x00b3), ('R4', 0x00c1)),
+    REMAP_DEFAULTS={0x00b3: 0x11, 0x00c1: 0x12},
+    FULL_VIEW=True,                 # whole bank decodes with the SE 6.64 map
+    SETTINGS=SETTINGS_664,
+    GAMEPAD_TARGETS=(('Dpad Up', 1), ('Dpad Down', 2), ('Dpad Left', 3),
+                     ('Dpad Right', 4), ('LB', 5), ('RB', 6), ('LS', 7), ('RS', 8),
+                     ('A', 9), ('B', 10), ('X', 11), ('Y', 12), ('View', 14),
+                     ('Menu', 15), ('LT', 0x13), ('RT', 0x14)),
+)
+
 RATE_BANKS = RATE_PER_PROFILE = POLL_RATE = RATE_CODES = POLL_RATES = None
 REMAP_LEN = REMAP_SLOTS = REMAP_DEFAULTS = GAMEPAD_TARGETS = FULL_VIEW = SETTINGS = None
 READ_CHUNK = 0x37  # bytes per register read reply on this channel
@@ -127,6 +164,16 @@ def select(descriptor):
     if layout is None:
         return False
     globals().update(layout, TESTED_DESCRIPTOR=descriptor)
+    return True
+
+
+def select_he(descriptor):
+    """Load the G7 HE's 6.64 layout for product pid 0x1065, or return False.
+    Same gate as select(): untested firmware keeps the bootstrap constants, and
+    open_device()'s descriptor check then refuses the pad."""
+    if descriptor != HE_DESCRIPTOR or 0x1065 not in HE_PIDS:
+        return False
+    globals().update(HE_LAYOUT, TESTED_DESCRIPTOR=descriptor)
     return True
 
 

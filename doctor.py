@@ -121,12 +121,13 @@ try:
 except Exception:                      # partial install -- report what we can
     _se = None
 
-# The G7 HE (3537:1065): a real product with its own identity, wired only, whose
-# configuration channel has not been identified. It belongs in this table for the
-# same reason the Kaleid's input-only modes do -- naming it beats "not
-# recognised" -- and it must stay OUT of NEEDS_USB, since it is never opened over
-# raw USB and a permission denial there would be a false fault.
-G7_HE_IDENTITIES = {0x1065: 'G7 HE (input only; configuration not yet identified)'}
+# The G7 HE (3537:1065): a real product with its own identity, wired only. On
+# firmware 6.64 it configures over the G7 SE family channel (HE_LAYOUT in
+# vendors/gamesir/models/g7se/protocol.py), so like the SE it is opened over raw
+# USB when configuring. It still stays OUT of NEEDS_USB: that set feeds the
+# G7 Pro/Kaleid verdict text, while the access-status loop below learns about
+# the HE from _se.HE_PIDS instead.
+G7_HE_IDENTITIES = {0x1065: 'G7 HE (configurable on firmware 6.64)'}
 USB_IDENTITIES.update(G7_HE_IDENTITIES)
 USB_IDENTITIES.update(SUPER_NOVA_IDENTITIES)
 NEEDS_USB = frozenset(G7_NEEDS_USB) | frozenset(KALEID_WRITABLE)
@@ -890,11 +891,10 @@ def collect():
         if n['pid'] in G7_HE_IDENTITIES:
             rep['verdict'].append(
                 'G7 HE (3537:1065) found. Input works through the kernel\'s xpad '
-                'driver. Deadband cannot configure it yet: no configuration channel '
-                'has been identified for this identity. A read-only probe drew no '
-                'reply on interface 0, though that run had no known-good control '
-                'device, so it is not proof the pad is silent. Not a permissions or '
-                'cable problem, and no button combination is known to change it.')
+                'driver, and on firmware 6.64 Deadband can configure it over the '
+                'G7 SE family channel: rear-button remaps, poll rate, and the '
+                'full trigger/stick/vibration pages. Choose Configure to claim '
+                'the pad for editing; input returns on Save and Release.')
         elif _se and n['pid'] == _se.PID_GIP_ALT_664:
             rep['verdict'].append(
                 'G7 SE (3537:108f) found in an Xbox mode Deadband hasn\'t been tested with '
@@ -1163,7 +1163,7 @@ def format_report(rep):
     for n in rep.get('usb_devices', []) + rep.get('g7se_devices', []):
         L.append(f'- {n["node"]}  GameSir {n["pid"]:04x} '
                  f'({n.get("identity", "unknown")})  "{n["product"]}" port {n["port"]}')
-        if _se and n['pid'] in _se.LAYOUT_PIDS:
+        if _se and (n['pid'] in _se.LAYOUT_PIDS or n['pid'] in _se.HE_PIDS):
             L.append('    diagnostic USB access: ' + ('OK' if n['access'] else 'PERMISSION DENIED'))
         elif n['pid'] not in NEEDS_USB and not n.get('candidate'):
             # Deadband only opens the identities it can configure, plus the one

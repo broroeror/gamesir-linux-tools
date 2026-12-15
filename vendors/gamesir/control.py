@@ -143,14 +143,14 @@ def send_cmd(*payload, gen=None, probe=False, padded=True):
             return False
         if gen is not None and gen != _generation:
             return False
-        if profiles.active() is profiles.G7_SE:
+        if profiles.is_se_family(profiles.active()):
             from gs_state import state
             if (not g7se.CONFIGURATION_VERIFIED or gen is None or state.get('selected') != state.get('driving')
                     or not g7se.allowed_app_request(payload) or padded):
                 return False
         try:
             written = _device.write(pad(*payload) if padded else bytes(payload))
-            return written == len(payload) if profiles.active() is profiles.G7_SE else True
+            return written == len(payload) if profiles.is_se_family(profiles.active()) else True
         except Exception:
             return False
 
@@ -414,7 +414,7 @@ def write_reg(bank, addr, data, write_style=None, gen=None):
     the loop also spaces the LAST chunk from the next caller's first."""
     style = write_style or profiles.active().write_style
     if style == 'g7se':
-        if profiles.active() is not profiles.G7_SE or gen is None:
+        if not profiles.is_se_family(profiles.active()) or gen is None:
             return False
         with _wseq_lock, _se_seq_lock:
             sequence = _next_se_sequence()
@@ -585,7 +585,7 @@ def _next_se_sequence():
 
 
 def se_send(command, payload, gen=None):
-    if profiles.active() is not profiles.G7_SE:
+    if not profiles.is_se_family(profiles.active()):
         return None
     with _se_seq_lock:
         sequence = _next_se_sequence()
@@ -645,7 +645,7 @@ def request_regs(reqs):
     so a caller can tell fresh values from stale ones."""
     with _read_lock:
         for bank, addr, length in reqs:
-            if profiles.active() is profiles.G7_SE and not g7se.allowed_setting_read(bank, addr, length):
+            if profiles.is_se_family(profiles.active()) and not g7se.allowed_setting_read(bank, addr, length):
                 continue
             _read_results.pop((bank, addr), None)
             _read_q.append((bank, addr, length))
@@ -658,7 +658,7 @@ def cancel_se_rate_reads():
     An abandoned reply cannot match a subsequent request's sequence.
     """
     global _inflight
-    if profiles.active() is not profiles.G7_SE:
+    if not profiles.is_se_family(profiles.active()):
         return
     with _read_lock:
         def rate(cmd):
@@ -712,7 +712,7 @@ def pump_reads():
     if cmd:
         bank, addr, length = cmd
         style = profiles.active().write_style
-        if profiles.active() is profiles.G7_SE:
+        if profiles.is_se_family(profiles.active()):
             sequence = se_send(5, bytes((4, bank)) + addr.to_bytes(2, 'big') + bytes((length,)))
             with _read_lock:
                 if _inflight is not None and _inflight['cmd'] == cmd:

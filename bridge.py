@@ -344,7 +344,7 @@ class GamesirBridge(QObject):
         # (poll rates, remap sources).
         # SE configuration capabilities can change between two units of the
         # same model, so firmware changes must refresh controller bindings too.
-        bcd = state.get('usb_bcd') if profiles.active() is profiles.G7_SE else None
+        bcd = state.get('usb_bcd') if profiles.is_se_family(profiles.active()) else None
         if state['controller'] != self._controller or bcd != self._controller_bcd:
             self._controller = state['controller']
             self._controller_bcd = bcd
@@ -836,7 +836,7 @@ class GamesirBridge(QObject):
 
     def _se_editable_session(self):
         edit = state.get('edit_profile') or state.get('profile')
-        return (self._prof is profiles.G7_SE and profiles.active() is self._prof
+        return (profiles.is_se_family(self._prof) and profiles.active() is self._prof
                 and self._se_configuration_supported() and not self._backup_busy
                 and state.get('connected') and state.get('config_claimed')
                 and self._driving == state.get('driving') == state.get('selected')
@@ -849,7 +849,7 @@ class GamesirBridge(QObject):
 
     def _poll_se_rates(self):
         # Independent of remap loading: a missing rate reply must not block L4/R4.
-        if self._prof is not profiles.G7_SE or self._backup_busy:
+        if not profiles.is_se_family(self._prof) or self._backup_busy:
             return
         scope = self._se_settings_scope()
         if scope != self._se_rate_scope or not self._se_editable_session():
@@ -899,7 +899,7 @@ class GamesirBridge(QObject):
         Switching profiles discards any unsaved edits (mirrors the DPG app)."""
         if not profiles.is_recognized():
             return          # unrecognised/absent controller: don't read its regs
-        if self._prof is profiles.G7_SE and not g7se.CONFIGURATION_VERIFIED:
+        if profiles.is_se_family(self._prof) and not g7se.CONFIGURATION_VERIFIED:
             return
         if state['driving'] != state['selected']:
             return          # reader hasn't bound the selected unit's vendor
@@ -938,8 +938,8 @@ class GamesirBridge(QObject):
                 # G7 SE 6.64: the profile fields are sliced out of one whole-bank read.
                 reqs = [] if self._se_full_view() else [
                     (bank, addr, ln) for addr, ln in self._prof.read_fields()
-                    if self._prof is not profiles.G7_SE or addr != g7se.POLL_RATE]
-                reqs += [(bank, addr, g7se.remap_len(addr) if self._prof is profiles.G7_SE
+                    if not profiles.is_se_family(self._prof) or addr != g7se.POLL_RATE]
+                reqs += [(bank, addr, g7se.remap_len(addr) if profiles.is_se_family(self._prof)
                           else self._prof.remap_len(addr))
                          for _n, addr in self._prof.REMAP_SLOTS]
                 if self._se_full_view():
@@ -1002,7 +1002,7 @@ class GamesirBridge(QObject):
         else:
             vals = {addr: control.reg_result(bank, addr)
                     for addr, _ln in self._prof.read_fields()
-                    if self._prof is not profiles.G7_SE or addr != g7se.POLL_RATE}
+                    if not profiles.is_se_family(self._prof) or addr != g7se.POLL_RATE}
         vals.update({addr: control.reg_result(bank, addr)
                      for _n, addr in self._prof.REMAP_SLOTS})
         if any(v is None for v in vals.values()):
@@ -1078,7 +1078,7 @@ class GamesirBridge(QObject):
         if p.RS_CURVE is not None: out['rs_curve'] = curve('rs', p.RS_CURVE)
         if p.LT_CURVE is not None: out['lt_curve'] = curve('lt', p.LT_CURVE)
         if p.RT_CURVE is not None: out['rt_curve'] = curve('rt', p.RT_CURVE)
-        if p is profiles.G7_SE:
+        if profiles.is_se_family(p):
             if self._se_rate_scope == self._se_settings_scope() and self._se_rates:
                 rates = set(self._se_rates.values())
                 out['poll'] = next(iter(rates)) if len(rates) == 1 else -1
@@ -1095,7 +1095,7 @@ class GamesirBridge(QObject):
             rec = vals[addr]
             # store the raw target CODE (or -1 = unmapped) so keyboard/mouse
             # rebinds share one path; the UI resolves the label via targetLabel().
-            if p is profiles.G7_SE:
+            if profiles.is_se_family(p):
                 code = g7se.decode_remap(rec, addr)
             else:
                 code = cfg.decode_remap_record(rec)
@@ -1211,7 +1211,7 @@ class GamesirBridge(QObject):
         back to the default profile's bank count rather than 0 so an unrecognised
         controller still shows a usable bar."""
         prof = self._prof or profiles.DEFAULT
-        if prof is profiles.G7_SE and not self._se_configuration_supported():
+        if profiles.is_se_family(prof) and not self._se_configuration_supported():
             return 0
         return len(prof.profile_banks)
 
@@ -1239,12 +1239,18 @@ class GamesirBridge(QObject):
 
     @Property(str, notify=statusChanged)
     def modeMessage(self):
-        if profiles.active() is profiles.G7_SE:
+        prof = profiles.active()
+        if profiles.is_se_family(prof):
             if not g7se.CONFIGURATION_VERIFIED:
-                return 'G7 SE configuration is disabled: cold-start configuration replies are unverified.'
+                return (f'{prof.short} configuration is disabled: cold-start '
+                        'configuration replies are unverified.')
             if not self._se_configuration_supported():
-                return ('G7 SE remapping is tested only on firmware '
-                        + ' and '.join(map(g7se.descriptor_name, g7se.SUPPORTED_DESCRIPTORS))
+                # The HE has only ever been tested on 6.64; SUPPORTED_DESCRIPTORS
+                # would also advertise the SE's 6.30, which was never probed there.
+                descriptors = ((g7se.HE_DESCRIPTOR,) if prof is profiles.G7_HE
+                               else g7se.SUPPORTED_DESCRIPTORS)
+                return (f'{prof.short} remapping is tested only on firmware '
+                        + ' and '.join(map(g7se.descriptor_name, descriptors))
                         + '; input remains available.')
             if g7se.FULL_VIEW:
                 return 'Edit any page, then Save and Release to games.'
@@ -1257,10 +1263,6 @@ class GamesirBridge(QObject):
                     'Hot-plugged on Linux it comes up in an input-only mode '
                     '(DirectInput 1082, or XInput 10a0); plug it in before booting '
                     'and it comes up in its configurable Xbox mode.')
-        if profiles.active() is profiles.G7_HE:
-            return ('The G7 HE plays fine. No configuration channel has been '
-                    'identified for it yet, so Deadband cannot read or change its '
-                    'settings. Input is unaffected.')
         if profiles.active() is profiles.KALEID_OTHER:
             return ('Press M + Xbox to cycle the controller to Xbox mode, where '
                     'its lighting is editable. The other two modes work in games '
@@ -1426,7 +1428,7 @@ class GamesirBridge(QObject):
     @Property(bool, notify=controllerChanged)
     def hasKeyboardMouseTargets(self):
         # the Super Nova's verified remap write is gamepad -> gamepad only
-        return (self._prof not in (profiles.G7_SE, profiles.NOVA_2_LITE)
+        return (self._prof not in (profiles.G7_SE, profiles.G7_HE, profiles.NOVA_2_LITE)
                 and self._prof.write_style != 'supernova')
 
     @Property(bool, notify=controllerChanged)
@@ -1443,10 +1445,10 @@ class GamesirBridge(QObject):
 
     @Property(bool, notify=controllerChanged)
     def remapOnly(self):
-        return self._prof is profiles.G7_SE
+        return profiles.is_se_family(self._prof)
 
     def _se_full_view(self):
-        return (self._prof is profiles.G7_SE and bool(g7se.FULL_VIEW)
+        return (profiles.is_se_family(self._prof) and bool(g7se.FULL_VIEW)
                 and self._se_configuration_supported())
 
     @Property(bool, notify=controllerChanged)
@@ -1470,7 +1472,7 @@ class GamesirBridge(QObject):
         button and the released-state overlay, which used to be keyed on
         isG7Pro -- a second claiming model is what separates the two meanings."""
         return (profiles.is_recognized() and profiles.active().transport == 'usb_vendor'
-                and (profiles.active() is not profiles.G7_SE
+                and (not profiles.is_se_family(profiles.active())
                      or self._se_configuration_supported()))
 
     @Property(bool, notify=controllerChanged)
@@ -2327,7 +2329,7 @@ class GamesirBridge(QObject):
     def targetCategories(self):
         """Categorized targets for the macro/remap picker: [{name, targets:[{name,code}]}].
         Buttons (gamepad) + Keyboard + Mouse — the controller emits all three."""
-        if self._prof in (profiles.G7_SE, profiles.NOVA_2_LITE):
+        if self._prof in (profiles.G7_SE, profiles.G7_HE, profiles.NOVA_2_LITE):
             return [{'name': 'Buttons', 'targets': self.buttonTargets}]
         return [{'name': cat, 'targets': [{'name': n, 'code': c} for n, c in
                 (self._prof.REMAP_TARGETS if cat == 'Buttons' else items) if c != 0xff]}
@@ -2342,7 +2344,7 @@ class GamesirBridge(QObject):
                      + list(cfg.NUMPAD_TARGETS) + list(g7pro.MOUSE_TARGETS))
             return dict((c, n) for n, c in items).get(code, '0x%02x' % code)
         own = dict((c, n) for n, c in self._prof.REMAP_TARGETS)
-        if self._prof in (profiles.G7_SE, profiles.NOVA_2_LITE):
+        if self._prof in (profiles.G7_SE, profiles.G7_HE, profiles.NOVA_2_LITE):
             return own.get(code, '0x%02x' % code)
         if self._prof.write_style == 'supernova':
             # Its codes are GameSir's own; the Cyclone table would misname them.
@@ -2361,7 +2363,7 @@ class GamesirBridge(QObject):
 
     @Property('QVariantList', notify=controllerChanged)
     def mouseTargets(self):
-        if self._prof in (profiles.G7_SE, profiles.NOVA_2_LITE):
+        if self._prof in (profiles.G7_SE, profiles.G7_HE, profiles.NOVA_2_LITE):
             return []
         items = g7pro.MOUSE_TARGETS if self._prof is profiles.G7_PRO else cfg.MOUSE_TARGETS
         return [{'name': n, 'code': c} for n, c in items]
@@ -2580,7 +2582,7 @@ class GamesirBridge(QObject):
 
     @Slot(str)
     def exportBackup(self, url):
-        if self._backup_busy or (self._prof is profiles.G7_SE and not self._se_full_view()):
+        if self._backup_busy or (profiles.is_se_family(self._prof) and not self._se_full_view()):
             return
         self._backup_busy = True
         self.backupBusyChanged.emit()
@@ -2590,7 +2592,7 @@ class GamesirBridge(QObject):
 
     @Slot(str)
     def importBackup(self, url):
-        if self._backup_busy or (self._prof is profiles.G7_SE and not self._se_full_view()):
+        if self._backup_busy or (profiles.is_se_family(self._prof) and not self._se_full_view()):
             return
         try:
             data = backup.load(self._to_path(url))
@@ -2632,14 +2634,14 @@ class GamesirBridge(QObject):
 
     @Property('QVariantList', notify=controllerChanged)
     def pollRates(self):
-        if self._prof.POLL_RATE is None or (self._prof is profiles.G7_SE
+        if self._prof.POLL_RATE is None or (profiles.is_se_family(self._prof)
                 and not self._se_configuration_supported()):
             return []
         return list(self._prof.POLL_RATES)
 
     @Property(bool, notify=pollRateStateChanged)
     def pollRateEditable(self):
-        if self._prof is profiles.G7_SE:
+        if profiles.is_se_family(self._prof):
             return (self._se_editable_session()
                     and self._se_rate_scope == self._se_settings_scope()
                     and set(self._se_rates) == set(self._se_rate_banks()))
@@ -2647,18 +2649,18 @@ class GamesirBridge(QObject):
 
     @Property(int, notify=pollRateStateChanged)
     def pollRateIndex(self):
-        if self._prof is profiles.G7_SE and self._se_rate_scope != self._se_settings_scope():
+        if profiles.is_se_family(self._prof) and self._se_rate_scope != self._se_settings_scope():
             return -1
         for record in self._pending.values():
             if record['addr'] == self._prof.POLL_RATE:
-                if self._prof is profiles.G7_SE:
+                if profiles.is_se_family(self._prof):
                     return g7se.decode_rate(record['data'])
                 return record['data'][0]
         return self._config.get('poll', -1)
 
     @Property(str, notify=pollRateStateChanged)
     def pollRatePlaceholder(self):
-        return 'Mixed' if (self._prof is profiles.G7_SE and self._se_rates
+        return 'Mixed' if (profiles.is_se_family(self._prof) and self._se_rates
                           and self._se_rate_scope == self._se_settings_scope()
                           and len(set(self._se_rates.values())) > 1) else '—'
 
@@ -2730,11 +2732,11 @@ class GamesirBridge(QObject):
             return
         bank = bank if bank is not None else self._prof.profile_bank(edit)
         pkey = key if key is not None else (bank, addr)
-        if self._prof is profiles.G7_SE and not self._se_editable_session():
+        if profiles.is_se_family(self._prof) and not self._se_editable_session():
             return          # stale or unclaimed SE session: Apply would refuse it anyway
         self._pending[pkey] = {'addr': addr, 'bank': bank, 'data': list(data),
                                'label': label, 'display': str(display), 'kind': kind}
-        if self._prof is profiles.G7_SE:
+        if profiles.is_se_family(self._prof):
             # Apply pins every SE edit to the session its values were read in.
             self._pending[pkey]['generation'] = self._config_generation
         self.pendingChanged.emit()
@@ -2787,7 +2789,7 @@ class GamesirBridge(QObject):
         if side not in self._hair_addr:
             return
         name, data = cfg.HAIR_MODES[index]
-        if self._prof in (profiles.G7_PRO, profiles.G7_SE):
+        if self._prof in (profiles.G7_PRO, profiles.G7_SE, profiles.G7_HE):
             data = [data[0]]                 # mode byte only on the G7 family
         self._queue(self._hair_addr[side], list(data), side.upper() + ' hair-trigger', name)
 
@@ -2845,7 +2847,7 @@ class GamesirBridge(QObject):
     def setPoll(self, index):
         if self._prof.POLL_RATE is None or not 0 <= index < len(self._prof.POLL_RATES):
             return
-        if self._prof is profiles.G7_SE:
+        if profiles.is_se_family(self._prof):
             if not self.pollRateEditable:
                 return
             key = ('se_rate',)
@@ -2870,7 +2872,7 @@ class GamesirBridge(QObject):
 
     @Property('QVariantList', notify=controllerChanged)
     def remapSources(self):
-        if self._prof is profiles.G7_SE and not self._se_configuration_supported():
+        if profiles.is_se_family(self._prof) and not self._se_configuration_supported():
             return []
         return [name for name, _ in self._prof.REMAP_SLOTS]
 
@@ -2911,7 +2913,7 @@ class GamesirBridge(QObject):
 
     @Slot(str, str)
     def setRemap(self, source, target):
-        if self._prof in (profiles.G7_SE, profiles.NOVA_2_LITE):
+        if self._prof in (profiles.G7_SE, profiles.G7_HE, profiles.NOVA_2_LITE):
             code = dict(self._prof.REMAP_TARGETS).get(target)
             if target == cfg.REMAP_NONE:
                 code = -1
@@ -2934,7 +2936,7 @@ class GamesirBridge(QObject):
         addr = self._remap_addr.get(source)
         if addr is None:
             return
-        if self._prof is profiles.G7_SE:
+        if profiles.is_se_family(self._prof):
             edit = state.get('edit_profile') or state.get('profile')
             if (not g7se.CONFIGURATION_VERIFIED or profiles.active() is not self._prof or self._backup_busy
                     or not state.get('connected') or not state.get('config_claimed')
@@ -3002,7 +3004,7 @@ class GamesirBridge(QObject):
             self._queue(addr, [encoded], name.replace('_', ' ').title(),
                         'On' if encoded else 'Off')
             return
-        if self._prof is profiles.G7_SE:
+        if profiles.is_se_family(self._prof):
             if not self._se_full_view() or name not in self._SE_EXTRAS:
                 return
         elif self._prof is not profiles.G7_PRO:
@@ -3120,7 +3122,7 @@ class GamesirBridge(QObject):
             self._config['stick_resolution'] = 12 - data[0]
         elif addr in self._addr_to_remap:
             rec = self._config.setdefault('remap', {})
-            if self._prof is profiles.G7_SE:
+            if profiles.is_se_family(self._prof):
                 code = g7se.decode_remap(data, addr)
             else:
                 code = cfg.decode_remap_record(data)
@@ -3245,7 +3247,7 @@ class GamesirBridge(QObject):
     def _apply_transactional(self):
         if self._backup_busy or not self._pending:
             return
-        if self._prof is profiles.G7_SE and not g7se.CONFIGURATION_VERIFIED:
+        if profiles.is_se_family(self._prof) and not g7se.CONFIGURATION_VERIFIED:
             self._set_apply_status('Apply refused: G7 SE cold-start replies remain unverified')
             return
         if (self._prof.write_style not in ('cyclone', 'g7se', 'gip', 't4n2') or profiles.active() is not self._prof
@@ -3259,7 +3261,7 @@ class GamesirBridge(QObject):
         changes = [(r['bank'], r['addr'], list(r['data'])) for r in snapshot_pending.values()]
         try:
             for r in snapshot_pending.values():
-                if self._prof is profiles.G7_SE:
+                if profiles.is_se_family(self._prof):
                     edit = state.get('edit_profile') or state.get('profile')
                     if (r.get('generation') != control.generation() or r['bank'] != edit
                             or self._loaded_profile != edit or not state.get('config_claimed')):
@@ -3275,12 +3277,12 @@ class GamesirBridge(QObject):
                     if (r.get('generation') != control.generation()
                             or r['bank'] != edit or self._loaded_profile != edit):
                         raise ValueError('Continuous Trigger settings belong to an older session/profile; reload')
-            if self._prof is not profiles.G7_SE:
+            if not profiles.is_se_family(self._prof):
                 backup._validate_writes(changes)
         except ValueError as e:
             self._set_apply_status(f'Apply refused: {e}')
             return
-        if self._prof is profiles.G7_SE:
+        if profiles.is_se_family(self._prof):
             control.cancel_se_rate_reads()
             self._se_rate_deadline = None
             # One user edit, four captured writes. Remaps precede rate changes.
@@ -3309,7 +3311,7 @@ class GamesirBridge(QObject):
 
         def select(bank):
             check_session()
-            if prof is profiles.G7_SE:
+            if profiles.is_se_family(prof):
                 return  # SE bank reads/writes do not require activating the bank.
             if bank in prof.profile_banks:
                 # the shared confirmed switch (never a raw 0x07: set_profile
@@ -3342,7 +3344,7 @@ class GamesirBridge(QObject):
             if len(out) < len(parts):
                 raise OSError(f'no register reply at 0x{addr:04x}')
             raw = [b for _b, a, ln in parts for b in out[a][:ln]]
-            if prof is profiles.G7_SE:
+            if profiles.is_se_family(prof):
                 g7se.settings_write(1, bank, addr, raw)   # refuses a record it can't decode
             if (bank in prof.profile_banks and addr in self._addr_to_continuous
                     and length == 1 and cfg.continuous_trigger_state(raw) < 0):
@@ -3363,7 +3365,7 @@ class GamesirBridge(QObject):
                 # (the G7 SE doesn't re-enumerate, so its rate is read back)
                 unverified = ({(b, a) for b, a, _d in changes
                                if a == prof.POLL_RATE and b in prof.profile_banks}
-                              if prof.POLL_RATE is not None and prof is not profiles.G7_SE else set())
+                              if prof.POLL_RATE is not None and not profiles.is_se_family(prof) else set())
                 ok, message = register_transaction.apply(
                     changes, read, write, os.path.join(base, 'deadband', 'controller-backups'),
                     prof.name, unverified=unverified, recovery_blocks=prof.write_style == 't4n2')
@@ -3387,7 +3389,7 @@ class GamesirBridge(QObject):
                     if not self._pending:
                         self._loaded_profile = None
                         self._config_loading = None
-                if prof is profiles.G7_SE and any(r.get('kind') == 'se_rate'
+                if profiles.is_se_family(prof) and any(r.get('kind') == 'se_rate'
                                                      for r in snapshot_pending.values()):
                     self._se_rate_scope = None
                     self._se_rates = {}
@@ -3400,7 +3402,7 @@ class GamesirBridge(QObject):
             finally:
                 # back to the user's profile -- only if Save left it, and
                 # confirmed, so the next Save can't trust a stale answer
-                if (switched[0] and prof is not profiles.G7_SE
+                if (switched[0] and not profiles.is_se_family(prof)
                         and original_profile in prof.profile_banks and gen == control.generation()
                         and self._prof is prof and profiles.active() is prof
                         and self._driving == state.get('driving') == state.get('selected')):
@@ -3659,9 +3661,9 @@ class GamesirBridge(QObject):
     def setProfile(self, n):
         if n not in self._prof.profile_banks:
             return
-        if self._prof is profiles.G7_SE and not self._se_configuration_supported():
+        if profiles.is_se_family(self._prof) and not self._se_configuration_supported():
             return
-        if self._prof in (profiles.G7_PRO, profiles.G7_SE):
+        if self._prof in (profiles.G7_PRO, profiles.G7_SE, profiles.G7_HE):
             state['edit_profile'] = n
             self._loaded_profile = None
             self._config_loading = None

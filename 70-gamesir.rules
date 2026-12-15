@@ -74,3 +74,7 @@ SUBSYSTEM=="usb", ATTR{idVendor}=="3537", ATTR{idProduct}=="1010", TAG+="uaccess
 # G7 SE descriptor 6.64: its configurable identity is 1069 (Xbox GIP), reached when
 # the pad is plugged in across a cold boot. 10a0/1082 are never opened over libusb.
 SUBSYSTEM=="usb", ATTR{idVendor}=="3537", ATTR{idProduct}=="1069", TAG+="uaccess"
+
+# G7 HE (firmware 6.64): wired Xbox GIP identity (1065), verified for SE-family
+# configuration over interface 0.
+SUBSYSTEM=="usb", ATTR{idVendor}=="3537", ATTR{idProduct}=="1065", TAG+="uaccess"

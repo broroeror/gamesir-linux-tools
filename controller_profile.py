@@ -474,21 +474,34 @@ _G7SE_664_EXTRAS = {
 }
 
 
-def apply_g7se_layout():
-    """Refresh G7_SE's register fields after protocol.select() switched firmware."""
-    G7_SE.POLL_RATE = _se.POLL_RATE
-    G7_SE.POLL_RATES = _se.POLL_RATES
-    G7_SE.profile_banks = _se.PROFILE_BANKS
-    G7_SE.REMAP_TARGETS = _se.GAMEPAD_TARGETS
-    G7_SE.REMAP_SLOTS = _se.REMAP_SLOTS
+def _apply_se_family_layout(prof):
+    """Refresh one SE-family profile's register fields after protocol.select()/
+    select_he() switched firmware. The 6.64 field addresses are shared by both
+    members (verified byte-for-byte on the G7 HE), so `editable` -- and with it
+    every non-offset address -- follows the selected layout's SETTINGS map."""
+    prof.POLL_RATE = _se.POLL_RATE
+    prof.POLL_RATES = _se.POLL_RATES
+    prof.profile_banks = _se.PROFILE_BANKS
+    prof.REMAP_TARGETS = _se.GAMEPAD_TARGETS
+    prof.REMAP_SLOTS = _se.REMAP_SLOTS
     editable = bool(_se.SETTINGS)
     for name, addr in _G7SE_664_FIELDS.items():
         if name.endswith('_OFFSET'):
-            setattr(G7_SE, name, addr)
+            setattr(prof, name, addr)
         else:
-            setattr(G7_SE, name, addr if editable else None)
-    G7_SE.extras = dict(_G7SE_664_EXTRAS) if editable else {}
-    G7_SE.__post_init__()                   # re-derive the RT_*/RS_* mirrors
+            setattr(prof, name, addr if editable else None)
+    prof.extras = dict(_G7SE_664_EXTRAS) if editable else {}
+    prof.__post_init__()                    # re-derive the RT_*/RS_* mirrors
+
+
+def apply_g7se_layout():
+    """Refresh G7_SE's register fields after protocol.select() switched firmware."""
+    _apply_se_family_layout(G7_SE)
+
+
+def apply_g7he_layout():
+    """Same, for the G7 HE after protocol.select_he() loaded its own layout."""
+    _apply_se_family_layout(G7_HE)
 
 
 # G7 SE firmware 6.64 fallback identities (XInput 10a0, and the DirectInput
@@ -768,36 +781,23 @@ TARANTULA_PRO_8K = ControllerProfile(
 )
 
 
-# --- GameSir G7 HE : 3537:1065, recognised for INPUT ONLY ---------------------
-# A distinct product (not a fallback mode of another one): the pad names itself
-# "GameSir-G7 HE Controller for Xbox", wired only -- no dongle, no battery.
-#
-# WHY THERE IS NO REGISTER MAP: no configuration channel has been IDENTIFIED
-# for this identity yet. That is not the same as proven absent, and the
-# difference matters. A read-only probe on real hardware (fw 6.64,
-# tools/g7he_probe.py) claimed interface 0 and wrote the family's known read
-# framings -- bare Cyclone 0f04, enveloped G7 0f00..05 04, and the 0x01 info
-# queries -- over banks 1..4: ELEVEN requests, ZERO replies.
-#
-# But that run had NO known-good control, and docs/RESEARCH.md is explicit that
-# a "device X does not answer" result means nothing without one answering in
-# the same run (the 103c sweep scored 0/16 on a sleeping Cyclone too). Only
-# this pad is present on the test machine, so no control was possible. Interface
-# 1 -- iso 0x03/0x83, the one channel the descriptors advertise and the probe
-# never touched -- is also unexplored. So: nothing to map, and no evidence to
-# map it from. g7pro/protocol.py requires proven reads AND writes before an
-# identity becomes configurable; this has neither, so it stops at being named.
-#
-# Detection matters even without configuration: without a profile here, doctor
-# reports the pad as "not recognised", which sends owners looking for a bug in
-# the app when the truth is that input works and configuration is unavailable.
+# --- GameSir G7 HE : 3537:1065, SE-family configuration on fw 6.64 -----------
+# Wired only (no dongle, no battery). Hardware-verified on fw 0x0664:
+# authenticated reads across all 480-byte banks (two passes, byte-identical)
+# and a snapshot-checked single-byte write + restore on bank 4 offset 0x00b3.
+# Bank 5 stays probe-only (nexus_request/match_read allow banks 1..4 only).
+# software_profile_switch=False matches G7 SE: _apply_transactional writes
+# straight into the edited bank without sending 0x07.
 G7_HE = ControllerProfile(
     name='GameSir G7 HE', short='G7 HE', usb_products=(0x1065,),
     wired_products=(0x1065,),             # wired only; there is no dongle
-    write_style='none',                   # no framing this pad has been seen to answer
+    write_style='g7se',                   # same SE-family framing as the G7 SE
     input_style='evdev',                 # standard gamepad over xpad/evdev
-    profile_banks=(),                    # nothing editable
+    transport='usb_vendor',              # bridge.hasConfigSession requires it
+    profile_banks=(1, 2, 3, 4),          # 480-byte banks; bank 5 probe-only
+    software_profile_switch=False,       # edits go straight into the selected bank
     has_battery=False,                   # wired-only pad
+    supports_hair_thresholds=False,      # matches G7 SE
 )
 
 
@@ -1057,3 +1057,11 @@ def set_active(prof):
     global _active, _recognized
     _recognized = prof is not None
     _active = prof or DEFAULT
+
+
+def is_se_family(prof):
+    """True for the two pads sharing the G7 SE configuration channel: G7_SE and
+    G7_HE. Identity, not equality -- ControllerProfile is a dataclass whose
+    default __eq__ compares every field, and two different profiles must never
+    compare equal."""
+    return prof is G7_SE or prof is G7_HE
