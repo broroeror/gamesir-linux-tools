@@ -20,8 +20,10 @@ write below was replayed from Linux and read back on a real pad.
 ### Telling it apart from a Super Nova
 `3537:103e` is also the Super Nova's dongle, and the dongle names itself only
 "GameSir-Dongle". The pad answers `0a 01` with its device type in the first data
-byte (03 on a Super Nova). That read is the only thing sent until the byte matches
-the Tarantula Pro's, on every opened connection; any other pad gets nothing else.
+byte: `00` on a Tarantula Pro, `03` on a Super Nova. That read is the only thing sent
+until the byte matches, on every opened connection; any other pad gets nothing else.
+Zero is also what an empty reply would hold, so the firmware and address fields must
+be filled in as well.
 
 ## Framing (vendor collection, page 0xFFA0)
 
@@ -80,7 +82,7 @@ Mapping (`04 03`/`04 04`, 11 bytes): `angle, range, output (0 off, 1 left
 stick, 2 right stick, 3 keys, 4 mouse), kind (0 aim, 1 tilt), axes (0 yaw,
 1 roll, 2 combined), activation key, activation (0 off, 1 toggle, 2 while held,
 3 always), sensitivity x, sensitivity y, invert x, invert y`. Activation 1 and 2
-were checked on the pad; GameSir Connect labels them the other way round.
+were checked on the pad.
 Curve (`04 01`/`04 02`, 19 bytes): `page, key, trigger, h, s, v, ratio,
 deadzone, anti-deadzone, x1, y1, x2, y2, x3, y3, end-deadzone,
 end-anti-deadzone, curve type, curvature`.

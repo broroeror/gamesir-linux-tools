@@ -217,7 +217,8 @@ class T3ProBridge(QObject):
 
     @Property(int, notify=stateChanged)
     def battery(self):
-        return int(self._info.get('battery') or -1) if self._info else -1
+        pct = self._info.get('battery')
+        return -1 if pct is None else pct
 
     @Property(str, notify=stateChanged)
     def firmware(self):

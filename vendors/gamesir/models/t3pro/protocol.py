@@ -35,9 +35,11 @@ VID = 0x3537
 PID_DONGLE = 0x103E
 CONFIG_PIDS = (PID_DONGLE,)          # over the cable (3537:1050) it is input-only
 
-# First byte of the device_info reply on a Tarantula Pro (a Super Nova on the
-# same dongle id reports 3). None = not recorded yet: every pad is refused.
-DEVICE_TYPE_ID = None
+# First byte of the device_info reply on a Tarantula Pro, read on a real pad
+# (firmware 2.06): 00 02 06 <6-byte address> <battery> 00. A Super Nova on the
+# same dongle id reports 3. Zero is also what an empty reply would hold, so the
+# firmware and address have to be there too (see check_is_tarantula_pro).
+DEVICE_TYPE_ID = 0
 
 REPORT_OUT = 0x07
 REPORT_IN = 0x06
@@ -331,8 +333,10 @@ class Tarantula:
         The dongle id is shared with the Super Nova, so this comes before any
         other command, on every opened connection."""
         body = self.request(*DEVICE_INFO)
-        kind = body[0] if body else None
-        if DEVICE_TYPE_ID is None or kind != DEVICE_TYPE_ID:
+        if len(body) < 10 or not any(body[1:3]) or not any(body[3:9]):
+            raise NoReply('the dongle sent an empty device_info: is the pad switched on?')
+        kind = body[0]
+        if kind != DEVICE_TYPE_ID:
             raise NotATarantulaPro(f'the pad reports device type {kind}, not a '
                                    f'Tarantula Pro ({DEVICE_TYPE_ID}); refusing to touch it')
         self._confirmed = True
@@ -342,7 +346,8 @@ class Tarantula:
         b = self.request(*DEVICE_INFO)
         return {'device_type': b[0], 'firmware': f'{b[1]}.{b[2]:x}'.replace('.', '.0', 1) if b[2] < 0x10 else f'{b[1]}.{b[2]:x}',
                 'firmware_raw': b[1:3].hex(), 'mac': b[3:9].hex(':'),
-                'battery': min(b[9], 100) if len(b) > 9 else None}
+                # anything above 100 is no percentage (a Super Nova sends ff on a charger)
+                'battery': b[9] if len(b) > 9 and b[9] <= 100 else None}
 
     def get_key_mapping(self, key, page=0):
         k = KEYS[key] if isinstance(key, str) else key
@@ -521,8 +526,7 @@ class Tarantula:
         output: 0 off, 1 left stick, 2 right stick, 3 keys, 4 mouse.
         kind: 0 aim, 1 tilt. axes: 0 yaw, 1 roll, 2 combined.
         activation: 0 off, 1 toggle (on/off per press), 2 while the button is held,
-        3 always. 1 and 2 were checked on the pad; GameSir Connect labels them
-        the other way round."""
+        3 always. 1 and 2 were checked on the pad."""
         m = self.get_motion_mapping() + bytes(11)
         out = dict(zip(self.MOTION_FIELDS, m[:11]))
         c = self.request(0x04, 0x02) + bytes(19)

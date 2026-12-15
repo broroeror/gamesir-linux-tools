@@ -6,21 +6,23 @@ from unittest import mock
 from vendors.gamesir.models.supernova import protocol as supernova
 from vendors.gamesir.models.t3pro import protocol as p
 
-T3_TYPE = 0x7E          # stands in for the pad's real type: the tests only need "not 3"
+T3_TYPE = p.DEVICE_TYPE_ID
+T3_INFO = bytes([T3_TYPE, 2, 6, 1, 2, 3, 4, 5, 6, 80, 0])
 
 
 class FakePad:
     """os-level hidraw stand-in: answers like a pad and records what it was sent."""
 
-    def __init__(self, device_type, silent=False):
-        self.device_type, self.silent = device_type, silent
+    def __init__(self, device_type, silent=False, info=None):
+        self.silent = silent
+        self.info = bytes([device_type]) + T3_INFO[1:] if info is None else info
         self.sent, self.queue, self.open = [], [], True
 
     def write(self, pkt):
         self.sent.append((pkt[2], pkt[3]))
         if self.silent:
             return
-        body = bytes([self.device_type, 2, 6, 1, 2, 3, 4, 5, 6, 80, 0]) if pkt[2:4] == b'\x0a\x01' \
+        body = self.info if pkt[2:4] == b'\x0a\x01' \
             else bytes(pkt[4:pkt[1] + 1]) + bytes(20)
         self.queue.append((bytes([6, 3 + len(body), pkt[2], pkt[3]]) + body).ljust(64, b'\0'))
 
@@ -45,10 +47,9 @@ class Tarantulas(unittest.TestCase):
             patcher = mock.patch.object(p.os, 'O_NONBLOCK', 0, create=True)
             patcher.start()
             self.addCleanup(patcher.stop)
-        for attr, new in (('find_nodes', lambda: list(self.pads)), ('DEVICE_TYPE_ID', T3_TYPE)):
-            patcher = mock.patch.object(p, attr, new)
-            patcher.start()
-            self.addCleanup(patcher.stop)
+        patcher = mock.patch.object(p, 'find_nodes', lambda: list(self.pads))
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def pad(self, device_type=T3_TYPE, node='/dev/hidraw0', **kw):
         self.pads[node] = FakePad(device_type, **kw)
@@ -70,11 +71,19 @@ class Tarantulas(unittest.TestCase):
         self.assertEqual(set(nova.sent), {p.DEVICE_INFO})
         self.assertFalse(nova.open)
 
-    def test_an_unrecorded_device_type_refuses_every_pad(self):
-        pad = self.pad()
-        with mock.patch.object(p, 'DEVICE_TYPE_ID', None), self.assertRaises(p.NotATarantulaPro):
-            p.open_pad(timeout=0.01)
-        self.assertEqual(set(pad.sent), {p.DEVICE_INFO})
+    def test_an_empty_reply_is_not_taken_for_type_zero(self):
+        for info in (bytes(11), b'', T3_INFO[:5], bytes([0, 2, 6]) + bytes(8),
+                     bytes(3) + T3_INFO[3:]):
+            pad = self.pad(info=info)
+            with self.subTest(info=info.hex()), self.assertRaises(p.NoReply):
+                p.open_pad(timeout=0.01)
+            self.assertEqual(set(pad.sent), {p.DEVICE_INFO})
+
+    def test_battery_is_a_percentage_or_unknown(self):
+        for raw, want in ((0, 0), (80, 80), (100, 100), (0xFF, None)):
+            self.pad(info=T3_INFO[:9] + bytes([raw, 0]))
+            with p.open_pad(timeout=0.01) as t:
+                self.assertEqual(t.device_info()['battery'], want)
 
     def test_a_silent_pad_gets_nothing_but_the_question(self):
         pad = self.pad(silent=True)
@@ -101,7 +110,6 @@ class Tarantulas(unittest.TestCase):
             p.frame(0x0B, 0x01)
 
     def test_the_recorded_type_is_not_the_super_novas(self):
-        mock.patch.stopall()
         self.assertNotEqual(p.DEVICE_TYPE_ID, supernova.DEVICE_TYPE_ID)
 
     def test_outputs_round_trip(self):
