@@ -126,6 +126,15 @@ can't positively identify. Fork it and customize it however you like.
 > them, use `3537:10ff` in PC mode. They answer exactly like `103d` and are
 > recognised from owners' reports, so tell us how it goes on #73.
 >
+> The **original Tarantula Pro** (2024, not the 8K) speaks a different protocol
+> and gets its own device tab: lights with a live drawing, rebinds to buttons /
+> keyboard / mouse / media with turbo and toggle, timed macros (also recorded from
+> the pad), the pad's own gyro (incl. gyro as mouse), Xbox/Switch layout and
+> vibration. It is configured through its 2.4 GHz dongle (`3537:103e`, XInput
+> mode). The Super Nova's dongle has the same id, so the app checks the pad's
+> device type before sending it anything else. Over the cable it's input-only
+> (`3537:1050`). See [Tarantula Pro (original)](docs/T3PRO.md).
+>
 > **G7 Pro** support was contributed by [@brcly](https://github.com/brcly) and
 > verified on their hardware rather than mine. It covers the **Shadow Ember**
 > edition (`3537:109b` wired, `3537:109c` dongle), the **Amazon** edition
@@ -536,6 +545,12 @@ each profile in turn, confirming every switch; all four are writable.
 sticks, triggers, gyro and poll rate up to 8000 Hz, in its PC mode (`3537:103d`;
 newer units and the MenaRD edition use `10ff`).
 Decoded from USB captures and verified on my own pad. Lighting isn't supported yet.
+
+**Tarantula Pro (original, dongle `3537:103e`):** lights, rebinds (pad /
+keyboard / mouse / media, turbo, toggle), macros, pad-side gyro, layout and
+vibration level, over the dongle. Every write was read back on a real pad
+(firmware 2.06). Details in
+[docs/T3PRO.md](docs/T3PRO.md).
 
 **Super Nova:** button remaps, vibration, stick and trigger deadzones, and
 battery level (percentage, or "⚡ Charging" on a charger), over the dongle in PC

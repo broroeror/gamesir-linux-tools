@@ -20,6 +20,13 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   layout as the `103d`. Thanks to [@skeleporter](https://github.com/skeleporter),
   [@Edgar-Egg](https://github.com/Edgar-Egg) and
   [@jyehughes](https://github.com/jyehughes) (#73).
+- **Original GameSir Tarantula Pro** (2024, not the 8K) on its 2.4 GHz dongle
+  (`3537:103e`, XInput mode), in its own device tab: lights with a live drawing,
+  rebinds to pad buttons, keyboard, mouse or media keys with turbo and toggle,
+  timed macros (also recorded from the pad), the pad's own gyro, Xbox/Switch
+  layout and vibration. The dongle id is the Super Nova's too, so nothing but the
+  device-info read is sent until the pad reports it is a Tarantula Pro.
+  `tools/t3pro.py` is the command-line companion.
 - **GameSir Super Nova** on its 2.4 GHz dongle (`3537:103e`, PC mode): button
   remaps, vibration strength with a test pulse, stick and trigger deadzones, and
   the battery level (or "Charging") in the status bar. Every save writes whole
