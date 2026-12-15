@@ -93,18 +93,21 @@ Item {
         // real read lands; ignore those so we keep showing the last good values
         // and re-apply once the real config arrives.
         if (!bridge.profile || c[side + "_dz_min"] === undefined) return
-        dz.lo = c[side + "_dz_min"]; dz.hi = c[side + "_dz_max"]
-        if (c[side + "_adz_min"] !== undefined) {
-            adz.lo = c[side + "_adz_min"]; adz.hi = c[side + "_adz_max"]
-        } else {
-            adz.lo = 0; adz.hi = 100
-        }
+        dz.lo = c[side + "_dz_min"]
+        if (c[side + "_dz_max"] !== undefined) dz.hi = c[side + "_dz_max"]
+        dzBegin.value = dz.lo
+        // A model may lack anti-deadzone / curves / trajectory (the Super Nova
+        // has begin deadzones only): keep the neutral values the live preview
+        // needs rather than assigning undefined.
+        adz.lo = c[side + "_adz_min"] !== undefined ? c[side + "_adz_min"] : 0
+        adz.hi = c[side + "_adz_max"] !== undefined ? c[side + "_adz_max"] : 100
         var cv = c[side + "_curve"]
         curveType = cv ? cv.type : 0
         intensity = (cv && cv.intensity !== undefined) ? cv.intensity : 100
         intenSlider.value = intensity
         curve.setPoints(cv && cv.points ? cv.points : [[40, 41], [128, 128], [215, 214]])
-        typeIdx = isStick ? c[side + "_traj"] : c[side + "_hair"]
+        var t = isStick ? c[side + "_traj"] : c[side + "_hair"]
+        typeIdx = t !== undefined ? t : 0
         if (isStick && bridge.g7Layout) {
             if (c[side + "_resolution"] !== undefined)   // not mapped on the G7 SE
                 g7Resolution = c[side + "_resolution"]
@@ -137,6 +140,7 @@ Item {
     function resetDefaults() {
         var dzMin = 5, dzMax = isStick ? 100 : 95
         dz.lo = dzMin; dz.hi = dzMax; adz.lo = 0; adz.hi = 100
+        dzBegin.value = dzMin
         bridge.setScalar(side + "_dz_min", dzMin); bridge.setScalar(side + "_dz_max", dzMax)
         if (isStick || bridge.hasTriggerAntiDeadzone) {
             bridge.setScalar(side + "_adz_min", 0); bridge.setScalar(side + "_adz_max", 100)
@@ -182,17 +186,31 @@ Item {
 
             Card {
                 title: qsTranslate("UI", "Deadzone"); Layout.fillWidth: true
-                headerValue: root.fmtDz(dz.lo) + "–" + root.fmtDz(dz.hi); spacing: 8
+                headerValue: bridge.hasDeadzoneMax
+                             ? root.fmtDz(dz.lo) + "–" + root.fmtDz(dz.hi)
+                             : root.fmtDz(dz.lo) + "%"
+                spacing: 8
+                // `dz` stays alive even when hidden: the live preview reads its
+                // lo/hi. A model that only has a begin deadzone gets the single
+                // slider below instead, which drives dz.lo.
                 RangeSlider {
                     id: dz; width: parent.width; from: 0; to: 100; lo: 0; hi: 100
+                    visible: bridge.hasDeadzoneMax
                     step: bridge.deadzoneStep
                     onMoved: { bridge.setScalar(root.side + "_dz_min", lo)
                                bridge.setScalar(root.side + "_dz_max", hi) }
                 }
+                AccentSlider {
+                    id: dzBegin
+                    visible: !bridge.hasDeadzoneMax
+                    width: parent.width; from: 0; to: Math.max(1, dz.hi - 1); value: 0
+                    onMoved: { dz.lo = Math.round(value)
+                               bridge.setScalar(root.side + "_dz_min", dz.lo) }
+                }
             }
 
             Card {
-                visible: root.isStick || bridge.hasTriggerAntiDeadzone
+                visible: (root.isStick || bridge.hasTriggerAntiDeadzone) && bridge.hasAntiDeadzone
                 title: qsTranslate("UI", "Anti-Deadzone"); Layout.fillWidth: true
                 headerValue: root.fmtDz(adz.lo) + "–" + root.fmtDz(adz.hi); spacing: 8
                 RangeSlider {
@@ -204,7 +222,7 @@ Item {
             }
 
             Card {
-                visible: root.isStick || bridge.hasTriggerCurve
+                visible: (root.isStick || bridge.hasTriggerCurve) && bridge.hasCurves
                 title: qsTranslate("UI", "Curve Adjustment"); Layout.fillWidth: true
                 Flow {
                     width: parent.width; spacing: 8
@@ -250,6 +268,7 @@ Item {
             Card {
                 title: root.isStick ? qsTranslate("UI", "Stick Trajectory") : qsTranslate("UI", "Hair Trigger Mode")
                 Layout.fillWidth: true
+                visible: root.isStick ? bridge.hasTrajectory : bridge.hasHairTrigger
                 Flow {
                     width: parent.width; spacing: 8
                     Repeater {
@@ -361,7 +380,9 @@ Item {
 
             Card {
                 id: graphCard
-                visible: root.isStick || bridge.hasTriggerCurve
+                // Hidden, the CurveEditor inside still exists, so respMag keeps
+                // sampling it (linear for a model without curves).
+                visible: (root.isStick || bridge.hasTriggerCurve) && bridge.hasCurves
                 title: qsTranslate("UI", "Response Curve"); Layout.fillWidth: true
                 Row {
                     width: parent.width; spacing: 6

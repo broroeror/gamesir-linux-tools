@@ -6,8 +6,10 @@
 
 A Linux GUI for gaming input devices, driven over each device's vendor (hidraw)
 interface (or vendor-class USB for the G7 Pro, G7 SE and Kaleid). Currently
-supports the **GameSir Cyclone 2**, **G7 Pro**, **G7 Pro 8K PC**, **G7 SE**
-and **Tarantula Pro 8K** controllers, the **GameSir Kaleid** (lighting only) and the
+supports the **GameSir Cyclone 2**, **G7 Pro**, **G7 Pro 8K PC**, **G7 SE**,
+**Nova 2 Lite** and **Tarantula Pro 8K** controllers, the **GameSir Super Nova** (remaps,
+vibration, deadzones and battery, over its 2.4 GHz dongle), the **GameSir Kaleid**
+(lighting only) and the
 **Logitech G502 X LIGHTSPEED** mouse (see Tested hardware); the protocol modules are per-vendor
 (`vendors/gamesir`, `vendors/logitech`), so other manufacturers can be added
 alongside.
@@ -38,6 +40,11 @@ The configurable models offer:
 - **Motion / gyro** (G7 Pro, G7 Pro 8K PC, Cyclone 2, Tarantula Pro 8K) —
   activation, axis setup, deadzones, output routing and response curves;
   controls adapt to each model's register layout.
+- **Super Nova** — button remaps, vibration strength (with a test pulse to feel
+  it before applying), stick and trigger deadzones, and its battery level (or
+  "⚡ Charging") over the 2.4 GHz dongle.
+  It has its own protocol, so it has its own command-line companion too:
+  `supernova_tool.py` backs the pad up, diffs it and restores it.
 - **Backup / Restore** — snapshot all 4 profiles + lighting to a JSON file and
   write it back later.
 - **Mouse-mode toggle** — turn KDE/KWin's gamepad-drives-the-cursor behaviour
@@ -73,13 +80,13 @@ theme; click it (or the caption link) to step through them one at a time:
   <em><a href="docs/screenshots/README.md">Browse the screenshot tour ▶</a></em>
 </p>
 
-**Version:** `0.8.0-dev` — Deadband: multi-device (Cyclone 2 + G7 Pro + G7 SE +
-G7 Pro 8K PC + Tarantula Pro 8K + Kaleid controllers, G502 X mouse), the full Qt/QML app (lighting + keyframe editor,
+**Version:** `0.9.0-dev` — Deadband: multi-device (Cyclone 2 + G7 Pro + G7 SE +
+G7 Pro 8K PC + Tarantula Pro 8K + Nova 2 Lite + Super Nova + Kaleid controllers, G502 X mouse), the full Qt/QML app (lighting + keyframe editor,
 config editor, remaps, macros, backup/restore), built-in diagnostics,
 one-command install, an [AUR package](https://aur.archlinux.org/packages/deadband-git),
 and a [community NixOS flake](https://codeberg.org/Epaphroditus/gamesir-linux-tools-nix).
 Tracks `main` (the AUR `-git` package builds from the latest commit); last tagged
-snapshot is `v0.7.0`.
+snapshot is `v0.8.0`.
 **Going deeper?** The **[Manual](MANUAL.md)** is the user guide — how to use each
 feature, troubleshooting & recovery, and an FAQ. **[RESEARCH.md](docs/RESEARCH.md)** is the
 developer side — protocol, architecture, the diagnostic tools, and per-controller
@@ -115,16 +122,18 @@ can't positively identify. Fork it and customize it however you like.
 > nine extra buttons (L4, R4, C1–C4, T1–T3), macros, sticks, triggers, gyro and
 > poll rate. Lighting isn't supported yet. If it shows up as `3537:103c` instead, it
 > has auto-detected a different platform; GameSir's manual switches it to PC mode
-> with **Home + X held for 2 seconds**.
+> with **Home + X held for 2 seconds**. Newer units, the green MenaRD edition among
+> them, use `3537:10ff` in PC mode. They answer exactly like `103d` and are
+> recognised from owners' reports, so tell us how it goes on #73.
 >
 > The **original Tarantula Pro** (2024, not the 8K) speaks a different protocol
-> (GameSir's SAPJoy commands) and gets its own device tab: lights with a live
-> drawing, rebinds to buttons / keyboard / mouse / media with turbo and toggle,
-> timed macros (also recorded from the pad), the pad's own gyro (incl. gyro as
-> mouse), Xbox/Switch layout, vibration and factory defaults. It is configured
-> through its 2.4 GHz dongle (`3537:103e`, XInput mode). An optional bridge adds a
-> virtual DualShock 4 for gyro in Steam and PC shortcuts. See
-> [Tarantula Pro (original)](docs/T3PRO.md).
+> and gets its own device tab: lights with a live drawing, rebinds to buttons /
+> keyboard / mouse / media with turbo and toggle, timed macros (also recorded from
+> the pad), the pad's own gyro (incl. gyro as mouse), Xbox/Switch layout and
+> vibration. It is configured through its 2.4 GHz dongle (`3537:103e`, XInput
+> mode). The Super Nova's dongle has the same id, so the app checks the pad's
+> device type before sending it anything else. Over the cable it's input-only
+> (`3537:1050`). See [Tarantula Pro (original)](docs/T3PRO.md).
 >
 > **G7 Pro** support was contributed by [@brcly](https://github.com/brcly) and
 > verified on their hardware rather than mine. It covers the **Shadow Ember**
@@ -169,6 +178,40 @@ can't positively identify. Fork it and customize it however you like.
 >
 > Not the **T4 Kaleid** (`3537:1004`), which is a different, older product; see
 > the note below.
+>
+> The **Nova 2 Lite** (`3537:100f` wired, `3537:1098` on its 2.4 GHz receiver) was
+> contributed by [@ry2x](https://github.com/ry2x) and verified on their pad:
+> button remaps to other gamepad buttons, stick deadzones, anti-deadzone, curve
+> and trajectory, trigger deadzones and hair trigger, vibration, the D-pad
+> options and Backup & Restore. The status bar shows its battery level, or
+> "Charging" while it charges, since the pad doesn't report a level then. It
+> speaks its own protocol on vendor page `0xFF7A`, and Deadband checks its device
+> info before writing anything.
+>
+> **Super Nova** support was contributed by
+> [@Reckless5040](https://github.com/Reckless5040) and verified on
+> their pad. The **Super Nova** is configurable over its **2.4 GHz dongle** (`3537:103e`):
+> **button remaps** (gamepad button to gamepad button), **vibration** strength,
+> and **stick and trigger deadzones**. Those four are exactly the writes that
+> have round-tripped on a real pad from Linux; its curves, anti-deadzone, hair
+> trigger, lighting, gyro and macros aren't exposed. It speaks a different
+> protocol from every model above (worked out from USB captures of GameSir's
+> app; see `vendors/gamesir/models/supernova/`). Configuring it
+> doesn't take it away from games. Every Apply writes whole settings blocks,
+> reads them back, undoes everything on any mismatch, and only then saves. The
+> status bar shows its battery level, or "⚡ Charging" while it's on a charger.
+>
+> Its dongle must be in **PC mode**: in its other modes it enumerates as a
+> Switch Pro Controller (`057e:2009`) or a DualShock 4 (`054c:09cc`), and the
+> configuration channel isn't there at all. The `103e` id is shared with the
+> T3 Pro's dongle, so the app checks the pad's device type before touching it.
+> **Over the USB-C cable it's input-only.** Plugged in from off, it always
+> comes up as a DualShock 4 (`054c:09cc`), and View + Menu won't change that
+> once it's plugged in. It only appears as the Xbox-mode `3537:100e` if it was
+> already on in Xbox mode over the dongle when the cable went in, and even then
+> it exposes no configuration channel the app uses. Configure it over the dongle. `supernova_tool.py` is the command-line companion:
+> `backup`, `diff`, `restore`, and single verified writes, each preceded by an
+> automatic backup. The settings panel's Backup & Restore is hidden for this pad.
 >
 > The G7 Pro ships in editions that differ only by USB product ID. The
 > **Zenless Zone Zero** edition (`3537:105d` wired, `3537:105e` dongle) was
@@ -233,6 +276,26 @@ with the hidraw backend. To try it without installing:
 nix run codeberg:Epaphroditus/gamesir-linux-tools-nix
 ```
 
+The flake builds Deadband from this repository at whatever version your
+`flake.lock` pinned when you added it, so `--doctor` reporting an old version
+means the lock needs a `nix flake update`. To follow a specific release
+instead, point the flake's `upstream-src` input at its tag (thanks to
+[@addy419](https://github.com/addy419), #83):
+
+```nix
+inputs = {
+  gamesir-upstream = {
+    url = "github:broroeror/gamesir-linux-tools/v0.7.0";   # the release you want
+    flake = false;
+  };
+  gamesir-linux-tools = {
+    url = "git+https://codeberg.org/Epaphroditus/gamesir-linux-tools-nix";
+    inputs.nixpkgs.follows = "nixpkgs";
+    inputs.upstream-src.follows = "gamesir-upstream";
+  };
+};
+```
+
 ### Any distro (installer script)
 
 > **SteamOS / Steam Deck:** skip step 1 and go straight to step 2 — don't use
@@ -272,6 +335,23 @@ the app, it just can't reach the controller until the rule is in place.
 Afterwards **Deadband** is in your app launcher (or run `deadband`). To remove
 it, run `./uninstall.sh`. Upgrading from the old `gamesir-cyclone2` install?
 `install.sh` cleans it up, and your settings carry over on first run.
+
+### From source with uv
+
+With [uv](https://docs.astral.sh/uv/) installed (plus your distro's
+`libusb-1.0` runtime), run it straight from a checkout:
+
+```sh
+git clone https://github.com/broroeror/gamesir-linux-tools.git
+cd gamesir-linux-tools
+uv run deadband.py            # first run creates .venv from uv.lock
+```
+
+The PyPI `hidapi` wheel includes the hidraw backend, so nothing is compiled.
+`uv run deadband.py --doctor` checks the setup. To run the tests, use
+`uv run python -m unittest discover -s tests` and `uv run python smoke_test.py`.
+Controller access still needs the udev rule described under
+[Running](#running).
 
 ### AppImage
 
@@ -379,7 +459,9 @@ everything it does is **reversible** and stays **on your machine**. The specific
   records the current values in a recovery file, then writes, reads every change
   back, and puts the old values back automatically if any write fails. Lighting
   goes through the same Save. (Macros are the exception: they're written as you
-  edit them, and the page says so.)
+  edit them, and the page says so.) On the Super Nova, **Apply** writes whole
+  settings blocks, reads each one back, undoes all of them on any mismatch, and
+  only then saves.
 - **Back up before you experiment.** **Backup / Restore → Export** snapshots all
   four profiles + lighting to a JSON file; **Restore** writes it back. Take one
   before you start changing things and you can always return to a known-good state.
@@ -393,7 +475,8 @@ everything it does is **reversible** and stays **on your machine**. The specific
 - **Xbox / XInput mode only.** The vendor protocol is inert in PS4/DS4 and Switch
   modes — there the app can't reach the controller, so it can't change anything.
   Use the Start / pause buttons for Xbox mode (the header warns you when you're not in
-  it).
+  it). The Super Nova's dongle needs **PC mode**; in its other modes it isn't even
+  the same USB device.
 - **No network.** No telemetry, no account, no phone-home — it's all local USB. Even
   the firmware *version* is read straight from the USB descriptor, not fetched
   online.
@@ -404,8 +487,12 @@ everything it does is **reversible** and stays **on your machine**. The specific
   are verified here. Other G7 Pro editions were verified by their owners: Shadow
   Ember (`109b`/`109c`, [@brcly](https://github.com/brcly)), Wuchang (`10a7`/`10a8`,
   [@sinchrotron](https://github.com/sinchrotron)), White Trimode (`1003`/`1004`) and
-  Zenless Zone Zero (`105d`/`105e`, [@henryford](https://github.com/henryford)).
-  The G7 Pro 8K PC Royal2 and Championship editions were added by their owners.
+  Zenless Zone Zero (`105d`/`105e`, [@henryford](https://github.com/henryford)) and a
+  black and yellow edition (`106a`/`106b`, [@ostheimm](https://github.com/ostheimm)).
+  The G7 Pro 8K PC Royal2 and Championship editions were added by their owners,
+  and the Nova 2 Lite by [@ry2x](https://github.com/ry2x).
+  The Super Nova (dongle `3537:103e`) was verified by its contributor; over its
+  USB-C cable it's input-only.
   Treat anything not listed as unproven and use it at your own risk.
 
 ## How it works
@@ -419,6 +506,14 @@ live sticks, triggers, buttons and battery alongside chunked configuration repli
 The hidraw controllers use their enhanced report `0x12`. Firmware information is
 read locally from either the USB descriptor or the G7's documented device-info
 query — never from the network.
+
+The **Super Nova** speaks a different, request/reply protocol on its dongle's
+HID interface 1 (vendor page `0xffa0`): 32-byte requests on report `0x07`,
+64-byte replies on report `0x06`. Settings are read and written as whole blocks,
+and every write is followed by a save command. Its battery level comes from the
+same device-info reply the app uses to check that the pad really is a Super Nova
+(the dongle id is shared with the T3 Pro). Input still comes from the kernel's
+`xpad` driver, so configuring the pad never takes it away from games.
 
 For what each control reports to Linux as a normal gamepad, see
 **[CONTROLLER_MAP.md](docs/CONTROLLER_MAP.md)**. The full command set, the lighting/keyframe
@@ -447,14 +542,26 @@ Save switches to the profile you're editing and back, and Export / Restore walk
 each profile in turn, confirming every switch; all four are writable.
 
 **Tarantula Pro 8K:** rebinds for all nine programmable buttons, macros,
-sticks, triggers, gyro and poll rate up to 8000 Hz, in its PC mode (`3537:103d`).
+sticks, triggers, gyro and poll rate up to 8000 Hz, in its PC mode (`3537:103d`;
+newer units and the MenaRD edition use `10ff`).
 Decoded from USB captures and verified on my own pad. Lighting isn't supported yet.
 
 **Tarantula Pro (original, dongle `3537:103e`):** lights, rebinds (pad /
-keyboard / mouse / media, turbo, toggle), macros, pad-side gyro, layout,
-vibration level and factory defaults, decoded from GameSir Connect running under
-Proton and verified on a real pad (firmware 2.06). Details in
+keyboard / mouse / media, turbo, toggle), macros, pad-side gyro, layout and
+vibration level, over the dongle. Every write was read back on a real pad
+(firmware 2.06). Details in
 [docs/T3PRO.md](docs/T3PRO.md).
+
+**Super Nova:** button remaps, vibration, stick and trigger deadzones, and
+battery level (percentage, or "⚡ Charging" on a charger), over the dongle in PC
+mode (`3537:103e`). Every write was round-tripped on a real pad from Linux, both
+through `supernova_tool.py` and through the app: set, checked from outside the
+app (`evtest` / `fftest`), then restored to a byte-identical backup. A deadzone
+change rescales the curve from GameSir's factory points, so repeated changes
+don't drift and setting the default back restores the factory curve exactly;
+setting a button back to Default restores its factory bytes too. Curves,
+anti-deadzone, hair trigger, lighting, gyro and macros aren't exposed. Over the
+USB-C cable it's input-only (see Tested hardware).
 
 **G7 Pro:** contributed by [@brcly](https://github.com/brcly), with the Wuchang
 edition and gyro support from [@sinchrotron](https://github.com/sinchrotron), and

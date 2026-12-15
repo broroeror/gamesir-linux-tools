@@ -3,9 +3,8 @@ import QtQuick.Shapes
 import App 1.0
 
 // Drawing of the original Tarantula Pro for its own pages. Same outline and
-// control positions as ControllerView's "tarantula" layout (traced from
-// GameSir Connect's render; the 8K and the original share the body), but fed
-// by T3ProBridge: face buttons, HOME and the bar show the pad's real LED
+// control positions as ControllerView's "tarantula" layout (the 8K and the
+// original share the body), but fed by T3ProBridge: face buttons, HOME and the bar show the pad's real LED
 // colours, `selected` gets an accent ring, `marked` buttons get a dot (macro /
 // remap set), and clicking a control emits picked(name).
 Item {

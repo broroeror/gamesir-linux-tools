@@ -106,7 +106,11 @@ Item {
                 }
                 PillButton {
                     objectName: "testLeftGrip"
-                    label: qsTranslate("UI", "Test left grip (heavy motor)")
+                    visible: bridge.rumbleTestSupported
+                    // The Super Nova's test pulse runs both motors whichever side
+                    // it's sent for, so there it previews this slider's strength.
+                    label: bridge.rumbleTestPerMotor ? qsTranslate("UI", "Test left grip (heavy motor)")
+                                                     : qsTranslate("UI", "Test this strength")
                     enabled: !page.testRunning && vibL.value > 0
                              && (!bridge.g7Layout || bridge.configClaimed)
                     onClicked: page.testMotor("left", vibL.value)
@@ -126,7 +130,9 @@ Item {
                 }
                 PillButton {
                     objectName: "testRightGrip"
-                    label: qsTranslate("UI", "Test right grip (light motor)")
+                    visible: bridge.rumbleTestSupported
+                    label: bridge.rumbleTestPerMotor ? qsTranslate("UI", "Test right grip (light motor)")
+                                                     : qsTranslate("UI", "Test this strength")
                     enabled: !page.testRunning && vibR.value > 0
                              && (!bridge.g7Layout || bridge.configClaimed)
                     onClicked: page.testMotor("right", vibR.value)
@@ -141,6 +147,7 @@ Item {
                     color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
                 }
                 PillButton {
+                    visible: bridge.rumbleTestSupported && bridge.rumbleTestPerMotor
                     label: qsTranslate("UI", "Test both grip motors")
                     enabled: !page.testRunning && (!bridge.g7Layout || bridge.configClaimed)
                     onClicked: {

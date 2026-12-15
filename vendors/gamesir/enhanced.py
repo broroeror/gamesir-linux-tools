@@ -84,9 +84,14 @@ def parse_enhanced(d):
         't3':    bool(tar_extra & 0x40),
         'm':     bool(b60 & 0x20),
         # battery: byte 36 = percent (confirmed), byte 35 bit 0 = charging/cable.
-        # Wired-only pads without a battery (Tarantula 8K) don't populate this.
+        # The G7 Pro 8K also flags it in byte 30 bit 4 (0x10), and on the
+        # Aimlabs edition that's the ONLY flag: byte 35 stays 0 (#89; 0x0a on
+        # battery, 0x1b charging). The Nioh sets both (0x0a off / 0x1a on the
+        # dock, byte 35 0/1). Wired-only pads without a battery (Tarantula 8K)
+        # don't populate this.
         'battery': d[36] if has_battery else 0,
-        'charging': bool(d[35] & 0x01) if has_battery else False,
+        'charging': (bool(d[35] & 0x01) or (extra_shoulders and bool(d[30] & 0x10))
+                     ) if has_battery else False,
         # raw IMU bytes for display/debug
         'imu': list(d[14:25]),
     }

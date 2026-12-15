@@ -12,9 +12,29 @@ Window {
     height: 720
     minimumWidth: 840
     minimumHeight: 620
-    visible: true
+    // started at login with --tray: stay in the tray until opened from it
+    visible: !background.startHidden
     color: Theme.bg
     title: "Deadband"
+
+    // Closing either hides to the tray (Settings → Startup) or quits; the app no
+    // longer quits on its own when the last window closes.
+    onClosing: function (close) {
+        if (background.shouldHideOnClose()) {
+            close.accepted = false
+            win.hide()
+            background.windowWasHidden()
+        } else {
+            Qt.quit()
+        }
+    }
+    Connections {
+        target: background
+        function onShowRequested() {
+            win.show(); win.raise(); win.requestActivate()
+            background.windowShown()
+        }
+    }
 
     property int currentTab: 0
     property bool settingsOpen: false
@@ -97,6 +117,12 @@ Window {
         category: "controllers"
         property string namesJson: "{}"     // {usb port id: friendly name}
     }
+    // One-off notes the user has dismissed ("Got it"), so they don't nag.
+    Settings {
+        id: hints
+        category: "hints"
+        property bool protonPollRateSeen: false
+    }
     Component.onCompleted: {
         Theme.density = appearance.density
         applyThemeJson()
@@ -116,13 +142,15 @@ Window {
         function onControllerChanged() { win.currentTab = 0; Theme.vComp = 1 }
     }
     // Original Tarantula Pro: open its tab when it is the only device, and fall
-    // back to the controller view when its dongle goes away.
+    // back to the controller view when its dongle goes away. Its dongle id is the
+    // Super Nova's, so the controller list carries it under that name.
     Connections {
         target: t3
         function onPresenceChanged() {
             if (!t3.present && win.activeDevice === "t3pro")
                 win.activeDevice = "controller"
-            else if (t3.present && bridge.controllers.length === 0 && win.activeDevice === "controller") {
+            else if (t3.present && bridge.controllers.every(function (c) { return c.name === "Super Nova" })
+                     && win.activeDevice === "controller") {
                 win.activeDevice = "t3pro"; win.currentTab = 0
             }
         }
@@ -421,7 +449,9 @@ Window {
                 // + 20 left margin + 68 gear reserve = 1299, so 1200 overflowed by ~99px
                 // and the status text ran under the gear. 1320 leaves headroom for the
                 // widest live content.
-                ProfileBar { compact: win.width < 1320; visible: win.activeDevice === "controller" }
+                // One page (the Super Nova) or none (the Kaleid): nothing to pick.
+                ProfileBar { compact: win.width < 1320
+                             visible: win.activeDevice === "controller" && bridge.profileCount > 1 }
 
                 // The G7 Pro's config session toggle. It reports a STATE (while it's
                 // claimed, games can't see the controller), so it carries a warn dot
@@ -614,7 +644,7 @@ Window {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: t3.present && t3.firmware.length > 0
-                        text: "fw " + t3.firmware + (t3.bridgeRunning ? qsTranslate("UI", " · gyro bridge on") : "")
+                        text: "fw " + t3.firmware
                         color: Theme.textDim
                         font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
                     }
@@ -685,6 +715,79 @@ Window {
             }
             Rectangle { anchors.bottom: parent.bottom; width: parent.width
                         height: 1; color: Theme.cardBorder }
+        }
+
+        // ---------------------------------------------- G7 dongle without its pad
+        // Some dongles stay on USB with their pad off (#56); saving would only
+        // time out, so say what's going on. Apply is held by the bridge too.
+        Rectangle {
+            visible: win.activeDevice === "controller" && bridge.g7PadAbsent
+            Layout.fillWidth: true
+            Layout.leftMargin: 20; Layout.rightMargin: 20; Layout.topMargin: 10
+            implicitHeight: padCol.implicitHeight + 20
+            radius: Theme.radius
+            color: Theme.card; border.color: Theme.warn; border.width: 1
+            Column {
+                id: padCol
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.top: parent.top; anchors.margins: 10
+                anchors.leftMargin: 14; anchors.rightMargin: 14
+                spacing: 4
+                Text {
+                    width: parent.width; wrapMode: Text.WordWrap
+                    color: Theme.warn; font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontM; font.weight: Font.DemiBold
+                    text: qsTranslate("UI", "⚠ The dongle is connected, but the controller isn't answering")
+                }
+                Text {
+                    width: parent.width; wrapMode: Text.WordWrap
+                    color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                    text: qsTranslate("UI", "Turn the controller on. Changes you've made stay waiting and can be saved once it's back.")
+                }
+            }
+        }
+
+        // ---------------------------------------------- poll rate above 1000 Hz
+        // Proton/Wine queue every controller report (one per SDL event, no
+        // coalescing), so a fast pad with moving sticks makes Proton games lag
+        // more and more (#21, measured: 0.35 s -> 12 s in 25 s at 8000 Hz inside
+        // a game; flat at 1000 Hz). Native games are fine. A note, not a block.
+        Rectangle {
+            visible: win.activeDevice === "controller" && !hints.protonPollRateSeen
+                     && bridge.pollRateIndex >= 0
+                     && parseInt(bridge.pollRates[bridge.pollRateIndex]) > 1000
+            Layout.fillWidth: true
+            Layout.leftMargin: 20; Layout.rightMargin: 20; Layout.topMargin: 10
+            implicitHeight: Math.max(pollNote.implicitHeight, pollGotIt.implicitHeight) + 20
+            radius: Theme.radius
+            color: Theme.card; border.color: Theme.cardBorder; border.width: 1
+            RowLayout {
+                anchors.fill: parent
+                anchors.margins: 10; anchors.leftMargin: 14; anchors.rightMargin: 10
+                spacing: 12
+                Column {
+                    id: pollNote
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Text {
+                        width: parent.width; wrapMode: Text.WordWrap
+                        color: Theme.text; font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontM; font.weight: Font.DemiBold
+                        text: qsTranslate("UI", "Above 1000 Hz, Proton games can fall behind")
+                    }
+                    Text {
+                        width: parent.width; wrapMode: Text.WordWrap
+                        color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                        text: qsTranslate("UI", "Native Linux games handle any rate. Games running through Proton or Wine can lag more and more while the sticks move, because Wine passes on every report one by one. For those, 1000 Hz is the safe choice.")
+                    }
+                }
+                PillButton {
+                    id: pollGotIt
+                    Layout.alignment: Qt.AlignVCenter
+                    label: qsTranslate("UI", "Got it")
+                    onClicked: hints.protonPollRateSeen = true
+                }
+            }
         }
 
         // ---------------------------------------------- device-access banner
@@ -1011,6 +1114,63 @@ Window {
 
                         Divider {}
 
+                        // ------------------------------------------ Startup and tray
+                        SectionHeader { text: qsTranslate("UI", "Startup and tray") }
+                        Row {
+                            width: parent.width; spacing: 12
+                            enabled: background.trayAvailable
+                            opacity: enabled ? 1 : 0.45
+                            ToggleSwitch {
+                                id: loginSw
+                                anchors.verticalCenter: parent.verticalCenter
+                                checked: background.startAtLogin
+                                onToggled: {
+                                    var err = background.setStartAtLogin(loginSw.checked)
+                                    loginSw.checked = background.startAtLogin
+                                    startupError.text = err
+                                }
+                            }
+                            Text {
+                                width: parent.width - 60; wrapMode: Text.WordWrap
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: qsTranslate("UI", "Start Deadband when I log in. It starts in the system tray, without opening the window.")
+                                color: Theme.textDim; font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontS
+                            }
+                        }
+                        Row {
+                            width: parent.width; spacing: 12
+                            enabled: background.trayAvailable
+                            opacity: enabled ? 1 : 0.45
+                            ToggleSwitch {
+                                id: traySw
+                                anchors.verticalCenter: parent.verticalCenter
+                                checked: background.closeToTray
+                                onToggled: background.setCloseToTray(traySw.checked)
+                            }
+                            Text {
+                                width: parent.width - 60; wrapMode: Text.WordWrap
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: qsTranslate("UI", "Keep running in the tray when I close the window. A controller being configured is handed back to games while the window is closed.")
+                                color: Theme.textDim; font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontS
+                            }
+                        }
+                        Text {
+                            id: startupError
+                            visible: text.length > 0
+                            width: parent.width; wrapMode: Text.WordWrap
+                            color: Theme.warn; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                        }
+                        Text {
+                            visible: !background.trayAvailable
+                            width: parent.width; wrapMode: Text.WordWrap
+                            text: qsTranslate("UI", "Your desktop doesn't show tray icons, so these are off. On GNOME, the AppIndicator extension adds them.")
+                            color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                        }
+
+                        Divider {}
+
                         // ------------------------------------------ Appearance
                         SectionHeader { text: qsTranslate("UI", "Appearance") }
                         Flow {
@@ -1286,9 +1446,9 @@ Window {
                             }
                         }
 
-                        Divider { visible: !bridge.remapOnly || bridge.seFullView }   // else two stack
-                        SectionHeader { visible: !bridge.remapOnly || bridge.seFullView; text: qsTranslate("UI", "Backup & Restore") }
-                        BackupPanel { visible: !bridge.remapOnly || bridge.seFullView; width: parent.width }
+                        Divider { visible: (!bridge.remapOnly || bridge.seFullView) && bridge.backupSupported }   // else two stack
+                        SectionHeader { visible: (!bridge.remapOnly || bridge.seFullView) && bridge.backupSupported; text: qsTranslate("UI", "Backup & Restore") }
+                        BackupPanel { visible: (!bridge.remapOnly || bridge.seFullView) && bridge.backupSupported; width: parent.width }
 
 
                         Divider {}

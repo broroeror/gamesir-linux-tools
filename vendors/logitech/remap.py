@@ -17,7 +17,7 @@ Examples (run wired, ratbagd stopped):
 
 Button index is the PROFILE slot (0..N-1); the dry-run prints each button's
 current binding so you can identify which physical button you're changing.
-Bindings: key:<char|name>  mouse:<n>  sniper  dpi-up  dpi-down  dpi-cycle  disabled
+Bindings: key:<char|name>  mouse:<n>  sniper  dpi-up  dpi-down  dpi-cycle  stop-macros  disabled
 """
 
 import argparse
@@ -79,6 +79,7 @@ _FUNCTIONS = {'sniper': onboard.Button.sniper,                            # shif
               'dpi-up': lambda: onboard.Button.function_(0x03, param=0x00),    # next-dpi
               'dpi-down': lambda: onboard.Button.function_(0x04, param=0x00),  # prev-dpi (observed)
               'dpi-cycle': lambda: onboard.Button.function_(0x05, param=0x00), # cycle-dpi
+              'stop-macros': onboard.Button.stop_macros,               # ends a running macro
               'disabled': onboard.Button.disabled}
 
 

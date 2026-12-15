@@ -120,6 +120,10 @@ Item {
                     PillButton { label: qsTranslate("UI", "DPI +");     onClicked: page.stage("dpi-up") }
                     PillButton { label: qsTranslate("UI", "DPI −");     onClicked: page.stage("dpi-down") }
                     PillButton { label: qsTranslate("UI", "DPI cycle"); onClicked: page.stage("dpi-cycle") }
+                    PillButton {
+                        label: qsTranslate("UI", "Stop macros"); visible: page.editLayer === "default"
+                        onClicked: page.stage("stop-macros")     // ends a macro set to repeat until stopped
+                    }
                 }
                 Text {
                     width: parent.width; text: qsTranslate("UI", "Mouse buttons"); color: Theme.textDim

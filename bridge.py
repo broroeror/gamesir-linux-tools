@@ -31,6 +31,8 @@ import vendors.gamesir.macro as macro
 import vendors.gamesir.config as cfg
 from vendors.gamesir.models.g7pro import protocol as g7pro
 from vendors.gamesir.models.g7se import protocol as g7se
+from vendors.gamesir.models.supernova import editor as sn_editor
+from vendors.gamesir.models.supernova import protocol as supernova
 import controller_profile as profiles
 import kf_cache
 import kwin
@@ -154,6 +156,7 @@ class GamesirBridge(QObject):
     controllersChanged = Signal()   # the set of connected controllers changed
     demoModeChanged = Signal()      # demo mode toggled on/off
     pollRateStateChanged = Signal()
+    stickResolutionChanged = Signal()
     backupBusyChanged = Signal()
     backupProgress = Signal(int, int)   # done, total
     backupStatus = Signal(bool, str)    # ok, message
@@ -169,6 +172,8 @@ class GamesirBridge(QObject):
                        self.controllerChanged, self.controllersChanged,
                        self.backupBusyChanged):
             signal.connect(self.pollRateStateChanged.emit)
+        for signal in (self.configLoaded, self.pendingChanged, self.controllerChanged):
+            signal.connect(self.stickResolutionChanged.emit)
         # Cached snapshots so we only emit when something actually changes
         # (avoids waking every QML binding 60x/s for nothing).
         self._input_sig = None
@@ -255,6 +260,15 @@ class GamesirBridge(QObject):
         self._controller = None
         self._controller_bcd = None
         self._driving = None
+        # Super Nova config arrives from a worker thread as (gen, config, error);
+        # the config poll picks it up on the GUI thread.
+        self._sn_loaded = None
+        # Super Nova battery refresh (_poll_supernova_battery): one get_device_info
+        # at a time, never while an Apply is writing.
+        self._sn_applying = False
+        self._sn_battery_busy = False
+        self._sn_battery_at = 0.0       # monotonic time of the last refresh
+        self._sn_battery_for = None     # unit it counts for; a new one restarts it
         self._apply_profile(profiles.active())
 
         self._input_timer = QTimer(self)
@@ -270,6 +284,7 @@ class GamesirBridge(QObject):
         self._status_timer = QTimer(self)
         self._status_timer.setInterval(250)      # 4 Hz
         self._status_timer.timeout.connect(self._poll_status)
+        self._status_timer.timeout.connect(self._poll_supernova_battery)
         self._status_timer.start()
 
         self._light_timer = QTimer(self)
@@ -353,7 +368,8 @@ class GamesirBridge(QObject):
         sig = (state['connected'], state['mode_ok'], state['battery'],
                state['charging'], state['profile'], state.get('edit_profile'), state['led_slot'],
                state['firmware'], state['controller'], state['wired'],
-               state.get('access'), state.get('config_claimed'), state.get('config_status'))
+               state.get('access'), state.get('config_claimed'), state.get('config_status'),
+               state.get('g7_pad_absent'))
         if sig != self._status_sig:
             self._status_sig = sig
             self.statusChanged.emit()
@@ -366,6 +382,44 @@ class GamesirBridge(QObject):
         if csig != self._controllers_sig:
             self._controllers_sig = csig
             self.controllersChanged.emit()
+
+    SN_BATTERY_INTERVAL = 60.0          # s; each read blocks on the pad's reply
+
+    def _poll_supernova_battery(self):
+        """Refresh a Super Nova's battery from get_device_info once a minute.
+        The reader sets the first value from its session check; this keeps it
+        current. Read-only, on a worker thread (the request blocks on the pad),
+        pinned to the session generation, skipped while an Apply or a config
+        load is talking to the pad. A failed read keeps the last value."""
+        if (state.get('demo') or self._prof is None
+                or self._prof.write_style != 'supernova'
+                or not state.get('driving') or state['driving'] != state['selected']
+                or self._sn_applying or self._sn_battery_busy
+                or self._config_loading is not None):
+            return
+        now = time.monotonic()
+        if state['driving'] != self._sn_battery_for:
+            # A fresh session: the reader just read it from its own check.
+            self._sn_battery_for, self._sn_battery_at = state['driving'], now
+            return
+        if now - self._sn_battery_at < self.SN_BATTERY_INTERVAL:
+            return
+        self._sn_battery_at = now
+        self._sn_battery_busy = True
+        gen, driving = control.generation(), state['driving']
+
+        def run():
+            try:
+                info = control.supernova_request('get_device_info', gen=gen)
+                pct, charging = supernova.battery_from_info(info)
+                if gen == control.generation() and state.get('driving') == driving:
+                    state['battery'] = pct           # None = no reading
+                    state['charging'] = charging
+            except Exception:
+                pass                    # keep the last value; next tick retries
+            finally:
+                self._sn_battery_busy = False
+        threading.Thread(target=run, daemon=True).start()
 
     def _poll_sensors(self):
         gyro, accel = state.get('gyro'), state.get('accel')
@@ -858,6 +912,23 @@ class GamesirBridge(QObject):
             self._loaded_profile = prof
             if self._pending:
                 self._drop_profile_pending()
+            if self._prof.write_style == 'supernova':
+                # No register reads on this pad: whole blocks, read and decoded
+                # by its editor on a worker thread (each request blocks on the
+                # pad's reply), pinned to this session's generation.
+                gen = control.generation()
+                self._config_loading_gen = gen
+                self._config_loading = bank
+                self._sn_loaded = None
+
+                def load():
+                    try:
+                        config, _blocks = sn_editor.read_config(control.SuperNovaSession(gen))
+                        self._sn_loaded = (gen, config, None)
+                    except Exception as e:
+                        self._sn_loaded = (gen, None, str(e))
+                threading.Thread(target=load, daemon=True).start()
+                return
             if self._prof is profiles.G7_PRO:
                 reqs = g7pro.blob_requests(bank)
                 if self._g7_dock is None and not self._g7_dock_loading:
@@ -885,6 +956,20 @@ class GamesirBridge(QObject):
             self._config_loading = None
             self._config_generation = None
             self._config = {}
+            self.configLoaded.emit()
+            return
+        if self._prof.write_style == 'supernova':
+            got = self._sn_loaded
+            if got is None or got[0] != self._config_loading_gen:
+                return
+            self._config_loading = None
+            if got[1] is None:
+                # Not retried automatically (each attempt blocks on timeouts);
+                # a reconnect or controller switch reloads it.
+                self._set_apply_status(f'⚠ Could not read the Super Nova: {got[2]}')
+                return
+            self._config = got[1]
+            self._config_generation = got[0]
             self.configLoaded.emit()
             return
         if self._prof is profiles.G7_PRO:
@@ -977,6 +1062,9 @@ class GamesirBridge(QObject):
                     'intensity': blk[1] if len(blk) > 1 else 100,
                     'points': [list(pt) for pt in pts]}
         out = {}
+        resolution = vals.get(p.SHARED_STICK_RESOLUTION)
+        if resolution and resolution[0] in range(5):
+            out['stick_resolution'] = 12 - resolution[0]
         if p.ST_TRAJ is not None:  out['st_traj'] = cfg.enum_index(g(p.ST_TRAJ), cfg.TRAJ)
         if p.RS_TRAJ is not None:  out['rs_traj'] = cfg.enum_index(g(p.RS_TRAJ), cfg.TRAJ)
         def hair(side, addr):
@@ -1078,11 +1166,18 @@ class GamesirBridge(QObject):
 
     @Property(int, notify=statusChanged)
     def battery(self):
-        return int(state['battery'] or 0)
+        b = state['battery']
+        return -1 if b is None else int(b)     # -1 = no reading; the pill hides it
 
     @Property(bool, notify=statusChanged)
     def charging(self):
         return bool(state['charging'])
+
+    @Property(bool, notify=statusChanged)
+    def batteryKnown(self):
+        """False while a pad charges without reporting its level (Nova 2 Lite:
+        0xFF, #76) -- show "Charging" rather than a made-up percentage."""
+        return state['battery'] is not None
 
     @Property(int, notify=statusChanged)
     def profile(self):
@@ -1128,6 +1223,12 @@ class GamesirBridge(QObject):
     def configStatus(self):
         return state.get('config_status') or ''
 
+    @Property(bool, notify=statusChanged)
+    def g7PadAbsent(self):
+        """A claimed G7 Pro dongle whose pad has gone quiet (off or asleep):
+        Save would only time out, so Apply is held until it's back (#56)."""
+        return bool(state.get('g7_pad_absent')) and self._prof is profiles.G7_PRO
+
     @Property(str, notify=statusChanged)
     def configPhase(self):
         """What configStatus means for the Configure/Release overlay, set by the
@@ -1160,9 +1261,22 @@ class GamesirBridge(QObject):
             return ('Press M + Xbox to cycle the controller to Xbox mode, where '
                     'its lighting is editable. The other two modes work in games '
                     'but expose no configuration channel.')
+        if profiles.active() is profiles.G7_8K_HID:
+            # 10b8: its XInput identity (1034 wired, 1035 receiver) failed
+            # Linux's first setup request and it fell back here. The mode
+            # buttons alone can't fix that; the usbcore quirk `r` can (#44).
+            return ('G7 Pro 8K in plain-HID mode (3537:10b8). Hold View + Menu to '
+                    'switch to XInput; if it falls back here again, Linux needs the '
+                    'usbcore quirk 3537:1034:r (cable) or 3537:1035:r (receiver) '
+                    '(Manual → Troubleshooting).')
         if profiles.active() is profiles.TARANTULA_PRO_8K:
             return ('Not in PC/Xbox mode. Hold Home + X for 2 seconds (until the '
                     'light turns green) to switch to PC mode.')
+        if profiles.active() in (profiles.SUPER_NOVA, profiles.SUPER_NOVA_OTHER):
+            # The reader says exactly why (no PC mode, pad off, a T3 Pro on the
+            # shared dongle, the unverified wired identity); "not in Xbox mode"
+            # would be wrong for every one of those.
+            return state.get('config_status') or 'Super Nova: input only.'
         return ('Not in Xbox mode. Use the controller\'s Start / pause buttons '
                 'to switch to Xbox/XInput mode so the app can read it.')
 
@@ -1307,7 +1421,9 @@ class GamesirBridge(QObject):
 
     @Property(bool, notify=controllerChanged)
     def hasKeyboardMouseTargets(self):
-        return self._prof not in (profiles.G7_SE, profiles.NOVA_2_LITE)
+        # the Super Nova's verified remap write is gamepad -> gamepad only
+        return (self._prof not in (profiles.G7_SE, profiles.NOVA_2_LITE)
+                and self._prof.write_style != 'supernova')
 
     @Property(bool, notify=controllerChanged)
     def hasTriggerCurve(self):
@@ -1405,6 +1521,53 @@ class GamesirBridge(QObject):
         whose profile leaves VIB_L unset -- the Vibration tab is hidden for them.
         True when nothing is recognised, so the default layout is unchanged."""
         return profiles.active().VIB_L is not None
+
+    # --- per-control capabilities ----------------------------------------------
+    # Derived from which fields the active profile maps, so a model that has only
+    # some of a page's controls (the Super Nova: begin deadzones, no curves) shows
+    # just those. True for every older model, whose layouts are unchanged.
+    def _maps(self, *fields):
+        prof = self._prof or profiles.DEFAULT
+        return any(getattr(prof, f) is not None for f in fields)
+
+    @Property(bool, notify=controllerChanged)
+    def hasDeadzoneMax(self):
+        return self._maps('ST_DZ_MAX', 'LT_DZ_MAX')
+
+    @Property(bool, notify=controllerChanged)
+    def hasAntiDeadzone(self):
+        return self._maps('ST_ADZ_MIN', 'LT_ADZ_MIN')
+
+    @Property(bool, notify=controllerChanged)
+    def hasCurves(self):
+        return self._maps('ST_CURVE', 'LT_CURVE')
+
+    @Property(bool, notify=controllerChanged)
+    def hasTrajectory(self):
+        return self._maps('ST_TRAJ')
+
+    @Property(bool, notify=controllerChanged)
+    def hasHairTrigger(self):
+        return self._maps('LT_HAIR')
+
+    @Property(bool, notify=controllerChanged)
+    def rumbleTestSupported(self):
+        """Cyclone/G7: control.rumble's motor commands. Super Nova: the pad's own
+        test pulse (control.supernova_vibrate_test)."""
+        return (self._prof or profiles.DEFAULT).write_style in (
+            'cyclone', 'g7', 'g7se', 't4n2', 'supernova')
+
+    @Property(bool, notify=controllerChanged)
+    def rumbleTestPerMotor(self):
+        """Whether a test drives one motor. The Super Nova's test pulse runs both
+        whichever side it's sent for, so its page tests a strength instead."""
+        return (self._prof or profiles.DEFAULT).write_style in ('cyclone', 'g7', 'g7se', 't4n2')
+
+    @Property(bool, notify=controllerChanged)
+    def backupSupported(self):
+        """Settings-panel backup is register-based; the Super Nova's lives in
+        supernova_tool.py (backup / diff / restore)."""
+        return (self._prof or profiles.DEFAULT).write_style != 'supernova'
 
     @Property(bool, notify=controllerChanged)
     def hasMacros(self):
@@ -2177,6 +2340,9 @@ class GamesirBridge(QObject):
         own = dict((c, n) for n, c in self._prof.REMAP_TARGETS)
         if self._prof in (profiles.G7_SE, profiles.NOVA_2_LITE):
             return own.get(code, '0x%02x' % code)
+        if self._prof.write_style == 'supernova':
+            # Its codes are GameSir's own; the Cyclone table would misname them.
+            return own.get(code, 'Set in GameSir app')
         return own[code] if code in own else cfg.target_label(code)
 
     @Property('QVariantList', constant=True)
@@ -2648,6 +2814,30 @@ class GamesirBridge(QObject):
         return out
 
     @Slot(int)
+    def setStickResolution(self, bits):
+        addr = self._prof.SHARED_STICK_RESOLUTION
+        edit = state.get('edit_profile') or state.get('profile')
+        loaded = self._config.get('stick_resolution')
+        if (addr is None or loaded is None or bits not in range(8, 13)
+                or self._backup_busy or self._loaded_profile != edit
+                or self._config_loading is not None or self._config_generation != control.generation()
+                or self._prof is not profiles.active()):
+            return
+        if bits == loaded:
+            if self._pending.pop((edit, addr), None) is not None:
+                self.pendingChanged.emit()
+            return
+        self._queue(addr, [12 - bits], 'Stick resolution (both sticks)', f'{bits}-bit')
+
+    @Property(int, notify=stickResolutionChanged)
+    def stickResolution(self):
+        edit = state.get('edit_profile') or state.get('profile')
+        pending = self._pending.get((edit, self._prof.SHARED_STICK_RESOLUTION))
+        if pending:
+            return 12 - pending['data'][0]
+        return self._config.get('stick_resolution', -1)
+
+    @Slot(int)
     def setPoll(self, index):
         if self._prof.POLL_RATE is None or not 0 <= index < len(self._prof.POLL_RATES):
             return
@@ -2854,6 +3044,13 @@ class GamesirBridge(QObject):
             self._config[name] = value
             self._queue(addr, [encoded], name.replace('_', ' ').title(), value,
                         bank=0x20, key=('g7', 0x20, name))
+        if name == 'sleep_minutes' and 'DOCK_SLEEP' in x:
+            minutes = int(value)
+            if not 1 <= minutes <= 255:
+                return          # 0 is untested on the G7 Pro; one byte holds the rest
+            self._config[name] = minutes
+            self._queue(x['DOCK_SLEEP'], [minutes], 'Sleep timer', f'{minutes} min',
+                        bank=0x20, key=('g7', 0x20, name))
 
     def _curve_block(self, key, name, intensity=100, points=None):
         """Build the curve block for `key` in the ACTIVE profile's format: a
@@ -2915,6 +3112,8 @@ class GamesirBridge(QObject):
             self._config[self._addr_to_hair[addr - 2] + '_hair_max'] = data[0]
         elif addr == self._prof.POLL_RATE:
             self._config['poll'] = data[0]
+        elif addr == self._prof.SHARED_STICK_RESOLUTION:
+            self._config['stick_resolution'] = 12 - data[0]
         elif addr in self._addr_to_remap:
             rec = self._config.setdefault('remap', {})
             if self._prof is profiles.G7_SE:
@@ -2943,52 +3142,101 @@ class GamesirBridge(QObject):
         if self._prof.write_style in ('cyclone', 'g7se', 'gip', 't4n2'):
             self._apply_transactional()
             return
+        if self._prof.write_style == 'supernova':
+            self._apply_supernova()
+            return
+        if self._prof is profiles.G7_PRO and state.get('g7_pad_absent'):
+            # keep the staged edits: they apply once the pad answers again
+            self._set_apply_status("Apply refused: the controller isn't answering "
+                                   'the dongle. Turn it on, then Apply again.')
+            return
+        if self._backup_busy or not self._pending:
+            return
+        # Edits stay staged until their write lands (#88, found by @Marcio2AA):
+        # this path used to fold every edit into the cache and clear the queue
+        # BEFORE writing, so a refused first write (no claimed session, e.g.
+        # the udev rule missing) lost every edit with no message, and a write
+        # failing midway reported only the writes before it ("Applied 2/2").
+        if (self._prof is profiles.G7_PRO
+                and (not state.get('config_claimed') or state.get('driving') is None
+                     or state.get('driving') != state.get('selected'))):
+            reason = ('no permission to open it over USB; install the udev rule and replug it'
+                      if state.get('access') == 'no-access' else state.get('config_status') or '')
+            self._set_apply_status("Apply refused: the controller isn't open for configuration"
+                                   + (f' ({reason})' if reason else '')
+                                   + '. Your edits are kept.')
+            return
         edit = state.get('edit_profile') or state.get('profile')
         default_bank = self._prof.profile_bank(edit)
         if default_bank is None:
+            self._set_apply_status('Apply refused: no profile selected to edit. '
+                                   'Your edits are kept.')
             return
-        changes = [(r.get('bank', default_bank), r['addr'], r['data'])
-                   for r in self._pending.values()]
-        for r in self._pending.values():
-            if r.get('kind') != 'motion':      # motion isn't in the config cache
-                self._fold(r['addr'], r['data'])
-        if self._m_dirty:                      # staged motion becomes the baseline
-            self._m_loaded = copy.deepcopy(self._m)
-            self._m_dirty = False
-        self._m_init = {}                      # any staged full block is being written
+        snapshot_pending = copy.deepcopy(self._pending)
+        snapshot_motion = copy.deepcopy(self._m) if self._m_dirty else None
+        jobs = [(key, r, r.get('bank', default_bank), r['addr'], list(r['data']))
+                for key, r in snapshot_pending.items()]
 
-        style = self._prof.write_style     # capture: don't reframe if we switch
+        prof = self._prof
+        style = prof.write_style           # capture: don't reframe if we switch
         gen = control.generation()         # pin to the live device session
+        self._backup_busy = True           # one Apply at a time
+        self.backupBusyChanged.emit()
         self._set_apply_status('Applying…')
         def run():
-            written = []
-            for bank, addr, data in changes:
-                # write_reg refuses once the handle is rebound, so a controller
-                # switch mid-Apply drops the remaining edits rather than writing
-                # them to the newly-selected unit.
-                if not control.write_reg(bank, addr, list(data), write_style=style, gen=gen):
-                    break
-                expected = list(data)
-                if (self._prof is profiles.G7_PRO and addr in g7pro.TRIGGER_REMAPS
-                        and expected[:2] == [0, 0]):
-                    expected = [0]
-                elif (self._prof is profiles.G7_PRO
-                      and addr in {a for _n, a in g7pro.REMAP_SLOTS}
-                      and expected[:2] == [0, 0]):
-                    expected = [0]
-                written.append((bank, addr, expected))
-                time.sleep(0.03)   # these controllers DROP back-to-back vendor
-                                   # commands (a multi-byte curve block right after
-                                   # another edit is the classic casualty); pace
-                                   # each write like the reset path already does
-            self._verify_applied(written, gen)
-            if self._prof is profiles.G7_PRO:
-                self._loaded_profile = None
-                if any(bank == 0x20 for bank, _addr, _data in written):
-                    self._g7_dock = None
+            written, failed_at = [], None
+            try:
+                for key, r, bank, addr, data in jobs:
+                    # write_reg refuses once the handle is rebound, so a controller
+                    # switch mid-Apply drops the remaining edits rather than writing
+                    # them to the newly-selected unit.
+                    if not control.write_reg(bank, addr, list(data), write_style=style, gen=gen):
+                        failed_at = addr
+                        break
+                    # landed: it's the new baseline; unstage it unless the user
+                    # staged the same field again meanwhile
+                    if r.get('kind') != 'motion':      # motion isn't in the config cache
+                        self._fold(addr, data)
+                    if self._pending.get(key) == r:
+                        del self._pending[key]
+                    expected = list(data)
+                    if (prof is profiles.G7_PRO and addr in g7pro.TRIGGER_REMAPS
+                            and expected[:2] == [0, 0]):
+                        expected = [0]
+                    elif (prof is profiles.G7_PRO
+                          and addr in {a for _n, a in g7pro.REMAP_SLOTS}
+                          and expected[:2] == [0, 0]):
+                        expected = [0]
+                    written.append((bank, addr, expected))
+                    time.sleep(0.03)   # these controllers DROP back-to-back vendor
+                                       # commands (a multi-byte curve block right after
+                                       # another edit is the classic casualty); pace
+                                       # each write like the reset path already does
+                if failed_at is None:
+                    if snapshot_motion is not None:    # staged motion is the baseline
+                        self._m_loaded = snapshot_motion
+                        self._m_dirty = self._m != snapshot_motion
+                    self._m_init = {}                  # the staged full blocks went out
+                self._verify_applied(written, gen)
+                if failed_at is not None:
+                    self._set_apply_status(
+                        f'⚠ Save stopped at {self._addr_name(failed_at)}: '
+                        f'{len(written)} of {len(jobs)} written, the other '
+                        f'{len(jobs) - len(written)} kept. Check the controller is '
+                        'connected, then Save again.')
+                if prof is profiles.G7_PRO:
+                    # a re-read discards staged edits: only once none are left
+                    if not self._pending:
+                        self._loaded_profile = None
+                    if any(bank == 0x20 for bank, _addr, _data in written):
+                        self._g7_dock = None
+            except Exception as e:
+                self._set_apply_status(f'Apply failed: {e}. Unsaved edits are kept.')
+            finally:
+                self._backup_busy = False
+                self.backupBusyChanged.emit()
+                self.pendingChanged.emit()
         threading.Thread(target=run, daemon=True).start()
-        self._pending = {}
-        self.pendingChanged.emit()
 
     def _apply_transactional(self):
         if self._backup_busy or not self._pending:
@@ -3155,6 +3403,50 @@ class GamesirBridge(QObject):
                     if not control.switch_profile(original_profile, gen=gen):
                         self._set_apply_status(self._apply_status + '  · the controller may still '
                                                f'be on another profile; switch back to {original_profile}')
+                self._backup_busy = False
+                self.backupBusyChanged.emit()
+        threading.Thread(target=run, daemon=True).start()
+
+    def _apply_supernova(self):
+        """Apply staged Super Nova edits through its editor: per block, the read
+        bytes with only the edited field changed, written, read back, rolled
+        back across blocks on any failure, then saved once (editor.apply_edits).
+        Edits stay staged until the Apply succeeds, as on the other pads; then
+        the config is re-read, so the pages show what the pad holds."""
+        if self._backup_busy or self._sn_applying or not self._pending:
+            return
+        if (profiles.active() is not self._prof or not profiles.is_recognized()
+                or self._driving != state.get('driving')
+                or state.get('driving') != state.get('selected')):
+            self._set_apply_status('Apply refused: controller selection changed; reload its settings')
+            return
+        snapshot_pending = copy.deepcopy(self._pending)
+        edits = {r['addr']: bytes(r['data']) for r in snapshot_pending.values()}
+        gen = control.generation()           # pin to the live device session
+        self._sn_applying = True              # the battery poll stays off the pad
+        self._backup_busy = True              # one Apply at a time
+        self.backupBusyChanged.emit()
+        self._set_apply_status('Applying…')
+
+        def run():
+            try:
+                written = sn_editor.apply_edits(control.SuperNovaSession(gen), edits)
+            except Exception as e:
+                self._set_apply_status(f'⚠ Nothing saved: {e} (your edits are still staged)')
+            else:
+                for key, r in snapshot_pending.items():
+                    if self._pending.get(key) == r:
+                        del self._pending[key]
+                # A re-read discards pending edits. Defer it if the user staged
+                # another edit while this batch was being applied.
+                if not self._pending:
+                    self._loaded_profile = None   # re-read what the pad now holds
+                self._set_apply_status(
+                    'Applied ✓  %d block(s) written, read back and saved' % len(written)
+                    if written else 'No changes to apply')
+                self.pendingChanged.emit()
+            finally:
+                self._sn_applying = False
                 self._backup_busy = False
                 self.backupBusyChanged.emit()
         threading.Thread(target=run, daemon=True).start()
@@ -3412,6 +3704,10 @@ class GamesirBridge(QObject):
 
     @Slot()
     def rumbleTest(self):
+        if self._prof is not None and self._prof.write_style == 'supernova':
+            # Its test pulse always runs both motors; the per-slider tests cover it.
+            self.rumbleTestStatus.emit(False, 'Use the test under each strength slider.')
+            return
         control.rumble_test(on_done=self.rumbleTestStatus.emit)
 
     @Slot(int, int, int, int)
@@ -3450,5 +3746,11 @@ class GamesirBridge(QObject):
             self.rumbleTestStatus.emit(False, 'Trigger tests require a supported G7 Pro.')
             return
         percent = max(0, min(100, int(strength)))
+        if self._prof is not None and self._prof.write_style == 'supernova':
+            if self._sn_applying:
+                self.rumbleTestStatus.emit(False, 'Wait for Apply to finish, then test.')
+                return
+            control.supernova_vibrate_test(motor, percent, on_done=self.rumbleTestStatus.emit)
+            return
         amplitude = (percent * 255 + 50) // 100
         control.rumble_test(on_done=self.rumbleTestStatus.emit, motor=motor, strength=amplitude)

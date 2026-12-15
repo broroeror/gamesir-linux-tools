@@ -69,7 +69,8 @@ that, switch on **Swap** under the light names on the Lights page; Deadband reme
 Tune how the sticks and triggers behave, per profile:
 
 - **Sticks** — deadzone min/max, anti-deadzone, trajectory, and a **response curve**
-  (presets **or** a draggable custom curve), for both sticks.
+  (presets **or** a draggable custom curve), for both sticks. On the G7 Pro 8K PC,
+  **Stick resolution (both sticks)** selects 8–12 bits for both sticks in the current profile.
 - **Triggers** — deadzones, a **hair-trigger** point, and a response curve.
 - **Vibration** — left / right motor strength (on controllers that have motors).
 - **Motion** — the gyro's activation, output, deadzones and curve (on controllers
@@ -90,8 +91,7 @@ restore the default. Remaps are part of the profile, so a backup captures them.
 **Key combos** (Cyclone 2, G7 Pro 8K PC, Tarantula Pro 8K): on the Keyboard or
 Numpad page of the picker, switch on up to two of **Hold with: Ctrl / Shift / Alt /
 Win**, then pick the key, for example Win + Left. The button then sends the whole
-combo. Combos set in GameSir's app show up the same way. The Tarantula's LT and
-RT take single keys only for now.
+combo. Combos set in GameSir's app show up the same way.
 
 ### Continuous Trigger (Cyclone 2)
 
@@ -112,7 +112,7 @@ file (default name `deadband_<model>_<timestamp>.json`). To restore, pick that f
 inline **"Write loaded backup to controller"** button appears; it writes every block
 back, reads it back to confirm, re-sends anything that didn't take, and reports a
 clear pass/fail. The G7 Pro backup is semantic: it contains only the settings the
-app understands, including its dock settings, and can address all four banks
+app understands, including its dock settings and sleep timer, and can address all four banks
 directly. Think of this as your undo button: snapshot before experimenting,
 restore to return.
 
@@ -137,6 +137,23 @@ remaps as usual. **Save template…** gives you that outline as a large PNG, wit
 every button where Deadband will draw it; paint over it and choose the result.
 Each controller model keeps its own picture, and it stays on your computer. If
 the file is moved or deleted, Deadband goes back to its own drawing.
+
+### Startup and tray
+
+Two switches under **Settings → Startup and tray**, both off unless you turn them
+on:
+
+- **Start Deadband when I log in** adds a standard autostart entry
+  (`~/.config/autostart/deadband.desktop`) that starts Deadband in the system
+  tray, without opening the window. Turning it off removes the entry.
+- **Keep running in the tray when I close the window** makes the close button
+  hide the window instead of quitting. Click the tray icon to bring it back, or
+  use its menu to quit.
+
+While the window is hidden, a controller you were configuring (G7 Pro, G7 SE,
+Kaleid) is handed back to games. Both need a desktop that shows tray icons; on
+GNOME that takes the AppIndicator extension. You can also start Deadband in the
+tray yourself with `deadband --tray`.
 
 ## The mouse (G502 X)
 
@@ -187,7 +204,8 @@ the controls disabled while it runs.
 
 Pick a button on the left, assign it on the right. Targets are the mouse buttons
 (M1–M5), a keyboard key or combination, the DPI controls (up, down, cycle, and
-**Sniper**, the hold-to-drop-DPI button), or **Disabled**.
+**Sniper**, the hold-to-drop-DPI button), **Stop macros** (ends a macro set to
+play until stopped), or **Disabled**.
 
 **G-Shift** is a second layer: hold a button assigned as the G-Shift trigger and
 every other button uses its G-Shift binding instead. Switch between **Default** and
@@ -212,8 +230,33 @@ Assign a multi-step macro to any button. Build one with **+ Add event**, or pres
 Each step is a key, a mouse click, a scroll, a media key, or a block of text, with
 its own **hold** and **delay** timings. **Speed** scales every timing on playback,
 which is useful because the mouse's macro engine spends a little time per step, so a
-recorded macro plays back slightly slower than you typed it. **Repeat while held**
-loops the macro until you release the button.
+recorded macro plays back slightly slower than you typed it.
+
+**Playback** sets how the macro runs:
+
+- **Once** — one run per press.
+- **While held** — repeats until you let go of the button.
+- **Until stopped** — repeats after one press until you press a button set to
+  **Stop macros**. Pick that button under **Stop with**; it's saved together with
+  the macro. Turning the mouse off stops it too.
+- **Toggle** — one press starts it, the next press of the same button stops it.
+
+The first three are stored on the mouse, so they work with Deadband closed and on
+any computer. **Toggle** can't be: the mouse can't stop a repeating macro from the
+button that started it (Logitech's software also runs its toggle on the PC). So
+for Toggle the button sends a key nothing uses (F24, then F23, down to F13), and
+Deadband watches for it and plays the macro through a virtual keyboard. That means:
+
+- it only works while Deadband is running. Settings → Startup and tray can keep
+  it in the tray and start it at login. With Deadband closed, the button does
+  nothing.
+- it doesn't use one of the mouse's 10 macro slots, and up to 12 buttons across
+  all profiles can have one.
+- some games' anti-cheat dislikes input generated by software, so check before
+  using it in competitive games.
+- it needs read access to the mouse's input and to `/dev/uinput`. Deadband's mouse
+  udev rule grants both (Steam, KDE Connect and Solaar grant `/dev/uinput` too); the
+  Playback card warns you if either is missing.
 
 Macros live in the mouse's flash, which has room for **10** of them. Flash can't be
 rewritten in place, so changing a button's macro writes a new slot and strands the
@@ -262,13 +305,16 @@ dongle `3537:109c`. On the other controllers, use the Start / pause mode control
 
 Some controllers fail Linux's very first setup request in XInput mode and fall
 back to another mode within a second. In `dmesg` it reads
-`can't set config #1, error -71`, then the controller reappears under a different
-ID. Known so far:
+`can't set config #1, error -71` (on the G7 Pro 8K receiver, `error -110`; on
+the G7 Pro Shadow Ember, `can't read configurations, error -110`), then
+the controller reappears under a different ID. Known so far:
 
 | Controller | XInput ID that fails | Falls back to |
 | --- | --- | --- |
 | G7 Pro 8K PC, newer plain black units (wired) | `3537:1034` | `3537:10b8` |
+| G7 Pro 8K PC, newer plain black units (receiver) | `3537:1035` | `3537:10b8` |
 | G7 SE, firmware 6.64 | `3537:10a0` | `3537:1082` |
+| G7 Pro Shadow Ember, pad firmware 2.55 (wired) | `3537:109b` | `3537:1022` |
 
 A kernel setting fixes it by making that first request the way Windows does. To
 try it until the next reboot:
@@ -282,7 +328,13 @@ then unplug the controller, plug it back in and switch it to XInput (on the G7 P
 from the table for your controller; for several, separate them with commas
 (`3537:1034:r,3537:10a0:r`).
 
-To keep it, add `usbcore.quirks=3537:1034:r` to your kernel command line. Where
+Writing this file **replaces** the whole list. If
+`cat /sys/module/usbcore/parameters/quirks` already shows entries (for example
+from `usbcore.quirks=` on your kernel command line), keep them and add yours at
+the end, separated by a comma.
+
+To keep it, add `usbcore.quirks=3537:1034:r` to your kernel command line (or
+append `,3537:1034:r` to an existing `usbcore.quirks=` entry, since only one is used). Where
 that lives depends on your bootloader: for GRUB it's `GRUB_CMDLINE_LINUX_DEFAULT`
 in `/etc/default/grub` (then `sudo grub-mkconfig -o /boot/grub/grub.cfg`), for
 systemd-boot the `options` line in your entry under `/boot/loader/entries/`. Your
@@ -302,7 +354,10 @@ sudo pacman -S udev-hid-bpf
 sudo udev-hid-bpf install /usr/share/deadband/hid-bpf/0010-GameSir__Cyclone-2.bpf.o
 ```
 
-From a git clone, the file is in `packaging/hid-bpf/` instead. Unplug the
+From a git clone, the file is in `packaging/hid-bpf/` instead. With the AppImage,
+download `0010-GameSir__Cyclone-2.bpf.o` from the
+[release page](https://github.com/broroeror/gamesir-linux-tools/releases/latest)
+and point the install command at it. Unplug the
 controller and plug it back in, and the keys work from then on, including after a
 reboot. Bind them from the **Numpad** tab of the key picker. Only the description
 changes: nothing is written to the controller.
@@ -342,6 +397,29 @@ Controller plugin** reading the joystick evdev node directly. Fixes, best first:
 - **In-app "Stop mouse mode" toggle** — a desktop-agnostic fallback that takes an
   exclusive grab on the joystick node. While it's on, evdev games (Steam/SDL)
   won't see the pad either, so prefer the plugin toggle on KDE.
+
+### Games lag more and more at poll rates above 1000 Hz (Proton)
+
+Some pads can report up to 8000 times a second: the G7 Pro 8K PC and the
+Tarantula Pro 8K. Native Linux games handle that fine. Games running through
+**Proton or Wine** can fall further and further behind while the sticks move:
+first a fraction of a second, then several seconds, as if replaying old input.
+
+It isn't the controller or Linux. Wine's controller driver passes every report
+on one at a time, through a queue with no limit, and nothing drops the old ones.
+Next to a running game it can't keep up with a fast pad, so the queue grows. We
+measured it in a Proton game (#21): at 8000 Hz with a stick moving, the delay
+grew from 0.35 s to 12 s within 25 seconds. At 1000 Hz it stayed around 1 ms.
+Sticks at rest barely add anything, because Linux only passes on changes, so
+it's worst with zero deadzone or a stick that never settles.
+
+- **For Proton and Wine games, use 1000 Hz or lower.** Set it in the **Poll
+  rate** menu, then Save. Higher rates are fine for native games.
+- There's no Proton setting that avoids it today: turning off Wine's SDL input
+  makes the game lose the controller instead.
+- It's reported to Proton as
+  [ValveSoftware/Proton#10482](https://github.com/ValveSoftware/Proton/issues/10482);
+  follow it there for a fix.
 
 ### Backups ended up in /root
 

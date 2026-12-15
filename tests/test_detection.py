@@ -10,6 +10,7 @@ import controller_profile as profiles
 import reader
 from gs_state import state
 from vendors.gamesir.models.g7pro import protocol as g7
+from vendors.gamesir.models.supernova import protocol as supernova
 
 
 def controller(name, pid, product='GameSir-G7 Pro'):
@@ -42,6 +43,28 @@ class DetectionTests(unittest.TestCase):
         self.assertEqual(profiles.G7_PRO_LOCKED.write_style, 'none')
         self.assertNotIn(0x10a9, g7.CONFIG_PIDS)
         self.assertEqual(g7.LOCKED_MODES[0x10a9][1], 'Home + Share')
+
+    def test_unknown_g7_pro_edition_is_tried_by_name(self):
+        # #72: an unreported id that calls itself a G7 Pro is an untested edition
+        self.assertTrue(g7.is_candidate(0x10f1, 'GameSir-G7 Pro'))
+        self.assertIs(profiles.detect_one(0x10f1, 'GameSir-G7 Pro'), profiles.G7_PRO)
+        with patch.object(reader, '_probe_live', return_value=True):
+            label = reader._label(dict(controller('new', 0x10f1), port='1-1', bcd=0x0100))
+        self.assertEqual(label['name'], 'G7 Pro (untested edition)')
+        # never: known ids, other models, the 8K, or a nameless device
+        for pid, product in ((0x10ba, 'GameSir-G7 Pro'), (0x1022, 'GameSir-G7 Pro'),
+                             (0x10a9, 'GameSir-G7 Pro'), (0x1004, 'GameSir-G7 Pro'),
+                             (0x10f1, 'GameSir-G7 Pro 8K'), (0x10f1, 'GameSir-G7 SE'),
+                             (0x10f1, ''), (0x10f1, None)):
+            with self.subTest(pid=hex(pid), product=product):
+                self.assertFalse(g7.is_candidate(pid, product))
+        self.assertIsNone(profiles.detect_one(0x10f1, 'GameSir-T4 Kaleid'))
+
+    def test_black_yellow_edition_is_configurable(self):
+        for pid, wired in ((0x106a, True), (0x106b, False)):
+            self.assertIs(profiles.detect_one(pid, 'GameSir-G7 Pro'), profiles.G7_PRO)
+            self.assertIn(pid, g7.CONFIG_PIDS)
+            self.assertEqual(g7.connection_kind(pid), wired)
 
     def test_zenless_wired_and_dongle_are_configurable(self):
         for pid, wired in ((0x105d, True), (0x105e, False)):
@@ -111,6 +134,40 @@ class DetectionTests(unittest.TestCase):
         with patch.object(reader, '_probe_live', return_value=False):
             self.assertIs(reader._pick_selected([cyclone, eight_k]), cyclone)
 
+    def test_super_nova_dongle_is_configurable_and_wired_is_input_only(self):
+        # The dongle names itself only "GameSir-Dongle"; the session checks the
+        # device type, so detection must not depend on the product string.
+        for product in ('GameSir-Dongle', None):
+            self.assertIs(profiles.detect_one(0x103e, product), profiles.SUPER_NOVA)
+        self.assertEqual(supernova.CONFIG_PIDS, (0x103e,))
+        self.assertIs(profiles.detect_one(0x100e, 'GameSir Super Nova'),
+                      profiles.SUPER_NOVA_OTHER)
+        self.assertEqual(supernova.identity_name(0x100e), 'wired')
+        self.assertEqual(profiles.SUPER_NOVA_OTHER.write_style, 'none')
+        self.assertEqual(profiles.SUPER_NOVA_OTHER.profile_banks, ())
+        # Its neighbour stays the Tarantula: adjacency is not identity.
+        self.assertIs(profiles.detect_one(0x103d, 'GameSir-Tarantula Pro'),
+                      profiles.TARANTULA_PRO_8K)
+
+    def test_super_nova_profile_maps_exactly_the_four_verified_features(self):
+        p = profiles.SUPER_NOVA
+        self.assertEqual(p.write_style, 'supernova')
+        self.assertEqual(p.transport, 'hidraw_cmd')   # not a claiming session
+        self.assertFalse(p.software_profile_switch)
+        for f in ('VIB_L', 'VIB_R', 'ST_DZ_MIN', 'RS_DZ_MIN', 'LT_DZ_MIN', 'RT_DZ_MIN'):
+            self.assertIsNotNone(getattr(p, f), f)
+        for f in ('ST_DZ_MAX', 'ST_ADZ_MIN', 'ST_CURVE', 'ST_TRAJ', 'LT_DZ_MAX',
+                  'LT_ADZ_MIN', 'LT_CURVE', 'LT_HAIR', 'POLL_RATE'):
+            self.assertIsNone(getattr(p, f), f)
+        self.assertEqual((p.lighting_style, p.has_motion, p.has_macros, p.POLL_RATES),
+                         ('none', False, False, ()))
+        self.assertEqual([n for n, _ in p.REMAP_SLOTS], [n for n, _ in supernova.REMAP_SOURCES])
+
+    def test_wired_super_nova_does_not_steal_selection_from_a_configurable_pad(self):
+        nova = controller('nova', 0x100e, 'GameSir Super Nova')
+        wired = controller('wired', 0x10a7)
+        self.assertIs(reader._pick_selected([nova, wired]), wired)
+
     def test_shared_or_foreign_pids_do_not_gain_configuration_access(self):
         self.assertIsNone(profiles.detect_one(0x1004, 'GameSir T4 Kaleid'))
         self.assertIsNone(profiles.detect_one(0x1004, None))
@@ -124,6 +181,10 @@ class DetectionTests(unittest.TestCase):
         self.assertIs(profiles.detect_one(0x103d, 'GameSir-Tarantula Pro'), profiles.TARANTULA_PRO_8K)
         self.assertIn(0x103d, profiles.TARANTULA_PRO_8K.usb_products)
         self.assertIn(0x103d, profiles.TARANTULA_PRO_8K.wired_products)
+        # newer units / MenaRD edition (#73), with the PC-mode product string
+        self.assertIs(profiles.detect_one(0x10ff, 'Xbox 360 Controller for Windows'),
+                      profiles.TARANTULA_PRO_8K)
+        self.assertIn(0x10ff, profiles.TARANTULA_PRO_8K.wired_products)
         self.assertNotIn(0x103c, profiles.TARANTULA_PRO_8K.usb_products)
         self.assertFalse(profiles.TARANTULA_PRO_8K.has_battery)
 
@@ -149,6 +210,27 @@ class DetectionTests(unittest.TestCase):
             self.assertFalse(parsed['r5'])
             self.assertEqual(parsed['battery'], 0)
             self.assertFalse(parsed['charging'])
+        finally:
+            profiles.set_active(old_prof)
+
+    def test_8k_charging_flag_in_byte_30_or_35(self):
+        """#89: the Aimlabs 8K flags charging only in byte 30 bit 4; the Nioh
+        sets byte 35 too. The Cyclone 2 keeps reading byte 35 alone."""
+        from vendors.gamesir.enhanced import parse_enhanced
+        old_prof = profiles.active() if profiles.is_recognized() else None
+
+        def charging(prof, b30, b35):
+            profiles.set_active(prof)
+            pkt = [0] * 64
+            pkt[0], pkt[5], pkt[30], pkt[35], pkt[36] = 0x12, 0x0f, b30, b35, 96
+            return parse_enhanced(pkt)['charging']
+        try:
+            self.assertTrue(charging(profiles.G7_8K, 0x1b, 0))     # Aimlabs, charging
+            self.assertFalse(charging(profiles.G7_8K, 0x0a, 0))    # Aimlabs, battery
+            self.assertTrue(charging(profiles.G7_8K, 0x1a, 1))     # Nioh, docked
+            self.assertFalse(charging(profiles.G7_8K, 0x0a, 0))    # Nioh, lifted
+            self.assertFalse(charging(profiles.CYCLONE, 0x1b, 0))  # unchanged
+            self.assertTrue(charging(profiles.CYCLONE, 0x00, 1))
         finally:
             profiles.set_active(old_prof)
 
@@ -187,9 +269,9 @@ class DetectionTests(unittest.TestCase):
             self.assertEqual(b._pending[(1, 0x00b2)]['data'], [0x01, 0x9a, 0, 0])
             slot_map = dict(prof.REMAP_SLOTS)
             b.setRemapCode('LT', -1)
-            self.assertEqual(b._pending[(1, slot_map['LT'])]['data'], [0x00, 0x00])
+            self.assertEqual(b._pending[(1, slot_map['LT'])]['data'], [0x00, 0x00, 0, 0])
             b.setRemapCode('RT', -1)
-            self.assertEqual(b._pending[(1, slot_map['RT'])]['data'], [0x00, 0x00])
+            self.assertEqual(b._pending[(1, slot_map['RT'])]['data'], [0x00, 0x00, 0, 0])
         finally:
             profiles.set_active(old_prof)
 

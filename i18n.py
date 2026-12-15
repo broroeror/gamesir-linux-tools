@@ -54,6 +54,29 @@ _BRIDGE_LABELS = (
     QT_TRANSLATE_NOOP('UI', '5 min'),
     QT_TRANSLATE_NOOP('UI', '10 min'),
     QT_TRANSLATE_NOOP('UI', '20 min'),
+    QT_TRANSLATE_NOOP('UI', 'Show Deadband'),       # tray menu (background.py)
+    QT_TRANSLATE_NOOP('UI', 'Quit'),
+    # original Tarantula Pro (t3pro_gui.py)
+    QT_TRANSLATE_NOOP('UI', 'Solid'),
+    QT_TRANSLATE_NOOP('UI', 'Breathing'),
+    QT_TRANSLATE_NOOP('UI', 'Phantom'),
+    QT_TRANSLATE_NOOP('UI', 'Streamer'),
+    QT_TRANSLATE_NOOP('UI', 'Radar'),
+    QT_TRANSLATE_NOOP('UI', 'A / B / X / Y'),
+    QT_TRANSLATE_NOOP('UI', 'Bar'),
+    QT_TRANSLATE_NOOP('UI', 'Switch layout (BAYX)'),
+    QT_TRANSLATE_NOOP('UI', 'Lights saved'),
+    QT_TRANSLATE_NOOP('UI', 'Colour saved'),
+    QT_TRANSLATE_NOOP('UI', 'Button layout saved'),
+    QT_TRANSLATE_NOOP('UI', 'Button saved'),
+    QT_TRANSLATE_NOOP('UI', 'Macro saved'),
+    QT_TRANSLATE_NOOP('UI', 'Macro cleared'),
+    QT_TRANSLATE_NOOP('UI', 'Gyro settings saved'),
+    QT_TRANSLATE_NOOP('UI', 'Vibration level saved'),
+    QT_TRANSLATE_NOOP('UI', 'The pad kept different light settings'),
+    QT_TRANSLATE_NOOP('UI', 'The pad stored a different colour'),
+    QT_TRANSLATE_NOOP('UI', 'The pad kept a different vibration level'),
+    QT_TRANSLATE_NOOP('UI', 'Macro read back with a different number of steps'),
 )
 
 

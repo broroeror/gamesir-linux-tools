@@ -2,21 +2,19 @@ import QtQuick
 import QtQuick.Layouts
 import App 1.0
 
-// Tarantula Pro rumble: the per-grip level stored in the pad (0-100 %, what
-// GameSir Connect sets) plus the bridge's software gain on what games ask for.
+// Tarantula Pro rumble: the per-grip level stored in the pad (0-100 %).
 Item {
     id: page
-    function seed() { lSlider.value = t3.vibLeft; rSlider.value = t3.vibRight; gSlider.value = Math.round(t3.rumbleGain * 100) }
+    function seed() { lSlider.value = t3.vibLeft; rSlider.value = t3.vibRight }
     Component.onCompleted: seed()
     onVisibleChanged: if (visible) seed()
     Connections {
         target: t3
         function onPresenceChanged() { page.seed() }
-        function onStateChanged() { if (!t3.busy && !lvlTimer.running && !gainTimer.running) page.seed() }
+        function onStateChanged() { if (!t3.busy && !lvlTimer.running) page.seed() }
     }
 
     Timer { id: lvlTimer; interval: 300; onTriggered: t3.setVibration(lSlider.value, rSlider.value) }
-    Timer { id: gainTimer; interval: 300; onTriggered: t3.setRumbleGain(gSlider.value / 100) }
 
     Text {
         visible: !t3.present
@@ -54,19 +52,7 @@ Item {
             AccentSlider { id: rSlider; width: parent.width; from: 0; to: 100; stepSize: 25; onMoved: lvlTimer.restart() }
             Text {
                 width: parent.width; wrapMode: Text.WordWrap
-                text: qsTranslate("UI", "The motors have 5 levels (0, 25, 50, 75, 100 %). Applies everywhere, also without the bridge.")
-                color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-            }
-        }
-
-        Card {
-            Layout.fillWidth: true
-            title: qsTranslate("UI", "Game rumble gain (t3pro-bridge)")
-            headerValue: gSlider.value + "%"
-            AccentSlider { id: gSlider; width: parent.width; from: 0; to: 200; onMoved: gainTimer.restart() }
-            Text {
-                width: parent.width; wrapMode: Text.WordWrap
-                text: qsTranslate("UI", "100% passes what the game asks for. Above 100% boosts weak rumble (capped at the motor's maximum).")
+                text: qsTranslate("UI", "The motors have 5 levels (0, 25, 50, 75, 100 %).")
                 color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
             }
             PillButton { label: qsTranslate("UI", "Test rumble"); onClicked: t3.testRumble() }

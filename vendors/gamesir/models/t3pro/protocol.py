@@ -1,30 +1,31 @@
 """
-GameSir Tarantula Pro (original, "T3Pro") -- SAPJoy vendor HID protocol
-=======================================================================
-Decoded on Linux from GameSir Connect 1.14.5 / 1.17.5 running under Proton,
-with strace on the dongle's hidraw node (research/tarantula_pro/). Command
-semantics follow the SDK header the app ships (gs_pc3.h) and the struct
-definitions in its main.js; the wire framing was read off the captures.
+GameSir Tarantula Pro (original, "T3 Pro") -- vendor HID protocol
+=================================================================
+As it goes over the wire; every write was replayed from Linux and read back on
+a real pad (firmware 2.06). See docs/T3PRO.md.
 
 Transport
 ---------
-* 3537:103e  "GameSir-Dongle" (2.4 GHz receiver, controller in XInput mode).
+3537:103e  "GameSir-Dongle" (2.4 GHz receiver, controller in XInput mode).
   iface 0 = XInput (xpad), iface 1 = HID keyboard/mouse/consumer + a vendor
   collection on usage page 0xFFA0: report 0x07 OUT (31 bytes), report 0x06 IN
   (63 bytes).
-* 3537:1050  wired config identity named by the app (not seen here yet).
+
+The same id is the Super Nova's dongle, and the dongle names itself only
+"GameSir-Dongle". The pad answers device_info with its type in the first byte,
+so Tarantula sends nothing but device_info until that byte has matched
+DEVICE_TYPE_ID (see Tarantula.check_is_tarantula_pro).
 
 Framing
 -------
 OUT: 07 LEN GRP OP payload...   LEN = 3 + len(payload), padded to 32 bytes.
 IN : 06 LEN GRP OP payload...   replies echo GRP/OP.
 OP 01 = set, 02 = get, 03 = set (indexed), 04 = get (indexed). GRP 08 OP 03
-writes the active profile to flash ("SaveConfigPage").
+writes the active profile to flash.
 
 Safety
 ------
-Only (GRP, OP) pairs the official app was seen sending are allowed; anything
-else raises. Firmware/ISP commands are deliberately absent.
+Only the (GRP, OP) pairs in COMMANDS are sent; anything else raises.
 """
 
 import os
@@ -32,14 +33,17 @@ import time
 
 VID = 0x3537
 PID_DONGLE = 0x103E
-PID_WIRED_CONFIG = 0x1050
-CONFIG_PIDS = (PID_DONGLE, PID_WIRED_CONFIG)
+CONFIG_PIDS = (PID_DONGLE,)          # over the cable (3537:1050) it is input-only
+
+# First byte of the device_info reply on a Tarantula Pro (a Super Nova on the
+# same dongle id reports 3). None = not recorded yet: every pad is refused.
+DEVICE_TYPE_ID = None
 
 REPORT_OUT = 0x07
 REPORT_IN = 0x06
 OUT_LEN = 32
 
-# Key ids (SAPJoyUniKey).
+# Key ids on the wire.
 KEYS = {
     'B': 0, 'A': 1, 'Y': 2, 'X': 3, 'LB': 4, 'LT': 5, 'L3': 6, 'RB': 7, 'RT': 8,
     'R3': 9, 'VIEW': 10, 'MENU': 11, 'LEFT': 12, 'RIGHT': 13, 'UP': 14, 'DOWN': 15,
@@ -52,14 +56,14 @@ KEYS = {
     'C1': 41, 'C2': 42, 'C3': 43, 'C4': 44, 'CAMERA': 45,
 }
 KEY_NAMES = {v: k for k, v in KEYS.items()}
-# Keys the app reads/writes a mapping for, in its order (main.js `zu`).
+# Keys whose mapping can be read and written.
 APP_KEYS = ('B', 'A', 'Y', 'X', 'LB', 'LT', 'L3', 'RB', 'RT', 'R3', 'VIEW', 'MENU',
             'LEFT', 'RIGHT', 'UP', 'DOWN', 'L4', 'R4', 'T1', 'T3', 'T2',
             'C1', 'C2', 'C3', 'C4', 'CAMERA')
 MACRO_KEYS = ('L4', 'R4', 'T1', 'T3', 'T2', 'C1', 'C2', 'C3', 'C4')
 MACRO_MAX_STEPS = 12
 
-# Light modes (SAPJoyUniLightMode).
+# Light modes.
 LIGHT_MODES = {'off': 0, 'solid': 1, 'breathing': 2, 'phantom': 3,
                'streamer': 4, 'radar': 5}
 # Light zone ids as seen on the wire (00, 04, 05 = 4-segment, 06 = 4-segment).
@@ -68,7 +72,7 @@ LIGHT_ZONES = (0x00, 0x04, 0x05, 0x06)
 TRIGGER = {'off': 0, 'oneshot': 1, 'hold': 2, 'always': 3}
 MAP_KEYBOARD, MAP_MOUSE, MAP_MEDIA = 2, 3, 4
 
-# Keyboard / mouse / media outputs, as GameSir Connect encodes them (main.js):
+# Keyboard / mouse / media outputs, as the pad stores them:
 #  keyboard: codes = [modifier bits, usage1, usage2, usage3]  (HID usage ids)
 #  mouse:    codes = [0, 0, wheel (1 up, 255 down, 128 both), button bits]
 #  media:    codes = [0, 0, 0, media bits]
@@ -92,13 +96,8 @@ KB_KEYS = {
     'F13': 104, 'F14': 105, 'F15': 106, 'F16': 107, 'F17': 108, 'F18': 109,
     'F19': 110, 'F20': 111, 'F21': 112, 'F22': 113, 'F23': 114, 'F24': 115,
 }
-# A back button mapped to itself produces no output at all (not even in the
-# mapped state stream), so a PC-side "button alone" shortcut maps it to an
-# otherwise unused key instead; the bridge watches the dongle's keyboard for
-# it. Hardware-checked: R4 -> usage 0x68 arrived as KEY_F13.
-SIGNAL_KEYS = {k: f'F{13 + i}' for i, k in enumerate(('L4', 'R4', 'C1', 'C2', 'C3', 'C4', 'T1', 'T2', 'T3'))}
 KB_NAMES = {v: k for k, v in KB_KEYS.items()}
-MOUSE_BUTTONS = ['LEFT', 'RIGHT', 'MIDDLE', 'BACK', 'FORWARD']   # bits 0-4 (app: 5 then 4)
+MOUSE_BUTTONS = ['LEFT', 'RIGHT', 'MIDDLE', 'BACK', 'FORWARD']   # bits 0-4
 MOUSE_WHEEL = {'WHEEL_UP': 1, 'WHEEL_DOWN': 255}
 MEDIA_KEYS = ['MUTE', 'VOLDOWN', 'VOLUP', 'MICMUTE', 'PLAY', 'PREV', 'STOP', 'NEXT']
 
@@ -159,82 +158,89 @@ def decode_output(mapping_type, codes):
     if mapping_type == MAP_JOYSTICK:
         return 'pad', [KEY_NAMES.get(k, str(k)) for k in codes]
     return 'none', []
+
+
 TURBO_OFF, TURBO_A, TURBO_B, TURBO_C = 0, 1, 2, 3
 ZONE_HOME, ZONE_BAR, ZONE_ABXY, ZONE_BAYX = 0x00, 0x04, 0x05, 0x06
 
 
-def deg_to_wire(h):
-    """GameSir Connect works in degrees; the wire carries hue 0-255."""
-    return round((h % 360) * 255 / 360)
-
-
-# GameSir Connect's default "T3Pro 1" profile (main.js), used for the factory reset.
-DEFAULT_LIGHT = {'brightness': 50, 'speed': 50, 'mode': 3}
-DEFAULT_COLORS = {                    # (hue deg, sat %, val %)
-    ZONE_ABXY: [(120, 100, 6), (0, 100, 6), (240, 100, 6), (59, 100, 6)],   # A B X Y, Xbox colours
-    ZONE_BAYX: [(0, 0, 6)] * 4,                                              # Switch layout: white
-    ZONE_HOME: [(0, 0, 100)],
-    ZONE_BAR: [(240, 100, 50)],
-}
-DEFAULT_REMAP = {'C1': 'VIEW', 'C2': 'VIEW', 'C3': 'MENU', 'C4': 'MENU', 'T3': 'CAMERA'}
-DEFAULT_VIBRATION = (75, 75)          # app "motor 3" of 0-4
-DEFAULT_MOTION = {'angle': 40, 'range': 40, 'output': 0, 'kind': 0, 'axes': 0, 'key': 0,
-                  'activation': 0, 'sens_x': 50, 'sens_y': 50, 'invert_x': 0, 'invert_y': 0,
-                  'ratio': 50, 'deadzone': 0, 'anti_deadzone': 0, 'curve': [30, 30, 50, 50, 70, 70],
-                  'end_deadzone': 100, 'end_anti_deadzone': 100, 'curve_type': 0, 'curvature': 100}
 MAP_VACANT, MAP_JOYSTICK = 0, 1
 
-# (GRP, OP) pairs observed from the official app. Nothing else is sent.
-ALLOWED = {
-    (0x0A, 0x01): 'GetDeviceInfo',
-    (0x0A, 0x02): 'SetGamepadStateReport',
-    (0x0A, 0x04): 'SetVibrateTest',
-    (0x05, 0x01): 'SetKeyMapping',
-    (0x05, 0x02): 'GetKeyMapping',
-    (0x01, 0x01): 'SetMacroStep',
-    (0x01, 0x02): 'GetMacroStep',
-    (0x02, 0x02): 'GetStickCurve',
-    (0x02, 0x04): 'GetStickMapping',
-    (0x03, 0x02): 'GetTriggerParam',
-    (0x04, 0x01): 'SetMotionSenseCurve',
-    (0x04, 0x02): 'GetMotionSenseCurve',
-    (0x04, 0x03): 'SetMotionSenseMapping',
-    (0x04, 0x04): 'GetMotionSenseMapping',
-    (0x06, 0x01): 'SetVibrateLevel',
-    (0x06, 0x02): 'GetVibrateLevel',
-    (0x07, 0x01): 'SetLightParam',
-    (0x07, 0x02): 'GetLightParam',
-    (0x07, 0x03): 'SetLightColor',
-    (0x07, 0x04): 'GetLightColor',
-    (0x08, 0x03): 'SaveConfigPage',
-    (0x09, 0x01): 'SetDPadParam',
-    (0x09, 0x02): 'GetDPadParam',
+# The only (GRP, OP) pairs this project sends.
+COMMANDS = {
+    (0x0A, 0x01): 'get_device_info',
+    (0x0A, 0x02): 'set_gamepad_state_report',
+    (0x0A, 0x04): 'set_vibrate_test',
+    (0x05, 0x01): 'set_key_mapping',
+    (0x05, 0x02): 'get_key_mapping',
+    (0x01, 0x01): 'set_macro_step',
+    (0x01, 0x02): 'get_macro_step',
+    (0x02, 0x02): 'get_stick_curve',
+    (0x02, 0x04): 'get_stick_mapping',
+    (0x03, 0x02): 'get_trigger_param',
+    (0x04, 0x01): 'set_motion_curve',
+    (0x04, 0x02): 'get_motion_curve',
+    (0x04, 0x03): 'set_motion_mapping',
+    (0x04, 0x04): 'get_motion_mapping',
+    (0x06, 0x01): 'set_vibrate_level',
+    (0x06, 0x02): 'get_vibrate_level',
+    (0x07, 0x01): 'set_light_param',
+    (0x07, 0x02): 'get_light_param',
+    (0x07, 0x03): 'set_light_color',
+    (0x07, 0x04): 'get_light_color',
+    (0x08, 0x03): 'save_config_page',
+    (0x09, 0x01): 'set_dpad_param',
+    (0x09, 0x02): 'get_dpad_param',
 }
-WRITES = {k for k, v in ALLOWED.items() if v.startswith(('Set', 'Save'))}
+WRITES = {k for k, v in COMMANDS.items() if v.startswith(('set_', 'save_'))}
+DEVICE_INFO = (0x0A, 0x01)
+
+# Live state report (06 1a 0a 03 ...): button -> (byte, bit), counted from byte 4.
+STATE_HEADER = bytes([REPORT_IN, 0x1A, 0x0A, 0x03])
+STATE_BITS = {
+    'B': (6, 0), 'A': (6, 1), 'Y': (6, 2), 'X': (6, 3), 'LB': (6, 4), 'LT': (6, 5),
+    'L3': (6, 6), 'RB': (6, 7), 'RT': (7, 0), 'R3': (7, 1), 'VIEW': (7, 2), 'MENU': (7, 3),
+    'LEFT': (7, 4), 'RIGHT': (7, 5), 'UP': (7, 6), 'DOWN': (7, 7), 'HOME': (8, 0),
+}
 
 
 class ProtocolError(Exception):
     pass
 
 
+class NotATarantulaPro(ProtocolError):
+    """The pad behind the dongle answered, and it is another model."""
+
+
+class NoReply(ProtocolError):
+    """The pad is off or asleep behind the dongle."""
+
+
 def frame(grp, op, payload=b''):
-    if (grp, op) not in ALLOWED:
-        raise ProtocolError(f'command {grp:02x}/{op:02x} was never seen from the '
-                            'official app; refusing to send it')
+    if (grp, op) not in COMMANDS:
+        raise ProtocolError(f'command {grp:02x}/{op:02x} is not on the allowlist')
     body = bytes([3 + len(payload), grp, op]) + bytes(payload)
     if len(body) > OUT_LEN - 1:
         raise ProtocolError('payload too long')
     return bytes([REPORT_OUT]) + body + bytes(OUT_LEN - 1 - len(body))
 
 
-def find_hidraw():
-    """Path of the dongle's vendor hidraw node (usage page 0xFFA0), or None."""
+def find_nodes():
+    """Every 3537:103e vendor hidraw node (usage page 0xFFA0). The id is shared,
+    so a node listed here may still belong to a Super Nova."""
     base = '/sys/class/hidraw'
-    for node in sorted(os.listdir(base)):
+    found = []
+    try:
+        nodes = sorted(os.listdir(base))
+    except OSError:
+        return found
+    for node in nodes:
         dev = os.path.join(base, node, 'device')
         try:
-            uevent = open(os.path.join(dev, 'uevent')).read()
-            desc = open(os.path.join(dev, 'report_descriptor'), 'rb').read()
+            with open(os.path.join(dev, 'uevent')) as f:
+                uevent = f.read()
+            with open(os.path.join(dev, 'report_descriptor'), 'rb') as f:
+                desc = f.read()
         except OSError:
             continue
         hid_id = next((l.split('=')[1] for l in uevent.splitlines()
@@ -243,19 +249,37 @@ def find_hidraw():
         if len(parts) != 3 or int(parts[1], 16) != VID or int(parts[2], 16) not in CONFIG_PIDS:
             continue
         if b'\x06\xa0\xff' in desc:
-            return '/dev/' + node
-    return None
+            found.append('/dev/' + node)
+    return found
+
+
+def open_pad(**kw):
+    """An open, confirmed Tarantula Pro. Tries every matching dongle and only
+    ever sends device_info to one that turns out to be something else."""
+    error = None
+    for path in find_nodes():
+        pad = None
+        try:
+            pad = Tarantula(path, **kw)
+            pad.check_is_tarantula_pro()
+            return pad
+        except (ProtocolError, OSError) as e:
+            if pad is not None:
+                pad.close()
+            # "asleep" beats "another model": the pad may still turn out to be ours
+            if error is None or isinstance(error, NotATarantulaPro):
+                error = e
+    raise error or ProtocolError('Tarantula Pro dongle (3537:103e) not found: is it '
+                                 'plugged in and the pad in XInput mode?')
 
 
 class Tarantula:
-    def __init__(self, path=None, timeout=0.5, verbose=False):
-        self.path = path or find_hidraw()
-        if not self.path:
-            raise ProtocolError('Tarantula Pro dongle (3537:103e) vendor node not '
-                                'found: is the dongle plugged in and the pad in XInput mode?')
+    def __init__(self, path, timeout=0.5, verbose=False):
+        self.path = path
         self.fd = os.open(self.path, os.O_RDWR | os.O_NONBLOCK)
         self.timeout = timeout
         self.verbose = verbose
+        self._confirmed = False
 
     def close(self):
         os.close(self.fd)
@@ -275,8 +299,11 @@ class Tarantula:
 
     def request(self, grp, op, payload=b'', match=b'', retries=2):
         """Send one command and return the reply payload (bytes after OP).
-        `match` must prefix the reply payload (e.g. the key id echoed back)."""
+        `match` must prefix the reply payload (e.g. the key id echoed back).
+        Anything but device_info is refused until the pad is confirmed."""
         pkt = frame(grp, op, payload)
+        if (grp, op) != DEVICE_INFO and not self._confirmed:
+            self.check_is_tarantula_pro()
         for _ in range(retries + 1):
             self._drain()
             os.write(self.fd, pkt)
@@ -297,12 +324,23 @@ class Tarantula:
                         return bytes(body)
         if (grp, op) in WRITES:
             return None              # most sets are fire-and-forget
-        raise ProtocolError(f'no reply to {ALLOWED[(grp, op)]}')
+        raise NoReply(f'no reply to {COMMANDS[(grp, op)]}: is the pad switched on?')
+
+    def check_is_tarantula_pro(self):
+        """Raise unless the pad itself reports the Tarantula Pro's device type.
+        The dongle id is shared with the Super Nova, so this comes before any
+        other command, on every opened connection."""
+        body = self.request(*DEVICE_INFO)
+        kind = body[0] if body else None
+        if DEVICE_TYPE_ID is None or kind != DEVICE_TYPE_ID:
+            raise NotATarantulaPro(f'the pad reports device type {kind}, not a '
+                                   f'Tarantula Pro ({DEVICE_TYPE_ID}); refusing to touch it')
+        self._confirmed = True
 
     # ---- reads -----------------------------------------------------------
     def device_info(self):
-        b = self.request(0x0A, 0x01, b'\x01'[:0])
-        return {'id': b[0], 'firmware': f'{b[1]}.{b[2]:x}'.replace('.', '.0', 1) if b[2] < 0x10 else f'{b[1]}.{b[2]:x}',
+        b = self.request(*DEVICE_INFO)
+        return {'device_type': b[0], 'firmware': f'{b[1]}.{b[2]:x}'.replace('.', '.0', 1) if b[2] < 0x10 else f'{b[1]}.{b[2]:x}',
                 'firmware_raw': b[1:3].hex(), 'mac': b[3:9].hex(':'),
                 'battery': min(b[9], 100) if len(b) > 9 else None}
 
@@ -333,14 +371,14 @@ class Tarantula:
         return self.request(0x04, 0x02, bytes([kind]) if kind else b'')
 
     def dump(self):
-        """Every read the official app performs at startup, raw."""
+        """Every setting that can be read, raw."""
         out = {'info': self.device_info()}
         out['keys'] = {k: self.get_key_mapping(k).hex(' ') for k in APP_KEYS}
         for k in ('LS_LEFT', 'LS_RIGHT', 'LS_UP', 'LS_DOWN', 'RS_LEFT', 'RS_RIGHT',
                   'RS_UP', 'RS_DOWN', 'GYRO_LEFT', 'GYRO_RIGHT', 'GYRO_UP', 'GYRO_DOWN'):
             out['keys'][k] = self.get_key_mapping(k).hex(' ')
-        out['stick_curve'] = [self.request(0x02, 0x04, bytes([s]) if s else b'').hex(' ') for s in (0, 1)]
-        out['stick_mapping'] = [self.request(0x02, 0x02, bytes([s]) if s else b'').hex(' ') for s in (0, 1)]
+        out['stick_mapping'] = [self.request(0x02, 0x04, bytes([s]) if s else b'').hex(' ') for s in (0, 1)]
+        out['stick_curve'] = [self.request(0x02, 0x02, bytes([s]) if s else b'').hex(' ') for s in (0, 1)]
         out['trigger'] = [self.request(0x03, 0x02, bytes([t]) if t else b'').hex(' ') for t in (0, 1)]
         out['vibrate'] = self.request(0x06, 0x02).hex(' ')
         out['light_param'] = self.request(0x07, 0x02).hex(' ')
@@ -364,35 +402,6 @@ class Tarantula:
     def save(self):
         self.request(0x08, 0x03)
 
-    def set_default_colors(self):
-        for zone, leds in DEFAULT_COLORS.items():
-            wire = [(deg_to_wire(h), sat, v) for h, sat, v in leds]
-            wire += [(0, 0, 0)] * (4 - len(wire))
-            self.set_light_color(zone, wire)
-
-    def factory_defaults(self, log=lambda m: None):
-        """Write GameSir Connect's default profile: lights, colours, Xbox layout,
-        every button back to itself (plus the default C/T remaps), macros
-        cleared, gyro mapping off, vibration 75 %. Sticks/triggers are not
-        touched (their write commands were never captured); the pad's own
-        View+Menu+M reset covers those."""
-        log('lights')
-        self.set_light_param(**DEFAULT_LIGHT)
-        self.set_default_colors()
-        self.set_layout(1)
-        log('buttons')
-        for k in APP_KEYS:
-            if k in MACRO_KEYS:
-                self.request(0x01, 0x01, bytes([KEYS[k], 0xFF]) + bytes(14))
-            self.set_key_mapping(k, [DEFAULT_REMAP.get(k, k)])
-            time.sleep(0.01)
-        log('motion')
-        cur = self.get_motion()
-        self.set_motion(dict(cur, **DEFAULT_MOTION, key=KEYS['B']))
-        log('vibration')
-        self.set_vibrate_level(*DEFAULT_VIBRATION)
-        self.save()
-
     def set_light_param(self, brightness, speed, mode):
         self.request(0x07, 0x01, bytes([brightness, speed, mode]))
 
@@ -404,12 +413,12 @@ class Tarantula:
     @staticmethod
     def mapping_body(key, mapping_type, codes, toggle=False, turbo=0):
         """16-byte key-mapping body as on the wire:
-        page, trigger, colour[3], key, toggle, turboMode, turboTimes,
-        mappingType, count, codes[4].
+        page, trigger, colour[4], key, toggle, turbo mode, turbo rate,
+        output type, count, codes[4].
 
-        Turbo follows GameSir Connect (main.js key model): turbo is a rate in
-        Hz; above 1 it is stored as turboTimes with turboMode A (<12), B (12-19)
-        or C (>=20). The pad's FAQ names 8 / 12 / 20 Hz. Off is mode 0, times 1."""
+        turbo is a rate in Hz; above 1 it is stored as the rate with turbo mode
+        A (<12), B (12-19) or C (>=20). The pad's own rates are 8 / 12 / 20 Hz.
+        Off is mode 0, rate 1."""
         codes = tuple(codes)[:4]
         if turbo and turbo > 1:
             times = int(turbo)
@@ -452,14 +461,14 @@ class Tarantula:
         self.set_key_mapping_raw(self.mapping_body(k, MAP_JOYSTICK, (k,)))
 
     def set_key_mapping_raw(self, raw):
-        """raw = the 16-byte body exactly as GetKeyMapping returns it."""
+        """raw = the 16-byte body exactly as get_key_mapping returns it."""
         self.request(0x05, 0x01, raw)
 
     def set_macro(self, key, steps, hold_to_trigger=False, loop=False, loop_time_ms=0):
         """steps: list of (buttons, start_ms, end_ms); `buttons` is one name or a
-        list of up to 4 pressed together. Mirrors the app: map the key Vacant,
-        send a Clear step, then each step with absolute start/end. Despite the
-        SDK's "In10MS" field names the T3Pro takes MILLISECONDS (hardware-verified:
+        list of up to 4 pressed together. The order is: map the key Vacant, send
+        a Clear step, then each step with absolute start/end, in MILLISECONDS
+        (checked on the pad:
         0-300 / 900-1200 played as A 300 ms, 600 ms gap, B 300 ms).
         hold_to_trigger: plays while the key is held (else once per press);
         loop: repeats with a cycle of loop_time_ms."""
@@ -468,7 +477,7 @@ class Tarantula:
             raise ProtocolError(f'{key} cannot hold a macro (allowed: {", ".join(MACRO_KEYS)})')
         if len(steps) > MACRO_MAX_STEPS:
             raise ProtocolError(f'at most {MACRO_MAX_STEPS} steps')
-        # A key runs its macro only when its mapping is Vacant (main.js Ie()).
+        # A key runs its macro only when its mapping is Vacant.
         self.set_key_mapping_raw(self.mapping_body(k, MAP_VACANT, ()))
         self.request(0x01, 0x01, bytes([k, 0xFF]) + bytes(14))
         lt = max(0, min(0xFFFF, int(loop_time_ms)))
@@ -508,12 +517,12 @@ class Tarantula:
                      'sens_x', 'sens_y', 'invert_x', 'invert_y')
 
     def get_motion(self):
-        """Mapping + curve as GameSir Connect's motion page shows them.
+        """The pad-side gyro: mapping + curve.
         output: 0 off, 1 left stick, 2 right stick, 3 keys, 4 mouse.
         kind: 0 aim, 1 tilt. axes: 0 yaw, 1 roll, 2 combined.
         activation: 0 off, 1 toggle (on/off per press), 2 while the button is held,
-        3 always -- the SDK trigger enum (one-shot / hold), checked on the pad;
-        GameSir Connect's own labels for 1 and 2 read the other way round."""
+        3 always. 1 and 2 were checked on the pad; GameSir Connect labels them
+        the other way round."""
         m = self.get_motion_mapping() + bytes(11)
         out = dict(zip(self.MOTION_FIELDS, m[:11]))
         c = self.request(0x04, 0x02) + bytes(19)
@@ -532,7 +541,7 @@ class Tarantula:
             [m['end_deadzone'], m['end_anti_deadzone']]
         raw[7:17] = bytes(max(0, min(100, int(v))) for v in pts)
         raw[17], raw[18] = int(m['curve_type']), int(m['curvature'])
-        # same order as the app: curve first, then mapping
+        # curve first, then mapping
         self.request(0x04, 0x01, bytes(raw))
         self.request(0x04, 0x03, mapping)
 
@@ -556,14 +565,12 @@ class Tarantula:
         return b[0], b[1]
 
     def set_vibrate_level(self, left, right):
-        """Stored per-grip rumble intensity, 0-100 %. Sent exactly as GameSir
-        Connect 1.17.5 does (06 01 L R 00 00 00 00; capture-vibration-1.17.5.txt)."""
+        """Stored per-grip rumble intensity, 0-100 % (06 01 L R 00 00 00 00)."""
         if not (0 <= left <= 100 and 0 <= right <= 100):
             raise ProtocolError('vibration level is 0-100')
         self.request(0x06, 0x01, bytes([left, right, 0, 0, 0, 0]))
 
     def vibrate_test(self, left, right):
         """Direct motor drive, 0-255 per grip (255 is clearly stronger than 100
-        on the pad). The pad's stored vibrate level (GetVibrateLevel, 75 % by
-        default) may still scale it."""
+        on the pad). The pad's stored vibration level may still scale it."""
         self.request(0x0A, 0x04, bytes([left, right, 0, 0]))

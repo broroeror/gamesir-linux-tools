@@ -10,8 +10,7 @@ Every write is read back and compared. `backup` before anything else.
   t3pro color ZONE H,S,V [H,S,V ...]   e.g. color 5 0,100,100 85,100,100 170,100,100 34,100,100
   t3pro macro L4 A:0-50 B:300-350     button:start_ms-end_ms ... [--hold] [--loop MS]
   t3pro macro L4 --clear
-  t3pro vibration [--left 0-100] [--right 0-100] [--gain 0.0-2.0]
-  t3pro home-macro [BTN STEP... | BTN --remove]   e.g. home-macro A key:LEFTCTRL+2:80
+  t3pro vibration [--left 0-100] [--right 0-100]
   t3pro rumble [L R]                   short vibration test (0-255)
 """
 import argparse
@@ -40,15 +39,24 @@ def step(s):
     return (btn, a, b)
 
 
-def cmd_info(t, a):
-    print(json.dumps(t.device_info(), indent=2))
+def cmd_info(a):
+    """Read-only, and the one command that answers for any pad on this dongle id."""
+    nodes = p.find_nodes()
+    if not nodes:
+        sys.exit('no 3537:103e dongle found')
+    for node in nodes:
+        try:
+            with p.Tarantula(node, verbose=a.verbose) as t:
+                print(node, json.dumps(t.device_info(), indent=2))
+        except (p.ProtocolError, OSError) as e:
+            print(node, e)
 
 
 def cmd_backup(t, a):
     data = t.dump()
     data['_taken'] = time.strftime('%Y-%m-%d %H:%M:%S')
-    path = a.file or os.path.expanduser(
-        f'~/.local/share/t3pro/backup-{time.strftime("%Y%m%d-%H%M%S")}.json')
+    path = os.path.abspath(a.file or os.path.expanduser(
+        f'~/.local/share/t3pro/backup-{time.strftime("%Y%m%d-%H%M%S")}.json'))
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w') as f:
         json.dump(data, f, indent=2)
@@ -121,87 +129,16 @@ def cmd_macro(t, a):
 
 
 def cmd_vibration(t, a):
-    import json
-    cfg_path = os.path.expanduser('~/.config/t3pro/bridge.json')
-    try:
-        cfg = json.load(open(cfg_path))
-    except (OSError, ValueError):
-        cfg = {}
-    if a.left is not None or a.right is not None:
-        cur = t.get_vibrate_level()
-        want = (cur[0] if a.left is None else a.left, cur[1] if a.right is None else a.right)
-        t.set_vibrate_level(*want)
-        t.save()
-        time.sleep(0.3)
-        got = t.get_vibrate_level()
-        print('pad level ok' if got == want else f'MISMATCH: wanted {want}, read {got}')
-    if a.gain is None:
-        if a.left is None and a.right is None:
-            print(f"software gain (bridge): {cfg.get('rumble_gain', 1.0)}")
-            l, r = t.get_vibrate_level()
-            print(f'pad vibrate level: left {l}%  right {r}%')
+    cur = t.get_vibrate_level()
+    if a.left is None and a.right is None:
+        print(f'left {cur[0]}%  right {cur[1]}%')
         return
-    cfg['rumble_gain'] = a.gain
-    os.makedirs(os.path.dirname(cfg_path), exist_ok=True)
-    json.dump(cfg, open(cfg_path, 'w'), indent=2)
-    print(f'software gain set to {a.gain} (the running bridge picks it up within a second)')
-
-
-def parse_macro_step(s):
-    # pad:HOME+A:100@50   key:LEFTCTRL+2:80
-    kind, rest = s.split(':', 1)
-    parts = rest.split(':')
-    names = parts[0].upper().split('+')
-    hold, delay = 60, 40
-    if len(parts) > 1:
-        h = parts[1]
-        if '@' in h:
-            h, d = h.split('@')
-            delay = int(d)
-        hold = int(h)
-    if kind == 'pad':
-        return {'pad': names, 'hold': hold, 'delay': delay}
-    if kind == 'key':
-        return {'keys': [n if n.startswith('KEY_') else 'KEY_' + n for n in names],
-                'hold': hold, 'delay': delay}
-    if kind == 'mouse':
-        return {'mouse': names, 'hold': hold, 'delay': delay}
-    raise ValueError(f'step must start with pad:, key: or mouse: ({s!r})')
-
-
-def cmd_home_macro(t, a):
-    import t3pro_macros as hm
-    cfg = hm.load_config()
-    macros = cfg.setdefault('button_macros' if a.solo else 'home_macros', {})
-    pre = '' if a.solo else 'HOME+'
-    if not a.button:
-        if not macros:
-            print('no HOME macros configured')
-        for k, m in sorted(macros.items()):
-            steps = m['steps'] if isinstance(m, dict) else m
-            desc = ' , '.join('+'.join(s.get('pad', []) + s.get('keys', [])) + f" {s.get('hold', 60)}ms"
-                              + (f" wait {s.get('delay', 40)}ms" if s.get('delay', 40) else '') for s in steps)
-            name = m.get('name', '') if isinstance(m, dict) else ''
-            print(f'{pre}{k}: {desc}' + (f'   ({name})' if name else ''))
-        return
-    btn = a.button.upper()
-    if btn not in hm.CHORD_KEYS:
-        sys.exit(f'chord button must be one of: {", ".join(hm.CHORD_KEYS)}')
-    if a.remove:
-        macros.pop(btn, None)
-        hm.save_config(cfg)
-        print(f'{pre}{btn} removed')
-        return
-    if not a.steps:
-        sys.exit('give steps, e.g.  key:LEFTCTRL+2:80   pad:HOME+A:80   mouse:LEFT:30')
-    try:
-        steps = [parse_macro_step(s) for s in a.steps]
-        hm.validate_steps(steps)
-    except ValueError as e:
-        sys.exit(str(e))
-    macros[btn] = {'name': a.name or '', 'steps': steps}
-    hm.save_config(cfg)
-    print(f'{pre}{btn} saved; the running bridge picks it up within a second')
+    want = (cur[0] if a.left is None else a.left, cur[1] if a.right is None else a.right)
+    t.set_vibrate_level(*want)
+    t.save()
+    time.sleep(0.3)
+    got = t.get_vibrate_level()
+    print('ok' if tuple(got) == want else f'MISMATCH: wanted {want}, read {got}')
 
 
 def cmd_rumble(t, a):
@@ -227,23 +164,18 @@ def main():
     m.add_argument('--hold', action='store_true', help='run while held (default: one shot per press)')
     m.add_argument('--loop', type=int, metavar='MS', help='repeat, with this cycle time')
     vb = sub.add_parser('vibration', help='show/set vibration intensity')
-    vb.add_argument('--gain', type=float, help='bridge software gain 0.0-2.0 (1.0 = as the game asks)')
     vb.add_argument('--left', type=int, choices=range(0, 101), metavar='0-100', help='pad left grip level %%')
     vb.add_argument('--right', type=int, choices=range(0, 101), metavar='0-100', help='pad right grip level %%')
-    hmp = sub.add_parser('home-macro', help='software macros on HOME + button (run by the bridge)')
-    hmp.add_argument('button', nargs='?')
-    hmp.add_argument('steps', nargs='*', help='pad:BTN[+BTN]:HOLD[@DELAY] or key:KEY[+KEY]:HOLD[@DELAY]')
-    hmp.add_argument('--name')
-    hmp.add_argument('--remove', action='store_true')
-    hmp.add_argument('--solo', action='store_true', help='fire on the button alone (no HOME)')
     r = sub.add_parser('rumble'); r.add_argument('left', type=int, nargs='?', default=160)
     r.add_argument('right', type=int, nargs='?', default=160)
     a = ap.parse_args()
-    if a.cmd == 'home-macro':                 # config only, no pad access needed
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        return cmd_home_macro(None, a)
-    with p.Tarantula(verbose=a.verbose) as t:
-        globals()['cmd_' + a.cmd](t, a)
+    if a.cmd == 'info':
+        return cmd_info(a)
+    try:
+        with p.open_pad(verbose=a.verbose) as t:
+            globals()['cmd_' + a.cmd](t, a)
+    except (p.ProtocolError, OSError) as e:
+        sys.exit(str(e))
 
 
 if __name__ == '__main__':

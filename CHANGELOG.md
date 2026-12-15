@@ -8,10 +8,134 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
 ## [Unreleased]
 
 ### Added
-- **Key combos** for remaps on the Cyclone 2, G7 Pro 8K PC and Tarantula Pro 8K:
-  hold up to two of Ctrl, Shift, Alt and Win with a key, such as Win + Left
-  (#30). Combos set in GameSir's app now show their full name instead of only
-  the first key.
+- **A note when the poll rate is above 1000 Hz**: Proton and Wine games can fall
+  further and further behind at those rates while the sticks move, because
+  Wine passes on every controller report one by one. Native games are fine.
+  "Got it" hides the note for good. The Manual's Troubleshooting has the
+  details. Thanks to [@thegodworm](https://github.com/thegodworm),
+  [@DersonB](https://github.com/DersonB), [@pbarcadia](https://github.com/pbarcadia)
+  and [@jyehughes](https://github.com/jyehughes) for narrowing it down (#21).
+- **Newer Tarantula Pro 8K units**, the green MenaRD edition among them, which use
+  `3537:10ff` in PC mode. They answer the same questions with the same settings
+  layout as the `103d`. Thanks to [@skeleporter](https://github.com/skeleporter),
+  [@Edgar-Egg](https://github.com/Edgar-Egg) and
+  [@jyehughes](https://github.com/jyehughes) (#73).
+- **Original GameSir Tarantula Pro** (2024, not the 8K) on its 2.4 GHz dongle
+  (`3537:103e`, XInput mode), in its own device tab: lights with a live drawing,
+  rebinds to pad buttons, keyboard, mouse or media keys with turbo and toggle,
+  timed macros (also recorded from the pad), the pad's own gyro, Xbox/Switch
+  layout and vibration. The dongle id is the Super Nova's too, so nothing but the
+  device-info read is sent until the pad reports it is a Tarantula Pro.
+  `tools/t3pro.py` is the command-line companion.
+- **GameSir Super Nova** on its 2.4 GHz dongle (`3537:103e`, PC mode): button
+  remaps, vibration strength with a test pulse, stick and trigger deadzones, and
+  the battery level (or "Charging") in the status bar. Every save writes whole
+  settings blocks, reads them back and undoes them on a mismatch. The dongle is
+  shared with the T3 Pro, so Deadband configures it only after the pad reports
+  itself as a Super Nova. The wired `100e` is recognised, input only. Includes
+  `supernova_tool.py` for backing up and restoring the pad from the command line.
+  Contributed and hardware-tested by [@Reckless5040](https://github.com/Reckless5040),
+  with testing by [@TryhardTryon](https://github.com/TryhardTryon) and
+  [@grahnen](https://github.com/grahnen) (#27).
+- **G502 X Toggle macros.** A fourth Playback choice: one press starts the
+  macro, the next press of the same button stops it, like G HUB's toggle. The
+  mouse can't do that by itself, so the button sends an unused key (F24 to F13)
+  and Deadband plays the macro through a virtual keyboard while it's running
+  (in the tray, say). It uses none of the mouse's macro slots. The mouse udev
+  rule now grants access to the G502 X's input and to `/dev/uinput` for this.
+- A button set to **Shift** in GameSir's app now shows as "Shift" instead of
+  `0xe7` (#87). Setting Shift and editing the shift layer aren't supported yet.
+
+### Fixed
+- **"Charging" on the G7 Pro 8K PC Aimlabs edition.** Its pad flags charging in a
+  different byte from the Nioh's, so the status bar never showed it. Deadband
+  now reads both. Found by [@Veyrqo](https://github.com/Veyrqo) (#89).
+- **G7 Pro Save no longer loses edits.** If the controller wasn't open for
+  configuration, Save cleared your edits without a message, and the editor showed
+  them as saved. A write that failed partway reported only the writes before it.
+  Now Save refuses with the reason, and every edit that didn't reach the pad
+  stays staged so you can Save again. Found by
+  [@Marcio2AA](https://github.com/Marcio2AA) (#88).
+- A G7 Pro in a game mode without a settings channel (firmware 2.55's
+  `6700`/`6701`, which still call themselves "GameSir-G7 Pro") is no longer
+  tried as an untested edition. That loop claimed it, waited, let go and tried
+  again every few seconds, kicking you out of the editor (#88).
+- `deadband --doctor --probe` could report "no reply" from controllers that
+  answer late while streaming input fast, like the Tarantula Pro 8K, or file an
+  answer under the wrong question. Each answer is now matched to its question,
+  and each question is asked up to three times (#73).
+- The diagnostic report no longer tells owners of other Logitech mice (a G203,
+  say) to install the mouse udev rule. Deadband only configures the G502 X, so
+  it now says it leaves that mouse alone (#86).
+
+## [0.8.0] — 2026-12-04
+
+### Added
+- **GameSir Nova 2 Lite**, wired (`3537:100f`) and on its 2.4 GHz receiver
+  (`3537:1098`): button remaps, sticks (deadzones, anti-deadzone, curve,
+  trajectory), triggers (deadzones, hair trigger), vibration, the D-pad options,
+  Backup & Restore, and the battery level, or "Charging" while it charges, since
+  the pad doesn't report a level then. Contributed and hardware-tested by
+  [@ry2x](https://github.com/ry2x) (#39, #76), with battery reports from
+  [@Arcitec](https://github.com/Arcitec) (#74) and testing by
+  [@sxdot](https://github.com/sxdot) (#58).
+- **Key combos** for remaps on the Cyclone 2, G7 Pro 8K PC and Tarantula Pro 8K
+  (its LT and RT included): hold up to two of Ctrl, Shift, Alt and Win with a key,
+  such as Win + Left (#30). Combos set in GameSir's app now show their full name
+  instead of only the first key.
+- **G7 Pro 8K PC stick resolution:** 8 to 12 bits, one setting for both sticks,
+  the same as in GameSir's app. Contributed by
+  [@Crithane](https://github.com/Crithane), tested on a Royal2 receiver and a
+  wired Nioh edition (#61, #81).
+- **G7 Pro sleep timer** on the Device tab: how long the controller waits,
+  unused, before turning itself off (1, 5, 10 or 20 minutes). Included in
+  backups. Found by [@henryford](https://github.com/henryford) (#56).
+- **New G7 Pro editions work without an update.** An ID Deadband doesn't know that
+  names itself "GameSir-G7 Pro" is tried as an *untested edition*: settings appear
+  only once the controller answers, every save is read back, and a controller that
+  doesn't answer within a few seconds is handed straight back to games. The udev
+  rule grants access to G7 Pros by name. Idea and read-only test by
+  [@sinchrotron](https://github.com/sinchrotron) (#72).
+- **G7 Pro black and yellow edition** (`3537:106a` wired, `106b` dongle), tested by
+  its owner [@ostheimm](https://github.com/ostheimm) (#71).
+- **G502 X macros that repeat until stopped.** The Macros tab's **Playback**
+  choice is now Once, While held, or **Until stopped**: one press starts the
+  macro, and a button you set to the new **Stop macros** action ends it. It's
+  stored on the mouse, so it works with Deadband closed.
+- **Start at login and keep running in the tray**, both off by default, under
+  Settings → Startup and tray. Closing the window to the tray hands any
+  controller being configured back to games. `deadband --tray` starts straight
+  into the tray.
+- **Running from source with uv** (`uv run deadband.py`), by
+  [@simonstratmann](https://github.com/simonstratmann) (#82).
+
+### Changed
+- **The G7 Pro 8K PC's plain-HID mode (`10b8`) names the exact kernel fix** for
+  the cable (`1034`) and the receiver (`1035`), and the Manual explains adding it
+  next to kernel settings you already have. By
+  [@simonstratmann](https://github.com/simonstratmann) (#82).
+- **The taskbar shows Deadband's own icon** on Wayland instead of a generic one.
+  By [@Sauwn](https://github.com/Sauwn) (#69).
+- **AUR `-git` versions include the latest release tag.** By
+  [@sinchrotron](https://github.com/sinchrotron) (#67).
+- **`--doctor` compares the udev rules themselves** instead of the file's bytes,
+  so a comment or line ending no longer reads as "OUTDATED"; it names any rules
+  that are missing (#74).
+- The README explains how to keep the community Nix flake current (#83).
+
+### Fixed
+- **G7 Pro dongle with its controller off.** Some dongles stay connected when
+  their controller turns off or sleeps, so Deadband offered settings that could
+  only time out on Save. It now says the controller isn't answering, holds Save,
+  and keeps your changes until the controller is back. Reported by
+  [@henryford](https://github.com/henryford) (#56).
+- **Motion activation buttons ignored clicks** on pads that store an empty
+  activation slot as `0x00` rather than `0xFF`: every slot looked taken.
+  Reported by [@jonwade92](https://github.com/jonwade92) (#78).
+- **G502 X report rate showed 4 Hz** when G HUB had left the profile's rate
+  unset (`0xFF`). Deadband now shows the rate the mouse is actually running at,
+  and leaves that byte alone unless you pick a rate. Reported by
+  [@EugenioBuffo](https://github.com/EugenioBuffo) (#77).
 
 ## [0.7.0] — 2026-11-13
 

@@ -164,7 +164,10 @@ def decode_section(mp, vals, off):
                                   mp.get('enum_unknown_index', 0))
     d = {
         'act_method':  enum('act_method'),
-        'act_slots':   [g(a) for a in mp['act_buttons']],
+        # 0x00 is no button code (they start at 1) and some pads store it for an
+        # empty slot (#78); read it as empty, or every slot looks taken and the
+        # activation buttons ignore clicks
+        'act_slots':   [ACT_BTN_EMPTY if g(a) == 0x00 else g(a) for a in mp['act_buttons']],
         'xaxis':       enum('xaxis'),
         'dz_min':      dz_min_from(vals, mp['dz_min'] + off),
         'dz_max':      dz_max_from(vals, mp['dz_max'] + off, mp['dz_wide']),

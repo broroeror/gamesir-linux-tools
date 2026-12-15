@@ -20,6 +20,8 @@ Profiles include:
                source of truth for the Cyclone and nothing changes for it.
   * G7 Pro   - wired (3537:109b) or dongle (3537:109c), via claimed raw USB.
   * G7 Pro 8K PC - its separate hidraw register map and feature set.
+  * Super Nova - 103e dongle: remaps, vibration, stick/trigger deadzones over
+                 its own command protocol; 100e wired: recognised only.
 """
 
 from dataclasses import dataclass, field
@@ -30,6 +32,7 @@ from vendors.gamesir.models.g7pro import protocol as _g7
 from vendors.gamesir.models.kaleid import protocol as _kal
 from vendors.gamesir.models.g7se import protocol as _se
 from vendors.gamesir.models.nova2lite import protocol as _n2l
+from vendors.gamesir.models.supernova import protocol as _sn
 
 
 # --- shared enums / block formats (identical across the vendor family) -------
@@ -132,6 +135,7 @@ class ControllerProfile:
     # poll / report rate (address AND encoding vary; see poll_rates)
     POLL_RATE: Optional[int] = None
     POLL_RATES: tuple = tuple(_cy.POLL_RATES)
+    SHARED_STICK_RESOLUTION: Optional[int] = None
 
     # trigger block: LT base + these fixed intra-block offsets, RT = +RT_OFFSET
     LT_DZ_MIN: Optional[int] = None
@@ -219,7 +223,8 @@ class ControllerProfile:
         read 2 bytes on a 16-bit model (dz_wide) else 1; curve blocks read their
         format length; other scalars read 1. Skips unsupported (None) fields."""
         dzlen = 2 if self.dz_wide else 1
-        bytes1 = [self.VIB_L, self.VIB_R, self.POLL_RATE, self.ST_TRAJ, self.RS_TRAJ]
+        bytes1 = [self.VIB_L, self.VIB_R, self.POLL_RATE, self.SHARED_STICK_RESOLUTION,
+                  self.ST_TRAJ, self.RS_TRAJ]
         if self.write_style == 't4n2':
             bytes1 += [self.extras.get('DPAD_SWAP'), self.extras.get('DPAD_LOCK')]
         dz = [self.LT_DZ_MIN, self.LT_DZ_MAX, self.LT_ADZ_MIN, self.LT_ADZ_MAX,
@@ -258,6 +263,7 @@ class ControllerProfile:
         pairs = [
             (self.VIB_L, 'Vibration L'), (self.VIB_R, 'Vibration R'),
             (self.POLL_RATE, 'Poll rate'),
+            (self.SHARED_STICK_RESOLUTION, 'Stick resolution (both sticks)'),
             (self.ST_TRAJ, 'Left stick trajectory'), (self.RS_TRAJ, 'Right stick trajectory'),
             (self.LT_DZ_MIN, 'LT deadzone min'), (self.LT_DZ_MAX, 'LT deadzone max'),
             (self.LT_ADZ_MIN, 'LT anti-deadzone min'), (self.LT_ADZ_MAX, 'LT anti-deadzone max'),
@@ -396,6 +402,11 @@ G7_PRO = ControllerProfile(
         'ST_INVERT_X': 0x0151, 'ST_INVERT_Y': 0x0152, 'ST_SENS': 0x0153,
         'RS_INVERT_X': 0x0171, 'RS_INVERT_Y': 0x0172, 'RS_SENS': 0x0173,
         'DOCK_AUTO': 0x01f6, 'DOCK_BRIGHT': 0x01f9,    # bank 0x20
+        # minutes idle before the pad switches itself off; same block order as
+        # the 8K's (auto, sleep, dock mode, brightness). Confirmed on a Zenless
+        # Zone Zero pad (#56: 5 and 25 both took effect) and read as 10 on an
+        # Amazon edition. What 0 does here is untested, so it isn't offered.
+        'DOCK_SLEEP': 0x01f7,
     },
 )
 
@@ -555,6 +566,7 @@ G7_8K = ControllerProfile(
     # captures 34-49 (2026-07-09). So: dz_wide + 8K addresses + 5-point stick curve.
     VIB_L=_cy.VIB_L, VIB_R=_cy.VIB_R,
     POLL_RATE=_cy.POLL_RATE,                # same reg (0x002e) as the Cyclone, but
+    SHARED_STICK_RESOLUTION=0x0030,         # Royal2 Connect capture: either stick writes 12 - bits
     POLL_RATES=('250 Hz', '500 Hz', '1000 Hz',   # the 8K exposes a much taller
                 '2000 Hz', '4000 Hz', '8000 Hz'),  # ladder: codes 0..5 (live cap 17)
     dz_wide=True, stick_curve_npts=5,       # 16-bit ×10 deadzones; 5-point stick curves
@@ -640,7 +652,7 @@ G7_8K = ControllerProfile(
 
 
 # --- registry + detection ----------------------------------------------------
-# --- Tarantula Pro 8K : GameSir Tarantula Pro 8K (3537:103d) -----------------
+# --- Tarantula Pro 8K : GameSir Tarantula Pro 8K (3537:103d, 10ff) -----------
 # Wired-only PC pad. Decoded from Windows captures of GameSir Connect v1.16.7 and
 # a read-only dump of the project's own pad on Linux (2026-10-02); details in
 # Controller Testing/Tarantula Pro 8k/FINDINGS.md.
@@ -685,8 +697,12 @@ def _tar_motion(m):
 TARANTULA_PRO_8K = ControllerProfile(
     name='GameSir Tarantula 8K',
     short='Tarantula 8K',
-    usb_products=(0x103d,),
-    wired_products=(0x103d,),               # wired-only controller
+    # 10ff: newer units, the green MenaRD edition among them (#73). Same
+    # firmware family (0242 on one, 0249 on another), same answers to the
+    # family questions, and the same registers read back (0x20/0x21 = 75/75,
+    # poll rate 0x002e with the same codes; reported by jyehughes on #21).
+    usb_products=(0x103d, 0x10ff),
+    wired_products=(0x103d, 0x10ff),        # wired-only controller
     write_style='cyclone',                  # bare 0f03 writes (captures T3/T4/T7/T10)
     input_style='cyclone_0x12',             # live 0x12 on the vendor hidraw
     profile_banks=(1, 2, 3, 4),             # the manual's four configurations; the
@@ -728,8 +744,9 @@ TARANTULA_PRO_8K = ControllerProfile(
         0x0204: 0x1f, 0x02ad: 0x20, 0x0356: 0x21, 0x03ff: 0x22,
         0x04a8: 0x23, 0x0551: 0x24, 0x05fa: 0x25,
     },
-    # LT/RT sit in the 8K's trigger region, whose following bytes aren't mapped yet.
-    REMAP_SHORT=frozenset((_tar(0x035f), _tar(0x037f))),
+    # LT/RT records match the Cyclone's ([type, key x3, flag, setting, 0a]); a
+    # Ctrl+Shift+F12 combo on LT played and restored cleanly (2026-11-21), so they
+    # take full records like every other button.
     MACRO_SLOTS=(('L4', 0x00b2), ('R4', 0x015b),
                  ('C1', 0x0204), ('C2', 0x02ad), ('C3', 0x0356), ('C4', 0x03ff),
                  ('T1', 0x04a8), ('T2', 0x0551), ('T3', 0x05fa)),
@@ -868,8 +885,60 @@ NOVA_2_LITE = ControllerProfile(
 )
 
 
+
+# --- GameSir Super Nova : the 2.4 GHz dongle, four verified features ----------
+# A different protocol family from every model above: request/reply commands
+# over the hidraw node of HID interface 1 (models/supernova/), whole blocks per
+# setting, no register map. The fields below are therefore VIRTUAL addresses
+# (protocol.VADDR_*) that only models/supernova/editor.py decodes; bridge.py
+# stages edits under them and hands them to the editor on Apply.
+#
+# Exactly the four features whose writes round-tripped on a real pad from Linux
+# (see CHANGELOG.md): remaps, vibration, stick and trigger begin
+# deadzones. Everything else stays None and its UI hidden. Configuring does not
+# take the pad from games: hidraw on interface 1 leaves xpad on interface 0 bound.
+#
+# 3537:103e is shared with the T3 Pro's dongle; the reader session confirms
+# device type 3 before publishing the link, else falls back to input-only.
+SUPER_NOVA = ControllerProfile(
+    name='GameSir Super Nova',
+    short='Super Nova',
+    usb_products=_sn.CONFIG_PIDS,           # derived, never hand-listed
+    wired_products=(),                      # the dongle only
+    write_style='supernova',
+    input_style='evdev',                    # xpad on interface 0
+    transport='hidraw_cmd',
+    profile_banks=(1,),                     # one configuration page
+    software_profile_switch=False,          # no 0x07 profile command on this pad
+    diagram='cyclone',                      # standard layout; L4/R4 = its back buttons
+    lighting_style='none',
+    POLL_RATES=(),
+    VIB_L=_sn.VADDR_VIB + _sn.VIB_LEFT, VIB_R=_sn.VADDR_VIB + _sn.VIB_RIGHT,
+    LT_DZ_MIN=_sn.VADDR_TRIG_DZ, RT_OFFSET=1,
+    ST_DZ_MIN=_sn.VADDR_STICK_DZ, RS_OFFSET=1,
+    REMAP_SLOTS=tuple((n, _sn.VADDR_KEY | c) for n, c in _sn.REMAP_SOURCES),
+    REMAP_TARGETS=_sn.REMAP_TARGETS,
+)
+
+
+# --- GameSir Super Nova, wired : recognised, input-only ----------------------
+# Detection only, like G7_PRO_OTHER: input works through the kernel's driver and
+# the app names the pad, but there is no write style, no banks and no addresses.
+# The wired identity (100e) has no config channel on a real pad, so it gets no
+# write path until one is verified like the dongle's was.
+SUPER_NOVA_OTHER = ControllerProfile(
+    name='GameSir Super Nova',
+    short='Super Nova',
+    usb_products=_sn.INPUT_ONLY_PIDS,
+    write_style='none',
+    input_style='evdev',
+    profile_banks=(),
+)
+
+
 ALL = (CYCLONE, G7_PRO, G7_NATIVE, G7_PRO_OTHER, G7_PRO_LOCKED, G7_SE, G7_SE_OTHER, G7_8K,
-       G7_8K_HID, TARANTULA_PRO_8K, KALEID, KALEID_OTHER, NOVA_2_LITE)
+       G7_8K_HID, TARANTULA_PRO_8K, KALEID, KALEID_OTHER, NOVA_2_LITE,
+       SUPER_NOVA, SUPER_NOVA_OTHER)
 DEFAULT = CYCLONE
 
 
@@ -908,6 +977,9 @@ def detect_one(pid, product=None):
     (0x100b, product NOT containing 'cyclone') must stay a Cyclone, not be
     mis-tagged an 8K, which is the "2 Cyclones show as 2 8Ks" bug."""
     prof = by_product_id(pid)
+    # An unreported G7 Pro edition is tried as a G7 Pro (#72; see is_candidate).
+    if prof is None and _g7.is_candidate(pid, product):
+        return G7_PRO
     if (prof is CYCLONE and pid == _SHARED_PID
             and product and 'cyclone' not in product.lower()):
         return G7_8K

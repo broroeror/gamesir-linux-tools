@@ -56,6 +56,10 @@ PID_WUCHANG_FAST = 0x10A9
 # Zenless Zone Zero edition, identified and hardware-tested by its owner (#56).
 PID_ZZZ_WIRED = 0x105D
 PID_ZZZ_DONGLE = 0x105E
+# Black with yellow accents (bought on Amazon.de, 2026); no edition name on the box
+# or pad. Identified and hardware-tested by its owner (#71).
+PID_BY_WIRED = 0x106A
+PID_BY_DONGLE = 0x106B
 PID_HID = 0x100A
 PID_NATIVE = 0x1022
 # THE BAR FOR THIS TUPLE: evidence from a real G7 Pro that config reads AND
@@ -89,13 +93,15 @@ PID_NATIVE = 0x1022
 #   10a8       Wuchang receiver, descriptor 5.18 / pad 5.41, 2026-10-29:
 #              profile 1/2 grip-strength write/read/restore verified. Full
 #              six-bank comparison unchanged; xpad reattached on release.
+#   106a/106b  black/yellow edition, 2026-11-18 (#71): the owner's local build with
+#              these ids connected on the dongle and the cable, and Save confirmed.
 #   105d/105e  Zenless Zone Zero, pad 6.31 / dongle 6.11, 2026-11-04 (#56): all 46
 #              chunks read identically on two passes and over both links; one-byte
 #              writes on each identity changed only that byte in a full dump and
 #              restored. The owner then ran the app on both from a local branch.
 CONFIG_PIDS = (PID_WIRED, PID_DONGLE, PID_AMZ_WIRED, PID_AMZ_DONGLE,
                PID_WT_WIRED, PID_WT_DOCK, PID_WUCHANG_WIRED, PID_WUCHANG_DONGLE,
-               PID_ZZZ_WIRED, PID_ZZZ_DONGLE)
+               PID_ZZZ_WIRED, PID_ZZZ_DONGLE, PID_BY_WIRED, PID_BY_DONGLE)
 
 # Product ids belonging to OTHER GameSir devices, from mainline xpad. An id here
 # may appear in CONFIG_PIDS ONLY if it is also in SHARED_PIDS, i.e. is resolved
@@ -133,6 +139,8 @@ EDITIONS = {
     PID_WUCHANG_DONGLE: 'Wuchang Edition (dongle)',
     PID_ZZZ_WIRED: 'Zenless Zone Zero (wired)',
     PID_ZZZ_DONGLE: 'Zenless Zone Zero (dongle)',
+    PID_BY_WIRED: 'black and yellow edition (wired)',
+    PID_BY_DONGLE: 'black and yellow edition (dongle)',
 }
 
 # Editions seen on a real G7 Pro but with no confirmation that config reads back
@@ -157,6 +165,21 @@ def edition_name(pid):
     return UNCONFIRMED_EDITIONS.get(pid)
 TRANSITION_PIDS = (PID_HID,)
 ALL_PIDS = CONFIG_PIDS + TRANSITION_PIDS + (PID_NATIVE,)
+
+
+def is_candidate(pid, product):
+    """An edition nobody has reported yet (#72): an id Deadband doesn't know whose
+    USB product string says it's a G7 Pro. Every edition so far names itself
+    "GameSir-G7 Pro" and shares one register map, so Deadband tries it as an
+    untested edition. That is safe to try because a configuration session only
+    offers Save after the pad has answered the reads, and every write is read
+    back; a mode that doesn't answer ends the session with a message."""
+    known = (set(ALL_PIDS) | set(UNCONFIRMED_PIDS) | set(LOCKED_PIDS)
+             | set(OTHER_PRODUCT_PIDS))
+    if pid in known:
+        return False
+    name = (product or '').lower().replace('-', ' ')
+    return 'g7 pro' in name and '8k' not in name
 # Compatibility names used by early versions of this integration.
 PID_RECEIVER = PID_DONGLE
 PID_COMPANION = PID_HID
@@ -370,6 +393,7 @@ def decode_dock(blob: bytes):
     return {
         'dock_auto': bool(blob[0x1F6]) if len(blob) > 0x1F6 else False,
         'dock_brightness': blob[0x1F9] if len(blob) > 0x1F9 else 0,
+        'sleep_minutes': blob[0x1F7] if len(blob) > 0x1F7 else 0,
     }
 
 
@@ -429,8 +453,10 @@ def parse_input(report, state):
 # added, so Amazon-edition owners got a blank wired/wireless hint (issue #10).
 # That is the third table in this project to drift from CONFIG_PIDS, hence the
 # check instead of the good intention.
-WIRED_PIDS = (PID_WIRED, PID_AMZ_WIRED, PID_WT_WIRED, PID_WUCHANG_WIRED, PID_ZZZ_WIRED)
-DONGLE_PIDS = (PID_DONGLE, PID_AMZ_DONGLE, PID_WT_DOCK, PID_WUCHANG_DONGLE, PID_ZZZ_DONGLE)
+WIRED_PIDS = (PID_WIRED, PID_AMZ_WIRED, PID_WT_WIRED, PID_WUCHANG_WIRED, PID_ZZZ_WIRED,
+              PID_BY_WIRED)
+DONGLE_PIDS = (PID_DONGLE, PID_AMZ_DONGLE, PID_WT_DOCK, PID_WUCHANG_DONGLE, PID_ZZZ_DONGLE,
+               PID_BY_DONGLE)
 
 
 def connection_kind(pid: int):
@@ -485,9 +511,11 @@ def send_handshake(handle, interval=0.02, sleep=time.sleep):
         sleep(interval)
 
 
-def open_device(bus: int, address: int, sysfs: str):
-    """Open a configuration-ready wired controller or wireless dongle."""
-    return InterruptHandle.open(VID, CONFIG_PIDS, bus, address, sysfs,
+def open_device(bus: int, address: int, sysfs: str, candidate=None):
+    """Open a configuration-ready wired controller or wireless dongle; `candidate`
+    is the id of an untested edition (is_candidate) to allow as well."""
+    pids = CONFIG_PIDS + ((candidate,) if candidate is not None else ())
+    return InterruptHandle.open(VID, pids, bus, address, sysfs,
                                 IFACE, EP_OUT, EP_IN)
 
 

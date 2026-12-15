@@ -4,7 +4,7 @@
 <context>
     <name>LanguageManager</name>
     <message>
-        <location filename="../i18n.py" line="+98"/>
+        <location filename="../i18n.py" line="+121"/>
         <source>System language</source>
         <translation>Ngôn ngữ hệ thống</translation>
     </message>
@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+742"/>
+        <location filename="../qml/Main.qml" line="+896"/>
         <source>Left Stick</source>
         <translation>Cần trái</translation>
     </message>
@@ -36,13 +36,19 @@
         <translation>Chọn cấu hình (1–4) ở thanh trên để đọc và sửa cài đặt.</translation>
     </message>
     <message>
-        <location filename="../qml/App/AxisSide.qml" line="+184"/>
+        <location line="+9"/>
+        <source>Stick resolution (both sticks)</source>
+        <translation>Độ phân giải của cả hai cần analog</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/AxisSide.qml" line="+188"/>
         <location filename="../qml/App/MotionPage.qml" line="+371"/>
+        <location filename="../qml/App/T3MotionPage.qml" line="+148"/>
         <source>Deadzone</source>
         <translation>Vùng chết</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+26"/>
         <source>Anti-Deadzone</source>
         <translation>Bù vùng chết</translation>
     </message>
@@ -72,7 +78,7 @@
         <translation>Chế độ cò nhanh</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Circle</source>
         <translation>Tròn</translation>
     </message>
@@ -117,13 +123,14 @@
         <translation>Khôi phục mặc định</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>Response Curve</source>
         <translation>Đường cong phản hồi</translation>
     </message>
     <message>
         <location line="+8"/>
         <location filename="../qml/App/MotionPage.qml" line="-164"/>
+        <location filename="../qml/App/T3MotionPage.qml" line="-30"/>
         <source>Output</source>
         <translation>Đầu ra</translation>
     </message>
@@ -180,7 +187,7 @@
     <message>
         <location line="+1"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-500"/>
+        <location filename="../qml/Main.qml" line="-611"/>
         <location line="+13"/>
         <source>JSON files (*.json)</source>
         <translation>Tệp JSON (*.json)</translation>
@@ -416,7 +423,7 @@
         <translation>Đang thu thập…</translation>
     </message>
     <message>
-        <location filename="../qml/App/G7DevicePage.qml" line="+37"/>
+        <location filename="../qml/App/G7DevicePage.qml" line="+45"/>
         <source>G7 Pro configuration session</source>
         <translation>Phiên cấu hình G7 Pro</translation>
     </message>
@@ -449,8 +456,19 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <location filename="../qml/App/Lights8kPage.qml" line="+121"/>
         <location line="+185"/>
         <location filename="../qml/App/LightsPage.qml" line="+203"/>
+        <location filename="../qml/App/T3LightsPage.qml" line="+146"/>
         <source>Brightness</source>
         <translation>Độ sáng</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>How long the controller waits, unused, before turning itself off.</source>
+        <translation>Thời gian tay cầm chờ khi không dùng trước khi tự tắt.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>%1 min</source>
+        <translation>%1 phút</translation>
     </message>
     <message>
         <location filename="../qml/App/Lights8kPage.qml" line="-207"/>
@@ -506,13 +524,14 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Tự bật/tắt nguồn</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location filename="../qml/App/G7DevicePage.qml" line="-13"/>
+        <location filename="../qml/App/Lights8kPage.qml" line="+6"/>
         <location filename="../qml/App/LightsPage.qml" line="+27"/>
         <source>Sleep timer</source>
         <translation>Hẹn giờ ngủ</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location filename="../qml/App/Lights8kPage.qml" line="+18"/>
         <source>Dock LED</source>
         <translation>LED đế sạc</translation>
     </message>
@@ -533,12 +552,14 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+752"/>
+        <location filename="../qml/Main.qml" line="+931"/>
         <source>Presets</source>
         <translation>Mẫu có sẵn</translation>
     </message>
     <message>
         <location line="+12"/>
+        <location filename="../qml/App/T3MotionPage.qml" line="-32"/>
+        <location filename="../qml/App/T3RemapPage.qml" line="+118"/>
         <source>Off</source>
         <translation>Tắt</translation>
     </message>
@@ -554,6 +575,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+16"/>
+        <location filename="../qml/App/T3LightsPage.qml" line="+10"/>
         <source>Speed</source>
         <translation>Tốc độ</translation>
     </message>
@@ -609,6 +631,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location filename="../qml/App/MacroPage.qml" line="+148"/>
+        <location filename="../qml/App/T3RemapPage.qml" line="-78"/>
         <source>Macro</source>
         <translation>Macro</translation>
     </message>
@@ -619,7 +642,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+14"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+226"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+244"/>
         <source>Sequence</source>
         <translation>Chuỗi</translation>
     </message>
@@ -641,7 +664,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+15"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+144"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+219"/>
         <source>Step </source>
         <translation>Bước </translation>
     </message>
@@ -653,7 +676,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="-71"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="-146"/>
         <location filename="../qml/App/Theme.qml" line="+95"/>
         <source>Button</source>
         <translation>Nút</translation>
@@ -675,7 +698,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="+190"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+265"/>
         <source>Duplicate</source>
         <translation>Nhân bản</translation>
     </message>
@@ -738,6 +761,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+13"/>
+        <location filename="../qml/App/T3MotionPage.qml" line="-5"/>
         <source>Activation</source>
         <translation>Kích hoạt</translation>
     </message>
@@ -824,7 +848,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+0"/>
-        <location filename="../qml/App/VibrationPage.qml" line="+20"/>
+        <location filename="../qml/App/VibrationPage.qml" line="+24"/>
         <source>Right</source>
         <translation>Phải</translation>
     </message>
@@ -845,6 +869,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+21"/>
+        <location filename="../qml/App/T3MotionPage.qml" line="+69"/>
         <source>Anti-deadzone</source>
         <translation>Bù vùng chết</translation>
     </message>
@@ -960,7 +985,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/Main.qml" line="-146"/>
+        <location filename="../qml/Main.qml" line="-214"/>
         <source>Retry</source>
         <translation>Thử lại</translation>
     </message>
@@ -1006,37 +1031,39 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Gán phím</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseMacrosPage.qml" line="-467"/>
-        <location line="+381"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="-555"/>
+        <location line="+469"/>
         <source>Left Click</source>
         <translation>Nhấp trái</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-469"/>
+        <location line="+469"/>
         <source>Right Click</source>
         <translation>Nhấp phải</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-469"/>
+        <location line="+469"/>
         <source>Middle Click</source>
         <translation>Nhấp giữa</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-469"/>
+        <location line="+469"/>
+        <location filename="../qml/App/T3OutputPicker.qml" line="+25"/>
         <source>Back</source>
         <translation>Quay lại</translation>
     </message>
     <message>
-        <location line="-381"/>
-        <location line="+381"/>
+        <location line="-469"/>
+        <location line="+469"/>
+        <location filename="../qml/App/T3OutputPicker.qml" line="+1"/>
         <source>Forward</source>
         <translation>Tiến</translation>
     </message>
     <message>
-        <location line="-297"/>
+        <location line="-372"/>
         <source>Mouse </source>
         <translation>Chuột </translation>
     </message>
@@ -1047,12 +1074,14 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+1"/>
-        <location line="+271"/>
+        <location line="+346"/>
+        <location filename="../qml/App/T3OutputPicker.qml" line="-9"/>
+        <location filename="../qml/App/T3RemapPage.qml" line="+4"/>
         <source>Media</source>
         <translation>Đa phương tiện</translation>
     </message>
     <message>
-        <location line="-156"/>
+        <location line="-231"/>
         <source>⏺ Record</source>
         <translation>⏺ Ghi</translation>
     </message>
@@ -1082,12 +1111,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>  ·  chạy macro</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Repeat while held</source>
-        <translation>Lặp khi giữ</translation>
-    </message>
-    <message>
-        <location line="+46"/>
+        <location line="+35"/>
         <source>♻ Free unused slots</source>
         <translation>♻ Giải phóng ô thừa</translation>
     </message>
@@ -1097,7 +1121,78 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Xóa macro đã lưu không còn được dùng (chỉnh sửa có thể để lại macro thừa).</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+11"/>
+        <source>Playback</source>
+        <translation>Phát lại</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Once</source>
+        <translation>Một lần</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location filename="../qml/App/T3MacrosPage.qml" line="+206"/>
+        <source>While held</source>
+        <translation>Khi giữ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Until stopped</source>
+        <translation>Đến khi dừng</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Toggle</source>
+        <translation>Bật/tắt</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>One press starts it, the next press stops it. Deadband plays this one, so it only works while Deadband is running (it can stay in the tray, see Settings → Startup and tray); otherwise the button does nothing. Some games&apos; anti-cheat dislikes input generated by software.</source>
+        <translation>Nhấn một lần để bắt đầu, nhấn lần nữa để dừng. Deadband tự phát macro này, nên nó chỉ hoạt động khi Deadband đang chạy (có thể ở trong khay, xem Cài đặt → Khởi động và khay hệ thống); nếu không, nút sẽ không làm gì. Một số hệ thống chống gian lận trong trò chơi không thích đầu vào do phần mềm tạo ra.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>⚠ Deadband can&apos;t create its virtual keyboard on this computer. Install Deadband&apos;s mouse udev rule again (Manual → The mouse), then log out and back in.</source>
+        <translation>⚠ Deadband không thể tạo bàn phím ảo trên máy tính này. Hãy cài lại quy tắc udev cho chuột của Deadband (Hướng dẫn → Chuột), rồi đăng xuất và đăng nhập lại.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>⚠ Deadband can&apos;t read the mouse&apos;s button presses. Install Deadband&apos;s mouse udev rule again (Manual → The mouse), then replug the mouse.</source>
+        <translation>⚠ Deadband không đọc được thao tác nhấn nút của chuột. Hãy cài lại quy tắc udev cho chuột của Deadband (Hướng dẫn → Chuột), rồi cắm lại chuột.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>⚠ Toggle is available on Linux only.</source>
+        <translation>⚠ Bật/tắt chỉ có trên Linux.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Repeats for as long as you hold the button.</source>
+        <translation>Lặp lại khi bạn giữ nút.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Plays once per press.</source>
+        <translation>Phát một lần mỗi lần nhấn.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Repeats after one press until you press a button set to Stop macros. Pick that button here. Turning the mouse off also stops it.</source>
+        <translation>Lặp lại sau một lần nhấn cho đến khi bạn nhấn nút được đặt thành “Dừng macro”. Chọn nút đó ở đây. Tắt chuột cũng sẽ dừng macro.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Stop with</source>
+        <translation>Dừng bằng</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>⚠ No button is set to Stop macros yet, so only turning the mouse off would stop this macro.</source>
+        <translation>⚠ Chưa có nút nào được đặt thành “Dừng macro”, nên chỉ tắt chuột mới dừng được macro này.</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>Action</source>
         <translation>Hành động</translation>
     </message>
@@ -1191,7 +1286,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     <message>
         <location filename="../qml/App/MousePage.qml" line="-60"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-800"/>
+        <location filename="../qml/Main.qml" line="-932"/>
         <source>Buttons</source>
         <translation>Nút</translation>
     </message>
@@ -1226,12 +1321,19 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Luân chuyển DPI</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
+        <source>Stop macros</source>
+        <translation>Dừng macro</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Mouse buttons</source>
         <translation>Nút chuột</translation>
     </message>
     <message>
         <location line="+15"/>
+        <location filename="../qml/App/T3OutputPicker.qml" line="-1"/>
+        <location filename="../qml/App/T3RemapPage.qml" line="-2"/>
         <location filename="../qml/App/TargetPicker.qml" line="+0"/>
         <source>Keyboard</source>
         <translation>Bàn phím</translation>
@@ -1274,6 +1376,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+0"/>
+        <location filename="../qml/App/T3RemapPage.qml" line="+87"/>
         <source>Save</source>
         <translation>Lưu</translation>
     </message>
@@ -1314,8 +1417,8 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+360"/>
-        <location line="+440"/>
+        <location filename="../qml/Main.qml" line="+386"/>
+        <location line="+546"/>
         <source>Configure controller</source>
         <translation>Cấu hình tay cầm</translation>
     </message>
@@ -1326,6 +1429,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+5"/>
+        <location filename="../qml/App/T3OutputPicker.qml" line="+14"/>
         <source>Stop</source>
         <translation>Dừng</translation>
     </message>
@@ -1376,7 +1480,8 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location filename="../qml/App/StatusPill.qml" line="+20"/>
-        <location filename="../qml/Main.qml" line="-310"/>
+        <location filename="../qml/Main.qml" line="-416"/>
+        <location line="+32"/>
         <source>Connected</source>
         <translation>Đã kết nối</translation>
     </message>
@@ -1384,6 +1489,11 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <location line="+0"/>
         <source>Searching…</source>
         <translation>Đang tìm…</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Charging</source>
+        <translation>Đang sạc</translation>
     </message>
     <message>
         <location filename="../qml/App/StickTester.qml" line="-104"/>
@@ -1438,11 +1548,13 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+8"/>
+        <location filename="../qml/App/T3MotionPage.qml" line="-28"/>
         <source>Left stick</source>
         <translation>Cần trái</translation>
     </message>
     <message>
         <location line="+0"/>
+        <location filename="../qml/App/T3MotionPage.qml" line="+1"/>
         <source>Right stick</source>
         <translation>Cần phải</translation>
     </message>
@@ -1508,12 +1620,120 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Bàn phím số</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location filename="../qml/App/T3MotionPage.qml" line="-37"/>
+        <source>While holding a button</source>
+        <translation>While holding a button</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>On/off with a button</source>
+        <translation>On/off with a button</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The gyro works only while the activation button is held.</source>
+        <translation>The gyro works only while the activation button is held.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Each press of the activation button turns the gyro on or off.</source>
+        <translation>Each press of the activation button turns the gyro on or off.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The gyro is always active.</source>
+        <translation>The gyro is always active.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The controller does not use the gyro by itself.</source>
+        <translation>The controller does not use the gyro by itself.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Activation button: &lt;b&gt;%1&lt;/b&gt; — click a button on the drawing</source>
+        <translation>Activation button: &lt;b&gt;%1&lt;/b&gt; — click a button on the drawing</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>None</source>
+        <translation>None</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location filename="../qml/App/T3OutputPicker.qml" line="-13"/>
+        <location filename="../qml/App/T3RemapPage.qml" line="-86"/>
+        <location filename="../qml/App/TargetPicker.qml" line="+0"/>
         <source>Mouse</source>
         <translation>Chuột</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+3"/>
+        <source>Mode</source>
+        <translation>Mode</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Aim (turn the controller)</source>
+        <translation>Aim (turn the controller)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Tilt (steering)</source>
+        <translation>Tilt (steering)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Axes</source>
+        <translation>Axes</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Combined</source>
+        <translation>Combined</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Response</source>
+        <translation>Response</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Horizontal sensitivity</source>
+        <translation>Horizontal sensitivity</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Vertical sensitivity</source>
+        <translation>Vertical sensitivity</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Tilt range</source>
+        <translation>Tilt range</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Invert horizontal</source>
+        <translation>Invert horizontal</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Invert vertical</source>
+        <translation>Invert vertical</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Save gyro settings</source>
+        <translation>Save gyro settings</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Discard changes</source>
+        <translation>Discard changes</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/TargetPicker.qml" line="+25"/>
         <source>Hold with</source>
         <translation>Giữ cùng</translation>
     </message>
@@ -1524,7 +1744,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+506"/>
+        <location filename="../qml/Main.qml" line="+648"/>
         <source>Background</source>
         <translation>Nền</translation>
     </message>
@@ -1594,7 +1814,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Xám đá (sáng)</translation>
     </message>
     <message>
-        <location filename="../qml/App/VibrationPage.qml" line="-28"/>
+        <location filename="../qml/App/VibrationPage.qml" line="-32"/>
         <source>Vibration strength</source>
         <translation>Cường độ rung</translation>
     </message>
@@ -1604,22 +1824,28 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Giữ LT hoặc RT để thử mô-tơ cùng bên. Nhấn sâu hơn để tăng rung, tối đa bằng mức bên dưới.</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+21"/>
         <source>Test left grip (heavy motor)</source>
         <translation>Thử tay nắm trái (mô-tơ nặng)</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+1"/>
+        <location line="+22"/>
+        <source>Test this strength</source>
+        <translation>Thử cường độ này</translation>
+    </message>
+    <message>
+        <location line="-1"/>
         <source>Test right grip (light motor)</source>
         <translation>Thử tay nắm phải (mô-tơ nhẹ)</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
         <source>Each grip has one motor: a heavy one on the left and a light one on the right.</source>
         <translation>Mỗi tay nắm có một mô-tơ: nặng bên trái, nhẹ bên phải.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Test both grip motors</source>
         <translation>Thử cả hai mô-tơ tay nắm</translation>
     </message>
@@ -1671,12 +1897,12 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Đang thử…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1027"/>
+        <location filename="../qml/Main.qml" line="-1229"/>
         <source>this profile</source>
         <translation>cấu hình này</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+25"/>
         <source>Rebinds</source>
         <translation>Gán nút</translation>
     </message>
@@ -1697,12 +1923,12 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+1"/>
-        <location line="+761"/>
+        <location line="+893"/>
         <source>Motion</source>
         <translation>Chuyển động</translation>
     </message>
     <message>
-        <location line="-760"/>
+        <location line="-892"/>
         <source>Device</source>
         <translation>Thiết bị</translation>
     </message>
@@ -1713,17 +1939,17 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+1"/>
-        <location line="+734"/>
+        <location line="+866"/>
         <source>Macros</source>
         <translation>Macro</translation>
     </message>
     <message>
-        <location line="-732"/>
+        <location line="-864"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
     <message>
-        <location line="+127"/>
+        <location line="+148"/>
         <source>Theme imported</source>
         <translation>Đã nhập chủ đề</translation>
     </message>
@@ -1810,7 +2036,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Nhập chủ đề</translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+172"/>
         <source>Release to games</source>
         <translation>Cho phép trò chơi sử dụng</translation>
     </message>
@@ -1885,11 +2111,12 @@ Giống Cài đặt hệ thống → Tay cầm trò chơi; áp dụng ngay và �
     </message>
     <message>
         <location line="+31"/>
+        <location line="+33"/>
         <source>Not connected</source>
         <translation>Chưa kết nối</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="-18"/>
         <source>Wireless</source>
         <translation>Không dây</translation>
     </message>
@@ -1899,12 +2126,42 @@ Giống Cài đặt hệ thống → Tay cầm trò chơi; áp dụng ngay và �
         <translation>Có dây</translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+17"/>
+        <source>Saving…</source>
+        <translation>Saving…</translation>
+    </message>
+    <message>
+        <location line="+76"/>
         <source>Poll rate</source>
         <translation>Tần số thăm dò</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+33"/>
+        <source>⚠ The dongle is connected, but the controller isn&apos;t answering</source>
+        <translation>⚠ Bộ thu đã kết nối, nhưng tay cầm không phản hồi</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Turn the controller on. Changes you&apos;ve made stay waiting and can be saved once it&apos;s back.</source>
+        <translation>Hãy bật tay cầm. Các thay đổi của bạn vẫn đang chờ và có thể lưu khi tay cầm kết nối lại.</translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>Above 1000 Hz, Proton games can fall behind</source>
+        <translation>Trên 1000 Hz, game chạy qua Proton có thể bị trễ</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Native Linux games handle any rate. Games running through Proton or Wine can lag more and more while the sticks move, because Wine passes on every report one by one. For those, 1000 Hz is the safe choice.</source>
+        <translation>Game Linux gốc chạy tốt ở mọi tần số. Game chạy qua Proton hoặc Wine có thể trễ ngày càng nhiều khi cần analog di chuyển, vì Wine chuyển từng báo cáo một. Với những game đó, 1000 Hz là lựa chọn an toàn.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Got it</source>
+        <translation>Đã hiểu</translation>
+    </message>
+    <message>
+        <location line="+39"/>
         <source>⚠ Found your controller, but a library it needs isn&apos;t installed</source>
         <translation>⚠ Đã tìm thấy tay cầm nhưng thiếu thư viện cần thiết</translation>
     </message>
@@ -2023,7 +2280,7 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <translation>Cấu hình cần tạm thời độc quyền tay cầm hoặc bộ thu. Deadband khôi phục xpad khi bạn nhả thiết bị.</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+67"/>
         <source>Settings</source>
         <translation>Cài đặt</translation>
     </message>
@@ -2034,6 +2291,26 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
     </message>
     <message>
         <location line="+12"/>
+        <source>Startup and tray</source>
+        <translation>Khởi động và khay hệ thống</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Start Deadband when I log in. It starts in the system tray, without opening the window.</source>
+        <translation>Khởi động Deadband khi đăng nhập. Ứng dụng chạy trong khay hệ thống mà không mở cửa sổ.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Keep running in the tray when I close the window. A controller being configured is handed back to games while the window is closed.</source>
+        <translation>Tiếp tục chạy trong khay khi đóng cửa sổ. Tay cầm đang được cấu hình sẽ được trả lại cho trò chơi khi cửa sổ đóng.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Your desktop doesn&apos;t show tray icons, so these are off. On GNOME, the AppIndicator extension adds them.</source>
+        <translation>Môi trường của bạn không hiển thị biểu tượng khay, nên các tùy chọn này bị tắt. Trên GNOME, tiện ích AppIndicator sẽ thêm chúng.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Appearance</source>
         <translation>Giao diện</translation>
     </message>
@@ -2231,7 +2508,7 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <translation>🩺 Chẩn đoán…</translation>
     </message>
     <message>
-        <location filename="../i18n.py" line="-79"/>
+        <location filename="../i18n.py" line="-102"/>
         <source>Linear</source>
         <translation>Tuyến tính</translation>
     </message>
@@ -2251,17 +2528,34 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <translation>Hướng</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location filename="../qml/App/T3VibrationPage.qml" line="+34"/>
+        <source>Motor level (stored in the pad)</source>
+        <translation>Motor level (stored in the pad)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../i18n.py" line="+1"/>
         <source>Left grip</source>
         <translation>Tay nắm trái</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+9"/>
+        <location filename="../i18n.py" line="+1"/>
         <source>Right grip</source>
         <translation>Tay nắm phải</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+9"/>
+        <source>The motors have 5 levels (0, 25, 50, 75, 100 %).</source>
+        <translation>The motors have 5 levels (0, 25, 50, 75, 100 %).</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Test rumble</source>
+        <translation>Test rumble</translation>
+    </message>
+    <message>
+        <location filename="../i18n.py" line="+1"/>
         <source>Profile</source>
         <translation>Cấu hình</translation>
     </message>
@@ -2341,12 +2635,113 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <translation>Nhấn để chuyển</translation>
     </message>
     <message>
+        <location line="+19"/>
+        <source>Solid</source>
+        <translation>Solid</translation>
+    </message>
+    <message>
         <location line="+1"/>
+        <source>Breathing</source>
+        <translation>Breathing</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Phantom</source>
+        <translation>Phantom</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Streamer</source>
+        <translation>Streamer</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Radar</source>
+        <translation>Radar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A / B / X / Y</source>
+        <translation>A / B / X / Y</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Bar</source>
+        <translation>Bar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Switch layout (BAYX)</source>
+        <translation>Switch layout (BAYX)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lights saved</source>
+        <translation>Lights saved</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Colour saved</source>
+        <translation>Colour saved</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Button layout saved</source>
+        <translation>Button layout saved</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Button saved</source>
+        <translation>Button saved</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Macro saved</source>
+        <translation>Macro saved</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Macro cleared</source>
+        <translation>Macro cleared</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Gyro settings saved</source>
+        <translation>Gyro settings saved</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Vibration level saved</source>
+        <translation>Vibration level saved</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The pad kept different light settings</source>
+        <translation>The pad kept different light settings</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The pad stored a different colour</source>
+        <translation>The pad stored a different colour</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The pad kept a different vibration level</source>
+        <translation>The pad kept a different vibration level</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Macro read back with a different number of steps</source>
+        <translation>Macro read back with a different number of steps</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/T3MotionPage.qml" line="-86"/>
+        <location filename="../i18n.py" line="-37"/>
         <source>Always on</source>
         <translation>Luôn bật</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location filename="../i18n.py" line="+1"/>
         <source>Both</source>
         <translation>Cả hai</translation>
     </message>
@@ -2416,600 +2811,335 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <translation>20 phút</translation>
     </message>
     <message>
-        <source> · gyro bridge on</source>
-        <translation> · gyro bridge on</translation>
+        <location line="+1"/>
+        <source>Show Deadband</source>
+        <translation>Hiện Deadband</translation>
     </message>
     <message>
-        <source>(choose)</source>
-        <translation>(choose)</translation>
+        <location line="+1"/>
+        <source>Quit</source>
+        <translation>Thoát</translation>
     </message>
     <message>
-        <source>+ Step</source>
-        <translation>+ Step</translation>
-    </message>
-    <message>
-        <source>100% passes what the game asks for. Above 100% boosts weak rumble (capped at the motor's maximum).</source>
-        <translation>100% passes what the game asks for. Above 100% boosts weak rumble (capped at the motor's maximum).</translation>
-    </message>
-    <message>
-        <source>A / B / X / Y</source>
-        <translation>A / B / X / Y</translation>
-    </message>
-    <message>
-        <source>Activation button: &lt;b&gt;%1&lt;/b&gt; — click a button on the drawing</source>
-        <translation>Activation button: &lt;b&gt;%1&lt;/b&gt; — click a button on the drawing</translation>
-    </message>
-    <message>
-        <source>Address</source>
-        <translation>Address</translation>
-    </message>
-    <message>
-        <source>Aim (turn the controller)</source>
-        <translation>Aim (turn the controller)</translation>
-    </message>
-    <message>
-        <source>Axes</source>
-        <translation>Axes</translation>
-    </message>
-    <message>
-        <source>Back to default</source>
-        <translation>Back to default</translation>
-    </message>
-    <message>
-        <source>Bar</source>
-        <translation>Bar</translation>
-    </message>
-    <message>
-        <source>Battery</source>
-        <translation>Battery</translation>
-    </message>
-    <message>
-        <source>Breathing</source>
-        <translation>Breathing</translation>
-    </message>
-    <message>
-        <source>Button %1</source>
-        <translation>Button %1</translation>
-    </message>
-    <message>
-        <source>Button layout</source>
-        <translation>Button layout</translation>
-    </message>
-    <message>
-        <source>Button layout saved</source>
-        <translation>Button layout saved</translation>
-    </message>
-    <message>
-        <source>Button saved</source>
-        <translation>Button saved</translation>
-    </message>
-    <message>
-        <source>Capture</source>
-        <translation>Capture</translation>
-    </message>
-    <message>
-        <source>Clear %1</source>
-        <translation>Clear %1</translation>
-    </message>
-    <message>
-        <source>Click A, B, X, Y, HOME or the light bar to change its colour.</source>
-        <translation>Click A, B, X, Y, HOME or the light bar to change its colour.</translation>
-    </message>
-    <message>
-        <source>Click a zone to colour all its LEDs, or a single dot to colour just that one.</source>
-        <translation>Click a zone to colour all its LEDs, or a single dot to colour just that one.</translation>
-    </message>
-    <message>
-        <source>Colour</source>
-        <translation>Colour</translation>
-    </message>
-    <message>
-        <source>Colour saved</source>
-        <translation>Colour saved</translation>
-    </message>
-    <message>
-        <source>Combined</source>
-        <translation>Combined</translation>
-    </message>
-    <message>
-        <source>Controller</source>
-        <translation>Controller</translation>
-    </message>
-    <message>
-        <source>Discard changes</source>
-        <translation>Discard changes</translation>
-    </message>
-    <message>
-        <source>Each layout keeps its own A/B/X/Y colours: Xbox uses the ABXY zone, Switch uses the BAYX zone. The same layout switch is on the controller (hold the gear button).</source>
-        <translation>Each layout keeps its own A/B/X/Y colours: Xbox uses the ABXY zone, Switch uses the BAYX zone. The same layout switch is on the controller (hold the gear button).</translation>
-    </message>
-    <message>
-        <source>Each press of the activation button turns the gyro on or off.</source>
-        <translation>Each press of the activation button turns the gyro on or off.</translation>
-    </message>
-    <message>
-        <source>Effect</source>
-        <translation>Effect</translation>
-    </message>
-    <message>
-        <source>Factory defaults restored (backup saved first)</source>
-        <translation>Factory defaults restored (backup saved first)</translation>
-    </message>
-    <message>
-        <source>Factory defaults: original colours and effect, Xbox layout, every button back to itself (C1/C2 = View, C3/C4 = Menu, T3 = Capture), all macros cleared, controller gyro off, vibration 75 %. A full backup is saved to ~/.local/share/t3pro first. Sticks and triggers are not touched; for those use the controller's own reset (hold View + Menu + M until the logo blinks).</source>
-        <translation>Factory defaults: original colours and effect, Xbox layout, every button back to itself (C1/C2 = View, C3/C4 = Menu, T3 = Capture), all macros cleared, controller gyro off, vibration 75 %. A full backup is saved to ~/.local/share/t3pro first. Sticks and triggers are not touched; for those use the controller's own reset (hold View + Menu + M until the logo blinks).</translation>
-    </message>
-    <message>
-        <source>Firmware</source>
-        <translation>Firmware</translation>
-    </message>
-    <message>
-        <source>Game rumble gain (t3pro-bridge)</source>
-        <translation>Game rumble gain (t3pro-bridge)</translation>
-    </message>
-    <message>
-        <source>Green dot = button with a custom setting. HOME and M are reserved by the controller.</source>
-        <translation>Green dot = button with a custom setting. HOME and M are reserved by the controller.</translation>
-    </message>
-    <message>
-        <source>Gyro bridge (virtual DualShock 4)</source>
-        <translation>Gyro bridge (virtual DualShock 4)</translation>
-    </message>
-    <message>
-        <source>Gyro settings saved</source>
-        <translation>Gyro settings saved</translation>
-    </message>
-    <message>
-        <source>HOME + button shortcuts</source>
-        <translation>HOME + button shortcuts</translation>
-    </message>
-    <message>
-        <source>HOME + button shortcuts and the rumble gain belong to the bridge and are kept.</source>
-        <translation>HOME + button shortcuts and the rumble gain belong to the bridge and are kept.</translation>
-    </message>
-    <message>
-        <source>Hold HOME and press the button. HOME alone still opens Steam. Run by the t3pro-bridge service; changes apply within a second.</source>
-        <translation>Hold HOME and press the button. HOME alone still opens Steam. Run by the t3pro-bridge service; changes apply within a second.</translation>
-    </message>
-    <message>
-        <source>Horizontal sensitivity</source>
-        <translation>Horizontal sensitivity</translation>
-    </message>
-    <message>
-        <source>How it plays</source>
-        <translation>How it plays</translation>
-    </message>
-    <message>
-        <source>Invert horizontal</source>
-        <translation>Invert horizontal</translation>
-    </message>
-    <message>
-        <source>Invert vertical</source>
-        <translation>Invert vertical</translation>
-    </message>
-    <message>
+        <location filename="../qml/App/T3ControllerView.qml" line="+155"/>
         <source>L4 / R4, C1–C4 and T1–T3 are on the back of the controller</source>
         <translation>L4 / R4, C1–C4 and T1–T3 are on the back of the controller</translation>
     </message>
     <message>
-        <source>LED %1</source>
-        <translation>LED %1</translation>
-    </message>
-    <message>
-        <source>Left click</source>
-        <translation>Left click</translation>
-    </message>
-    <message>
-        <source>Lights saved</source>
-        <translation>Lights saved</translation>
-    </message>
-    <message>
-        <source>Macro button</source>
-        <translation>Macro button</translation>
-    </message>
-    <message>
-        <source>Macro cleared</source>
-        <translation>Macro cleared</translation>
-    </message>
-    <message>
-        <source>Macro on %1 (stored in the controller)</source>
-        <translation>Macro on %1 (stored in the controller)</translation>
-    </message>
-    <message>
-        <source>Macro read back with a different number of steps</source>
-        <translation>Macro read back with a different number of steps</translation>
-    </message>
-    <message>
-        <source>Macro saved</source>
-        <translation>Macro saved</translation>
-    </message>
-    <message>
-        <source>Media keys.</source>
-        <translation>Media keys.</translation>
-    </message>
-    <message>
-        <source>Mic mute</source>
-        <translation>Mic mute</translation>
-    </message>
-    <message>
-        <source>Middle click</source>
-        <translation>Middle click</translation>
-    </message>
-    <message>
-        <source>Mode</source>
-        <translation>Mode</translation>
-    </message>
-    <message>
-        <source>Model</source>
-        <translation>Model</translation>
-    </message>
-    <message>
-        <source>Motor level (stored in the pad)</source>
-        <translation>Motor level (stored in the pad)</translation>
-    </message>
-    <message>
-        <source>Mouse buttons and/or the wheel.</source>
-        <translation>Mouse buttons and/or the wheel.</translation>
-    </message>
-    <message>
-        <source>Mute</source>
-        <translation>Mute</translation>
-    </message>
-    <message>
-        <source>Next</source>
-        <translation>Next</translation>
-    </message>
-    <message>
-        <source>None</source>
-        <translation>None</translation>
-    </message>
-    <message>
-        <source>Nothing</source>
-        <translation>Nothing</translation>
-    </message>
-    <message>
-        <source>On/off with a button</source>
-        <translation>On/off with a button</translation>
-    </message>
-    <message>
-        <source>Once per press</source>
-        <translation>Once per press</translation>
-    </message>
-    <message>
-        <source>Only the back buttons (L4, R4, C1–C4, T1–T3) can hold a macro. Green dot = macro saved.</source>
-        <translation>Only the back buttons (L4, R4, C1–C4, T1–T3) can hold a macro. Green dot = macro saved.</translation>
-    </message>
-    <message>
-        <source>Original colours restored</source>
-        <translation>Original colours restored</translation>
-    </message>
-    <message>
-        <source>Original colours: Xbox-style A/B/X/Y (green, red, blue, yellow), white buttons in the Switch layout, white HOME, blue bar, Phantom effect.</source>
-        <translation>Original colours: Xbox-style A/B/X/Y (green, red, blue, yellow), white buttons in the Switch layout, white HOME, blue bar, Phantom effect.</translation>
-    </message>
-    <message>
-        <source>Per step: buttons or keys, then hold ms and wait ms. Keys use Linux names, e.g. LEFTCTRL+2, F12, LEFTALT+TAB.</source>
-        <translation>Per step: buttons or keys, then hold ms and wait ms. Keys use Linux names, e.g. LEFTCTRL+2, F12, LEFTALT+TAB.</translation>
-    </message>
-    <message>
-        <source>Phantom</source>
-        <translation>Phantom</translation>
-    </message>
-    <message>
-        <source>Pick a button</source>
-        <translation>Pick a button</translation>
-    </message>
-    <message>
-        <source>Pick modifiers (Ctrl, Shift, Alt, Win) plus up to 3 keys.</source>
-        <translation>Pick modifiers (Ctrl, Shift, Alt, Win) plus up to 3 keys.</translation>
-    </message>
-    <message>
-        <source>Pick up to %1 buttons pressed together.</source>
-        <translation>Pick up to %1 buttons pressed together.</translation>
-    </message>
-    <message>
-        <source>Play/Pause</source>
-        <translation>Play/Pause</translation>
-    </message>
-    <message>
-        <source>Previous</source>
-        <translation>Previous</translation>
-    </message>
-    <message>
-        <source>Radar</source>
-        <translation>Radar</translation>
-    </message>
-    <message>
-        <source>Read again from the controller</source>
-        <translation>Read again from the controller</translation>
-    </message>
-    <message>
-        <source>Recording… press the sequence on the controller (real timings are kept). Press HOME or Stop to finish. Nothing is saved until you press Save.</source>
-        <translation>Recording… press the sequence on the controller (real timings are kept). Press HOME or Stop to finish. Nothing is saved until you press Save.</translation>
-    </message>
-    <message>
-        <source>Repeat, cycle every</source>
-        <translation>Repeat, cycle every</translation>
-    </message>
-    <message>
-        <source>Response</source>
-        <translation>Response</translation>
-    </message>
-    <message>
-        <source>Restore</source>
-        <translation>Restore</translation>
-    </message>
-    <message>
-        <source>Restore factory defaults</source>
-        <translation>Restore factory defaults</translation>
-    </message>
-    <message>
-        <source>Restore original colours</source>
-        <translation>Restore original colours</translation>
-    </message>
-    <message>
-        <source>Right click</source>
-        <translation>Right click</translation>
-    </message>
-    <message>
-        <source>Save HOME+%1</source>
-        <translation>Save HOME+%1</translation>
-    </message>
-    <message>
-        <source>Save gyro settings</source>
-        <translation>Save gyro settings</translation>
-    </message>
-    <message>
-        <source>Save to %1</source>
-        <translation>Save to %1</translation>
-    </message>
-    <message>
-        <source>Saving a macro replaces the button's own mapping. Clearing it maps the button back to itself.</source>
-        <translation>Saving a macro replaces the button's own mapping. Clearing it maps the button back to itself.</translation>
-    </message>
-    <message>
-        <source>Saving a remap on this button removes its macro.</source>
-        <translation>Saving a remap on this button removes its macro.</translation>
-    </message>
-    <message>
-        <source>Saving…</source>
-        <translation>Saving…</translation>
-    </message>
-    <message>
-        <source>Sends</source>
-        <translation>Sends</translation>
-    </message>
-    <message>
-        <source>Shortcut removed</source>
-        <translation>Shortcut removed</translation>
-    </message>
-    <message>
-        <source>Shortcut saved</source>
-        <translation>Shortcut saved</translation>
-    </message>
-    <message>
-        <source>Solid</source>
-        <translation>Solid</translation>
-    </message>
-    <message>
-        <source>Step %1 sends:</source>
-        <translation>Step %1 sends:</translation>
-    </message>
-    <message>
-        <source>Stop recording</source>
-        <translation>Stop recording</translation>
-    </message>
-    <message>
-        <source>Streamer</source>
-        <translation>Streamer</translation>
-    </message>
-    <message>
-        <source>Switch layout (BAYX)</source>
-        <translation>Switch layout (BAYX)</translation>
-    </message>
-    <message>
-        <source>Tarantula Pro not found. Plug its 2.4 GHz dongle in and switch the pad to XInput mode.</source>
-        <translation>Tarantula Pro not found. Plug its 2.4 GHz dongle in and switch the pad to XInput mode.</translation>
-    </message>
-    <message>
+        <location filename="../qml/App/T3DevicePage.qml" line="+12"/>
+        <location filename="../qml/App/T3MacrosPage.qml" line="-119"/>
+        <location filename="../qml/App/T3MotionPage.qml" line="-25"/>
+        <location filename="../qml/App/T3RemapPage.qml" line="+10"/>
+        <location filename="../qml/App/T3VibrationPage.qml" line="-36"/>
         <source>Tarantula Pro not found. Plug its dongle in (XInput mode).</source>
         <translation>Tarantula Pro not found. Plug its dongle in (XInput mode).</translation>
     </message>
     <message>
-        <source>Test rumble</source>
-        <translation>Test rumble</translation>
+        <location line="+12"/>
+        <location filename="../qml/App/T3LightsPage.qml" line="-62"/>
+        <location filename="../qml/App/T3OutputPicker.qml" line="-1"/>
+        <source>Controller</source>
+        <translation>Controller</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>Model</source>
+        <translation>Model</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Firmware</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Battery</source>
+        <translation>Battery</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Address</source>
+        <translation>Address</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Read again from the controller</source>
+        <translation>Read again from the controller</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/T3LightsPage.qml" line="-24"/>
+        <source>Tarantula Pro not found. Plug its 2.4 GHz dongle in and switch the pad to XInput mode.</source>
+        <translation>Tarantula Pro not found. Plug its 2.4 GHz dongle in and switch the pad to XInput mode.</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>Click A, B, X, Y, HOME or the light bar to change its colour.</source>
+        <translation>Click A, B, X, Y, HOME or the light bar to change its colour.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Button layout</source>
+        <translation>Button layout</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Each layout keeps its own A/B/X/Y colours: Xbox uses the ABXY zone, Switch uses the BAYX zone. The same layout switch is on the controller (hold the gear button).</source>
+        <translation>Each layout keeps its own A/B/X/Y colours: Xbox uses the ABXY zone, Switch uses the BAYX zone. The same layout switch is on the controller (hold the gear button).</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Effect</source>
+        <translation>Effect</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>The bar shows its own colour only in Solid mode; animated effects draw their own colours there.</source>
         <translation>The bar shows its own colour only in Solid mode; animated effects draw their own colours there.</translation>
     </message>
     <message>
-        <source>The controller does not use the gyro by itself.</source>
-        <translation>The controller does not use the gyro by itself.</translation>
-    </message>
-    <message>
-        <source>The gyro bridge already gives Steam the raw gyro. If Steam gyro is also on, both will move the camera — use one or the other.</source>
-        <translation>The gyro bridge already gives Steam the raw gyro. If Steam gyro is also on, both will move the camera — use one or the other.</translation>
-    </message>
-    <message>
-        <source>The gyro is always active.</source>
-        <translation>The gyro is always active.</translation>
-    </message>
-    <message>
-        <source>The gyro works only while the activation button is held.</source>
-        <translation>The gyro works only while the activation button is held.</translation>
-    </message>
-    <message>
-        <source>The motors have 5 levels (0, 25, 50, 75, 100 %). Applies everywhere, also without the bridge.</source>
-        <translation>The motors have 5 levels (0, 25, 50, 75, 100 %). Applies everywhere, also without the bridge.</translation>
-    </message>
-    <message>
-        <source>The pad kept a different vibration level</source>
-        <translation>The pad kept a different vibration level</translation>
-    </message>
-    <message>
-        <source>The pad kept different light settings</source>
-        <translation>The pad kept different light settings</translation>
-    </message>
-    <message>
-        <source>The pad stored a different colour</source>
-        <translation>The pad stored a different colour</translation>
-    </message>
-    <message>
-        <source>The t3pro-bridge service is not running, so these shortcuts are inactive.</source>
-        <translation>The t3pro-bridge service is not running, so these shortcuts are inactive.</translation>
-    </message>
-    <message>
-        <source>Tilt (steering)</source>
-        <translation>Tilt (steering)</translation>
-    </message>
-    <message>
-        <source>Tilt range</source>
-        <translation>Tilt range</translation>
-    </message>
-    <message>
-        <source>Toggle: one press holds it down, the next releases it</source>
-        <translation>Toggle: one press holds it down, the next releases it</translation>
-    </message>
-    <message>
-        <source>Turbo</source>
-        <translation>Turbo</translation>
-    </message>
-    <message>
-        <source>Vertical sensitivity</source>
-        <translation>Vertical sensitivity</translation>
-    </message>
-    <message>
-        <source>Vibration level saved</source>
-        <translation>Vibration level saved</translation>
-    </message>
-    <message>
-        <source>Volume +</source>
-        <translation>Volume +</translation>
-    </message>
-    <message>
-        <source>Volume −</source>
-        <translation>Volume −</translation>
-    </message>
-    <message>
-        <source>Wheel down</source>
-        <translation>Wheel down</translation>
-    </message>
-    <message>
-        <source>Wheel up</source>
-        <translation>Wheel up</translation>
-    </message>
-    <message>
-        <source>While held</source>
-        <translation>While held</translation>
-    </message>
-    <message>
-        <source>While holding a button</source>
-        <translation>While holding a button</translation>
-    </message>
-    <message>
+        <location line="+26"/>
         <source>Zones</source>
         <translation>Zones</translation>
     </message>
     <message>
+        <location line="+47"/>
+        <source>Colour</source>
+        <translation>Colour</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>all LEDs</source>
         <translation>all LEDs</translation>
     </message>
     <message>
-        <source>hold</source>
-        <translation>hold</translation>
+        <location line="+0"/>
+        <source>LED %1</source>
+        <translation>LED %1</translation>
     </message>
     <message>
-        <source>name (optional)</source>
-        <translation>name (optional)</translation>
+        <location line="+12"/>
+        <source>Click a zone to colour all its LEDs, or a single dot to colour just that one.</source>
+        <translation>Click a zone to colour all its LEDs, or a single dot to colour just that one.</translation>
     </message>
     <message>
-        <source>running</source>
-        <translation>running</translation>
+        <location filename="../qml/App/T3MacrosPage.qml" line="-44"/>
+        <source>(choose)</source>
+        <translation>(choose)</translation>
     </message>
     <message>
-        <source>stopped</source>
-        <translation>stopped</translation>
+        <location line="+63"/>
+        <source>Macro button</source>
+        <translation>Macro button</translation>
     </message>
     <message>
-        <source>toggle</source>
-        <translation>toggle</translation>
+        <location line="+10"/>
+        <source>Only the back buttons (L4, R4, C1–C4, T1–T3) can hold a macro. Green dot = macro saved.</source>
+        <translation>Only the back buttons (L4, R4, C1–C4, T1–T3) can hold a macro. Green dot = macro saved.</translation>
     </message>
     <message>
-        <source>wait</source>
-        <translation>wait</translation>
+        <location line="+9"/>
+        <source>Macro on %1 (stored in the controller)</source>
+        <translation>Macro on %1 (stored in the controller)</translation>
     </message>
     <message>
+        <location line="+6"/>
+        <source>Stop recording</source>
+        <translation>Stop recording</translation>
+    </message>
+    <message>
+        <location line="+0"/>
         <source>● Record on the controller</source>
         <translation>● Record on the controller</translation>
     </message>
     <message>
-        <source>PC shortcuts (run by the bridge)</source>
-        <translation>PC shortcuts (run by the bridge)</translation>
+        <location line="+8"/>
+        <source>Recording… press the sequence on the controller (real timings are kept). Press HOME or Stop to finish. Nothing is saved until you press Save.</source>
+        <translation>Recording… press the sequence on the controller (real timings are kept). Press HOME or Stop to finish. Nothing is saved until you press Save.</translation>
     </message>
     <message>
-        <source>HOME + button: hold HOME and press the button (HOME alone still opens Steam). Button alone: the button fires the shortcut by itself — it can even send HOME + A. Run by the t3pro-bridge service; changes apply within a second.</source>
-        <translation>HOME + button: hold HOME and press the button (HOME alone still opens Steam). Button alone: the button fires the shortcut by itself — it can even send HOME + A. Run by the t3pro-bridge service; changes apply within a second.</translation>
+        <location line="+25"/>
+        <source>hold</source>
+        <translation>hold</translation>
     </message>
     <message>
-        <source>Trigger</source>
-        <translation>Trigger</translation>
+        <location line="+2"/>
+        <source>wait</source>
+        <translation>wait</translation>
     </message>
     <message>
-        <source>HOME + button</source>
-        <translation>HOME + button</translation>
+        <location line="+9"/>
+        <source>+ Step</source>
+        <translation>+ Step</translation>
     </message>
     <message>
-        <source>Button alone</source>
-        <translation>Button alone</translation>
+        <location line="+10"/>
+        <source>Step %1 sends:</source>
+        <translation>Step %1 sends:</translation>
     </message>
     <message>
-        <source>The button must stay mapped to itself on the controller (no pad macro or remap on it), otherwise the bridge never sees it. Best on a back button (L4, R4, C1–C4, T1–T3).</source>
-        <translation>The button must stay mapped to itself on the controller (no pad macro or remap on it), otherwise the bridge never sees it. Best on a back button (L4, R4, C1–C4, T1–T3).</translation>
+        <location line="+15"/>
+        <source>How it plays</source>
+        <translation>How it plays</translation>
     </message>
     <message>
-        <source>Per step: what to press, then hold ms and wait ms. Controller: A B X Y LB RB LT RT L3 R3 VIEW MENU UP DOWN LEFT RIGHT HOME CAMERA. Keyboard: Linux names, e.g. LEFTCTRL+2, F12, LEFTALT+TAB. Mouse: LEFT RIGHT MIDDLE SIDE EXTRA WHEEL_UP WHEEL_DOWN. Steam: QAM (quick access menu), MENU or KEYBOARD (on-screen keyboard on/off) — needs the Tarantula Pro Decky plugin, works whatever app is in front (button alone only).</source>
-        <translation>Per step: what to press, then hold ms and wait ms. Controller: A B X Y LB RB LT RT L3 R3 VIEW MENU UP DOWN LEFT RIGHT HOME CAMERA. Keyboard: Linux names, e.g. LEFTCTRL+2, F12, LEFTALT+TAB. Mouse: LEFT RIGHT MIDDLE SIDE EXTRA WHEEL_UP WHEEL_DOWN. Steam: QAM (quick access menu), MENU or KEYBOARD (on-screen keyboard on/off) — needs the Tarantula Pro Decky plugin, works whatever app is in front (button alone only).</translation>
+        <location line="+5"/>
+        <source>Once per press</source>
+        <translation>Once per press</translation>
     </message>
     <message>
-        <source>Save shortcut</source>
-        <translation>Save shortcut</translation>
+        <location line="+9"/>
+        <source>Repeat, cycle every</source>
+        <translation>Repeat, cycle every</translation>
     </message>
     <message>
-        <source>Only the back buttons (L4, R4, C1–C4, T1–T3) can fire a shortcut alone.</source>
-        <translation>Only the back buttons (L4, R4, C1–C4, T1–T3) can fire a shortcut alone.</translation>
+        <location line="+7"/>
+        <source>Save to %1</source>
+        <translation>Save to %1</translation>
     </message>
     <message>
-        <source>Back buttons only. Saving maps the button on the controller to a spare key (L4 = F13 … T3 = F21) that the bridge turns into this shortcut; any pad macro or remap on it is replaced. Removing the shortcut maps the button back to itself.</source>
-        <translation>Back buttons only. Saving maps the button on the controller to a spare key (L4 = F13 … T3 = F21) that the bridge turns into this shortcut; any pad macro or remap on it is replaced. Removing the shortcut maps the button back to itself.</translation>
+        <location line="+5"/>
+        <source>Clear %1</source>
+        <translation>Clear %1</translation>
     </message>
     <message>
-        <source>Steam and the PC</source>
-        <translation>Steam and the PC</translation>
+        <location line="+7"/>
+        <source>Saving a macro replaces the button&apos;s own mapping. Clearing it maps the button back to itself.</source>
+        <translation>Saving a macro replaces the button&apos;s own mapping. Clearing it maps the button back to itself.</translation>
     </message>
     <message>
-        <source>Virtual PS4 controller with gyro (for gyro in Steam)</source>
-        <translation>Virtual PS4 controller with gyro (for gyro in Steam)</translation>
+        <location filename="../qml/App/T3OutputPicker.qml" line="+8"/>
+        <source>Left click</source>
+        <translation>Left click</translation>
     </message>
     <message>
-        <source>On: Steam gets a PS4 controller with the gyro, plus HOME + button shortcuts. The real Xbox controller may still be listed (muted).</source>
-        <translation>On: Steam gets a PS4 controller with the gyro, plus HOME + button shortcuts. The real Xbox controller may still be listed (muted).</translation>
+        <location line="+0"/>
+        <source>Right click</source>
+        <translation>Right click</translation>
     </message>
     <message>
-        <source>Off: Steam sees only the real GameSir Xbox controller. Gyro as mouse, macros and remaps work from the controller itself (Motion tab). Back-button PC shortcuts keep working; HOME + button shortcuts are off.</source>
-        <translation>Off: Steam sees only the real GameSir Xbox controller. Gyro as mouse, macros and remaps work from the controller itself (Motion tab). Back-button PC shortcuts keep working; HOME + button shortcuts are off.</translation>
+        <location line="+1"/>
+        <source>Middle click</source>
+        <translation>Middle click</translation>
     </message>
     <message>
-        <source>HOME + button shortcuts need the virtual PS4 controller (Device tab), which is off. Use “Button alone” on a back button instead.</source>
-        <translation>HOME + button shortcuts need the virtual PS4 controller (Device tab), which is off. Use “Button alone” on a back button instead.</translation>
+        <location line="+1"/>
+        <source>Wheel up</source>
+        <translation>Wheel up</translation>
     </message>
     <message>
-        <source>Virtual PS4 controller on: gyro goes to Steam</source>
-        <translation>Virtual PS4 controller on: gyro goes to Steam</translation>
+        <location line="+1"/>
+        <source>Wheel down</source>
+        <translation>Wheel down</translation>
     </message>
     <message>
-        <source>Virtual PS4 controller off: Steam sees the real controller</source>
-        <translation>Virtual PS4 controller off: Steam sees the real controller</translation>
+        <location line="+0"/>
+        <source>Mute</source>
+        <translation>Mute</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Volume −</source>
+        <translation>Volume −</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Volume +</source>
+        <translation>Volume +</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Mic mute</source>
+        <translation>Mic mute</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Play/Pause</source>
+        <translation>Play/Pause</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Previous</source>
+        <translation>Previous</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Next</source>
+        <translation>Next</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Capture</source>
+        <translation>Capture</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <source>Pick up to %1 buttons pressed together.</source>
+        <translation>Pick up to %1 buttons pressed together.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pick modifiers (Ctrl, Shift, Alt, Win) plus up to 3 keys.</source>
+        <translation>Pick modifiers (Ctrl, Shift, Alt, Win) plus up to 3 keys.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Mouse buttons and/or the wheel.</source>
+        <translation>Mouse buttons and/or the wheel.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Media keys.</source>
+        <translation>Media keys.</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/T3RemapPage.qml" line="-13"/>
+        <source>Nothing</source>
+        <translation>Nothing</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>toggle</source>
+        <translation>toggle</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Pick a button</source>
+        <translation>Pick a button</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Green dot = button with a custom setting. HOME and M are reserved by the controller.</source>
+        <translation>Green dot = button with a custom setting. HOME and M are reserved by the controller.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Button %1</source>
+        <translation>Button %1</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Sends</source>
+        <translation>Sends</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Toggle: one press holds it down, the next releases it</source>
+        <translation>Toggle: one press holds it down, the next releases it</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Turbo</source>
+        <translation>Turbo</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Remove remap</source>
+        <translation>Remove remap</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Saving a remap on this button removes its macro.</source>
+        <translation>Saving a remap on this button removes its macro.</translation>
     </message>
 </context>
 </TS>

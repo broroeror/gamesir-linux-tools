@@ -44,7 +44,7 @@ def _slot_signature_mismatches():
     nothing (issue #6). Static, no device or GUI needed."""
     import ast
     out = []
-    for path in ('bridge.py', 'mouse_bridge.py'):
+    for path in ('bridge.py', 'mouse_bridge.py', 't3pro_gui.py'):
         full = os.path.join(HERE, path)
         if not os.path.exists(full):
             continue
@@ -174,11 +174,12 @@ def _doctor_identity_gaps():
         import doctor
         from vendors.gamesir.models.g7pro import protocol as g7
         from vendors.gamesir.models.kaleid import protocol as kal
+        from vendors.gamesir.models.supernova import protocol as sn
     except Exception:
         return []
     known = set(g7.CONFIG_PIDS) | set(g7.TRANSITION_PIDS) | set(g7.UNCONFIRMED_PIDS) \
         | set(g7.LOCKED_PIDS) \
-        | {g7.PID_NATIVE} | set(kal.ALL_PIDS)
+        | {g7.PID_NATIVE} | set(kal.ALL_PIDS) | set(sn.ALL_PIDS)
     return [f'3537:{pid:04x} is invisible to the diagnostics'
             for pid in sorted(known) if pid not in doctor.USB_IDENTITIES]
 
@@ -216,8 +217,9 @@ def _qml_missing_bridge_members():
     import re
     from bridge import GamesirBridge
     from mouse_bridge import MouseBridge
-    classes = {'bridge': GamesirBridge, 'mouse': MouseBridge}
-    pat = re.compile(r'\b(bridge|mouse)\.([A-Za-z_]\w*)')
+    from t3pro_gui import T3ProBridge
+    classes = {'bridge': GamesirBridge, 'mouse': MouseBridge, 't3': T3ProBridge}
+    pat = re.compile(r'\b(bridge|mouse|t3)\.([A-Za-z_]\w*)')
     missing = {}
     for root, _dirs, files in os.walk(os.path.join(HERE, 'qml')):
         for name in files:
@@ -259,6 +261,12 @@ def main():
     engine.addImportPath(qml_dir)
     bridge = GamesirBridge()
     engine.rootContext().setContextProperty('bridge', bridge)
+    from t3pro_gui import T3ProBridge
+    t3 = T3ProBridge()
+    engine.rootContext().setContextProperty('t3', t3)
+    from background import InertBackground
+    _inert_background = InertBackground()   # no real tray / autostart file
+    engine.rootContext().setContextProperty('background', _inert_background)
     engine.rootContext().setContextProperty('appVersion', 'smoke')
     engine.rootContext().setContextProperty(
         'assetsDir', QUrl.fromLocalFile(os.path.join(HERE, 'assets') + os.sep).toString())

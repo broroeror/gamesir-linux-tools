@@ -3,11 +3,9 @@ import QtQuick.Controls as QQC
 import QtQuick.Layouts
 import App 1.0
 
-// Tarantula Pro macros, two kinds:
-//  * on-pad macros on the back/extra buttons (L4 R4 T1-T3 C1-C4): up to 12
-//    timed steps stored in the controller, played by its firmware. A step can
-//    press several pad buttons together, keyboard keys, mouse or media keys.
-//  * HOME + button shortcuts: software macros the t3pro-bridge service runs.
+// Tarantula Pro macros on the back/extra buttons (L4 R4 T1-T3 C1-C4): up to 12
+// timed steps stored in the controller, played by its firmware. A step can press
+// several pad buttons together, keyboard keys, mouse or media keys.
 Item {
     id: page
 
@@ -17,11 +15,6 @@ Item {
     property bool holdMode: false
     property bool loop: false
     property int loopTime: 1000
-
-    property string homeBtn: "A"
-    property string homeMode: "chord"    // "chord" = HOME + button, "button" = the button alone
-    property string homeName: ""
-    property var homeSteps: []
 
     function clone(o) { return JSON.parse(JSON.stringify(o)) }
     function loadKey(k) {
@@ -45,8 +38,6 @@ Item {
         var s = steps.slice(); s.splice(i, 1); steps = s
         selStep = Math.max(0, Math.min(selStep, s.length - 1)); syncPicker()
     }
-    function setHomeStepLater(i, field, v) { Qt.callLater(setHomeStep, i, field, v) }
-    function removeHomeStep(i) { var s = homeSteps.slice(); s.splice(i, 1); homeSteps = s }
     function stepText(s) {
         var pre = s.kind === "kb" ? "⌨ " : s.kind === "mouse" ? "🖱 " : s.kind === "media" ? "♪ " : ""
         return pre + (s.names.length ? s.names.join(" + ") : qsTranslate("UI", "(choose)"))
@@ -59,17 +50,7 @@ Item {
         }
         return out
     }
-    function loadHome(b, mode) {
-        if (mode !== undefined) homeMode = mode
-        homeBtn = b; homeName = ""; homeSteps = []
-        for (var i = 0; i < t3.homeMacros.length; i++)
-            if (t3.homeMacros[i].button === b && t3.homeMacros[i].mode === homeMode) {
-                homeName = t3.homeMacros[i].name
-                homeSteps = clone(t3.homeMacros[i].steps)
-            }
-    }
-    function setHomeStep(i, field, v) { var s = homeSteps.slice(); s[i] = clone(s[i]); s[i][field] = v; homeSteps = s }
-    Component.onCompleted: { loadKey(selKey); loadHome(homeBtn) }
+    Component.onCompleted: loadKey(selKey)
     Connections {
         target: t3
         function onStateChanged() { if (!t3.busy && !t3.recording) page.loadKey(page.selKey) }
@@ -134,128 +115,6 @@ Item {
                         width: parent.width; wrapMode: Text.WordWrap
                         text: qsTranslate("UI", "Only the back buttons (L4, R4, C1–C4, T1–T3) can hold a macro. Green dot = macro saved.")
                         color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                    }
-                }
-
-                // ======================= HOME shortcuts =======================
-                Card {
-                    Layout.fillWidth: true
-                    title: qsTranslate("UI", "PC shortcuts (run by the bridge)")
-                    Text {
-                        width: parent.width; wrapMode: Text.WordWrap
-                        text: t3.bridgeRunning
-                            ? qsTranslate("UI", "HOME + button: hold HOME and press the button (HOME alone still opens Steam). Button alone: the button fires the shortcut by itself — it can even send HOME + A. Run by the t3pro-bridge service; changes apply within a second.")
-                            : qsTranslate("UI", "The t3pro-bridge service is not running, so these shortcuts are inactive.")
-                        color: t3.bridgeRunning ? Theme.textFaint : Theme.warn
-                        font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                    }
-                    Repeater {
-                        model: t3.homeMacros
-                        delegate: Row {
-                            required property var modelData
-                            spacing: 8
-                            PillButton {
-                                label: (modelData.mode === "chord" ? "HOME+" : "") + modelData.button
-                                highlight: page.homeBtn === modelData.button && page.homeMode === modelData.mode
-                                onClicked: page.loadHome(modelData.button, modelData.mode)
-                            }
-                            Label {
-                                text: (modelData.name ? modelData.name + ": " : "") +
-                                      modelData.steps.map(function (s) { return s.names }).join(" → ")
-                                elide: Text.ElideRight; width: 240
-                            }
-                        }
-                    }
-                    Rectangle { width: parent.width; height: 1; color: Theme.cardBorder }
-                    Row {
-                        spacing: 6
-                        Label { text: qsTranslate("UI", "Trigger") + "  " }
-                        PillButton { label: qsTranslate("UI", "HOME + button"); highlight: page.homeMode === "chord"
-                                     onClicked: page.loadHome(page.homeBtn, "chord") }
-                        PillButton { label: qsTranslate("UI", "Button alone"); highlight: page.homeMode === "button"
-                                     onClicked: page.loadHome(t3.soloKeys.indexOf(page.homeBtn) >= 0 ? page.homeBtn : "R4", "button") }
-                    }
-                    Text {
-                        width: parent.width; wrapMode: Text.WordWrap
-                        visible: page.homeMode === "chord" && !t3.virtualDs4
-                        text: qsTranslate("UI", "HOME + button shortcuts need the virtual PS4 controller (Device tab), which is off. Use “Button alone” on a back button instead.")
-                        color: Theme.warn; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                    }
-                    Text {
-                        width: parent.width; wrapMode: Text.WordWrap
-                        visible: page.homeMode === "button"
-                        text: qsTranslate("UI", "Back buttons only. Saving maps the button on the controller to a spare key (L4 = F13 … T3 = F21) that the bridge turns into this shortcut; any pad macro or remap on it is replaced. Removing the shortcut maps the button back to itself.")
-                        color: Theme.warn; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                    }
-                    Row {
-                        spacing: 8
-                        Label { text: page.homeMode === "chord" ? "HOME +" : qsTranslate("UI", "Button") }
-                        DropdownButton {
-                            width: 100
-                            readonly property var keys: page.homeMode === "button" ? t3.soloKeys : t3.chordKeys
-                            model: keys
-                            currentIndex: Math.max(0, keys.indexOf(page.homeBtn))
-                            onActivated: function (i) { page.loadHome(keys[i]) }
-                        }
-                        QQC.TextField {
-                            width: 190
-                            text: page.homeName
-                            placeholderText: qsTranslate("UI", "name (optional)")
-                            color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                            background: Rectangle { color: Theme.bg; radius: 6; border.color: Theme.cardBorder; border.width: 1 }
-                            onEditingFinished: page.homeName = text
-                        }
-                    }
-                    Repeater {
-                        model: page.homeSteps
-                        delegate: Row {
-                            required property var modelData
-                            required property int index
-                            spacing: 6
-                            Label { text: (index + 1) + "."; width: 18 }
-                            DropdownButton {
-                                width: 100
-                                model: [qsTranslate("UI", "Controller"), qsTranslate("UI", "Keyboard"), qsTranslate("UI", "Mouse"), "Steam"]
-                                currentIndex: modelData.kind === "key" ? 1 : modelData.kind === "mouse" ? 2 : modelData.kind === "steam" ? 3 : 0
-                                onActivated: function (i) { page.setHomeStepLater(index, "kind", ["pad", "key", "mouse", "steam"][i]) }
-                            }
-                            QQC.TextField {
-                                width: 130
-                                text: modelData.names
-                                placeholderText: modelData.kind === "key" ? "LEFTCTRL+2" : modelData.kind === "mouse" ? "LEFT"
-                                               : modelData.kind === "steam" ? "QAM / MENU / KEYBOARD" : "HOME+A"
-                                color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                                background: Rectangle { color: Theme.bg; radius: 6; border.color: Theme.cardBorder; border.width: 1 }
-                                onEditingFinished: page.setHomeStepLater(index, "names", text)
-                            }
-                            NumField { value: modelData.hold; onCommitted: function (v) { page.setHomeStepLater(index, "hold", Math.max(10, v)) } }
-                            NumField { value: modelData.delay; onCommitted: function (v) { page.setHomeStepLater(index, "delay", v) } }
-                            PillButton {
-                                label: "✕"
-                                onClicked: Qt.callLater(page.removeHomeStep, index)
-                            }
-                        }
-                    }
-                    Text {
-                        width: parent.width; wrapMode: Text.WordWrap
-                        text: qsTranslate("UI", "Per step: what to press, then hold ms and wait ms. Controller: A B X Y LB RB LT RT L3 R3 VIEW MENU UP DOWN LEFT RIGHT HOME CAMERA. Keyboard: Linux names, e.g. LEFTCTRL+2, F12, LEFTALT+TAB. Mouse: LEFT RIGHT MIDDLE SIDE EXTRA WHEEL_UP WHEEL_DOWN. Steam: QAM (quick access menu), MENU or KEYBOARD (on-screen keyboard on/off) — needs the Tarantula Pro Decky plugin, works whatever app is in front (button alone only).")
-                        color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                    }
-                    Row {
-                        spacing: 8
-                        PillButton {
-                            label: qsTranslate("UI", "+ Step")
-                            onClicked: { var s = page.homeSteps.slice(); s.push({kind: "pad", names: "", hold: 60, delay: 40}); page.homeSteps = s }
-                        }
-                        PillButton {
-                            label: qsTranslate("UI", "Save shortcut"); highlight: true
-                            enabled: page.homeSteps.length > 0
-                            onClicked: Qt.callLater(function () { t3.setHomeMacro(page.homeBtn, page.homeName, page.homeSteps, page.homeMode) })
-                        }
-                        PillButton {
-                            label: qsTranslate("UI", "Remove")
-                            onClicked: { t3.removeHomeMacro(page.homeBtn, page.homeMode); page.loadHome(page.homeBtn) }
-                        }
                     }
                 }
             }

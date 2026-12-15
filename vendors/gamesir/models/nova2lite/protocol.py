@@ -255,19 +255,28 @@ def streams_live_data(devnode: str, secs: float = 0.5) -> bool:
 
 
 def parse_device_info(data) -> dict:
-    """Decode a 0x01 device-info reply into firmware/battery/charging fields."""
+    """Decode a 0x01 device-info reply into firmware/battery/charging fields.
+
+    Byte 18 is the battery: 0..100 is the charge in percent while running on
+    battery; 0xFF means charging (on the cable, or a charger while on the
+    receiver), and the level is NOT reported then -- measured at ~85% (#76).
+    So 0xFF is "charging, level unknown", never 100%. Bit 7 has no meaning of
+    its own: it was never seen set. Bytes 16..17 are fixed (0x04, 0x02)."""
     global _device_info_verified
-    if not data or len(data) < 18 or data[0] != 0x01 or data[1] == 0x00:
+    if not data or len(data) < 19 or data[0] != 0x01 or data[1] == 0x00:
         return {}
     out = {}
     fw_lo, fw_hi = data[10], data[11]
     if fw_hi or fw_lo:
         out['firmware'] = f'{fw_hi}.{fw_lo:02x}'
-    bat_raw = data[16] & 0x0F
-    if bat_raw <= 5:
-        out['battery'] = min(100, bat_raw * 25)
-    out['charging'] = (data[17] == 0x02) or (bat_raw >= 5)
-    if 'firmware' in out and 'battery' in out:
+    bat_raw = data[18]
+    if bat_raw == 0xFF:
+        out['battery'] = None            # clears a stale level from before charging
+        out['charging'] = True
+    elif bat_raw <= 100:
+        out['battery'] = bat_raw
+        out['charging'] = False
+    if 'firmware' in out and 'charging' in out:
         _device_info_verified = True
     return out
 

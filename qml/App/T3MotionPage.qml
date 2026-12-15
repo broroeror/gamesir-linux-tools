@@ -3,11 +3,9 @@ import QtQuick.Controls as QQC
 import QtQuick.Layouts
 import App 1.0
 
-// Tarantula Pro gyro handled by the controller itself (same options as
-// GameSir Connect's motion page): how it is activated, what it drives (left
-// or right stick, or the mouse), aim/tilt mode, axes, sensitivity, inversion
-// and deadzone. Independent of the t3pro-bridge, which always passes the raw
-// gyro to Steam through the virtual DS4.
+// Tarantula Pro gyro handled by the controller itself: how it is activated, what
+// it drives (left or right stick, or the mouse), aim/tilt mode, axes,
+// sensitivity, inversion and deadzone.
 Item {
     id: page
     property var m: ({})
@@ -84,7 +82,7 @@ Item {
                     Pills {
                         width: parent.width
                         value: page.m.activation || 0
-                        // values follow the firmware's trigger enum (SDK): 1 one-shot = toggle, 2 hold
+                        // as checked on the pad: 1 toggles per press, 2 works while held
                         options: [[0, qsTranslate("UI", "Off")], [2, qsTranslate("UI", "While holding a button")],
                                   [1, qsTranslate("UI", "On/off with a button")], [3, qsTranslate("UI", "Always on")]]
                         onChosen: function (v) { page.set("activation", v) }
@@ -124,12 +122,6 @@ Item {
                         options: [[0, qsTranslate("UI", "None")], [1, qsTranslate("UI", "Left stick")],
                                   [2, qsTranslate("UI", "Right stick")], [4, qsTranslate("UI", "Mouse")]]
                         onChosen: function (v) { page.set("output", v) }
-                    }
-                    Label {
-                        width: parent.width; wrapMode: Text.WordWrap
-                        visible: (page.m.output || 0) !== 0 && t3.bridgeRunning
-                        color: Theme.warn
-                        text: qsTranslate("UI", "The gyro bridge already gives Steam the raw gyro. If Steam gyro is also on, both will move the camera — use one or the other.")
                     }
                     Label { text: qsTranslate("UI", "Mode") }
                     Pills {

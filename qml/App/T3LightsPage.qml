@@ -3,7 +3,7 @@ import QtQuick.Controls as QQC
 import QtQuick.Layouts
 import App 1.0
 
-// Original GameSir Tarantula Pro lighting (SAPJoy protocol, t3pro_gui.py).
+// Original GameSir Tarantula Pro lighting (t3pro_gui.py).
 // Every change is written to the pad, saved and read back by the bridge, so
 // there is no Save bar here. Hue on the wire is 0..255, S/V are 0..100.
 Item {
@@ -118,10 +118,6 @@ Item {
                             width: parent.width; wrapMode: Text.WordWrap
                             text: qsTranslate("UI", "Each layout keeps its own A/B/X/Y colours: Xbox uses the ABXY zone, Switch uses the BAYX zone. The same layout switch is on the controller (hold the gear button).")
                             color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                        }
-                        ConfirmButton {
-                            label: qsTranslate("UI", "Restore original colours")
-                            onConfirmed: t3.restoreDefaultColors()
                         }
                     }
 

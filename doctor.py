@@ -21,6 +21,7 @@ Dependency-light on purpose: stdlib + hid only, NO Qt — it must run headless
 import glob
 import os
 import platform
+import re
 import stat
 import sys
 import time
@@ -29,6 +30,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # vendors we care about: GameSir controllers + the Logitech mouse work
 VENDOR_NAMES = {0x3537: 'GameSir', 0x046D: 'Logitech'}
+# Logitech ids Deadband configures: the G502 X (wired, wireless) and its
+# LIGHTSPEED receiver (vendors/logitech/hidpp.py).
+LOGI_SUPPORTED = (0xC098, 0x409F, 0xC547)
 
 # Sourced from the protocol module rather than copied, because the copy already
 # drifted: the app learned to name other G7 Pro editions and this table didn't,
@@ -86,6 +90,21 @@ except Exception:                      # partial install -- report what we can
     KALEID_IDENTITIES = {}
     KALEID_WRITABLE = ()
 
+# The Super Nova: recognised, never opened for configuration. Named so a report
+# says "Super Nova dongle" rather than an unknown 3537 id.
+try:
+    from vendors.gamesir.models.supernova import protocol as _sn
+    SUPER_NOVA_IDENTITIES = {
+        pid: f'Super Nova {_sn.identity_name(pid)}'
+             + (' (configurable in PC mode)' if pid in _sn.CONFIG_PIDS
+                else ' (not configurable yet)')
+        for pid in _sn.ALL_PIDS
+    }
+    _SN_WIRED_DS4 = _sn.PID_WIRED_DS4
+except Exception:                      # partial install -- report what we can
+    SUPER_NOVA_IDENTITIES = {}
+    _SN_WIRED_DS4 = (0x054C, 0x09CC)
+
 # Identities Deadband opens over raw USB, so a permission denial on one is a real
 # fault; anything else is never opened and a denial there is the intended state.
 USB_IDENTITIES = dict(G7_IDENTITIES)
@@ -101,6 +120,7 @@ try:
     })
 except Exception:                      # partial install -- report what we can
     _se = None
+USB_IDENTITIES.update(SUPER_NOVA_IDENTITIES)
 NEEDS_USB = frozenset(G7_NEEDS_USB) | frozenset(KALEID_WRITABLE)
 
 # A rule can legitimately live in EITHER directory: /etc is for rules an admin
@@ -215,6 +235,14 @@ def _media_keys_dropped(desc):
     0, so media keys never arrive (#47). The hid-bpf fixup rewrites these bytes,
     so a fixed pad no longer matches."""
     return len(desc) == 214 and desc[76:83] == bytes.fromhex('19002bffff0000')
+
+
+def _g7_candidate(dev):
+    """An unreported G7 Pro edition Deadband tries by name (#72)."""
+    try:
+        return _g7.is_candidate(dev.get('pid'), dev.get('product'))
+    except NameError:                  # partial install, no protocol module
+        return False
 
 
 def _sysfs_nodes():
@@ -470,12 +498,66 @@ def _version():
         return '?'
 
 
-def _same_file(left, right):
+def _rule_lines(path):
+    """The rules in a udev file, one per line, ignoring comments, blank lines
+    and spacing -- what udev acts on, not how the file happens to be laid out."""
+    lines = []
+    with open(path, encoding='utf-8', errors='replace') as f:
+        for line in f:
+            line = ' '.join(line.split())
+            if line and not line.startswith('#') and line not in lines:
+                lines.append(line)
+    return lines
+
+
+def _rule_label(line):
+    """A short name for one rule: the USB id or product name it matches."""
+    m = re.search(r'ATTRS?\{idProduct\}=="([0-9a-fA-F]{4})"', line)
+    if m:
+        v = re.search(r'ATTRS?\{idVendor\}=="([0-9a-fA-F]{4})"', line)
+        return f'{v.group(1) if v else "?"}:{m.group(1)}'.lower()
+    m = re.search(r'ATTRS?\{product\}=="([^"]*)"', line)
+    if m:
+        return f'"{m.group(1)}"'
+    return line if len(line) <= 40 else line[:37] + '...'
+
+
+def _compare_rules(installed, source):
+    """Which rules the shipped copy has that the installed one lacks, and the
+    reverse. A byte compare called a rule 'outdated' over a comment or a line
+    ending (#74); only the rules themselves decide whether it matters."""
     try:
-        with open(left, 'rb') as a, open(right, 'rb') as b:
-            return a.read() == b.read()
+        have, want = _rule_lines(installed), _rule_lines(source)
     except OSError:
-        return False
+        return None
+    return {'missing': [_rule_label(l) for l in want if l not in have],
+            'extra': [_rule_label(l) for l in have if l not in want]}
+
+
+def _rule_status(r):
+    """The one-line udev rule status for the report."""
+    if not r['installed']:
+        return 'NOT INSTALLED'
+    status = 'installed' + (' (packaged)' if r.get('packaged') else '')
+    missing, extra = r.get('missing') or [], r.get('extra') or []
+    if r.get('current') is None:
+        # no source tree to compare against (an installed app): installed is
+        # all we can honestly claim
+        return status
+
+    def some(labels):
+        shown = ', '.join(labels[:3])
+        return shown + (f', +{len(labels) - 3} more' if len(labels) > 3 else '')
+
+    if missing:
+        status += (f', missing {len(missing)} rule{"s" if len(missing) != 1 else ""} '
+                   f'from this version ({some(missing)})')
+    else:
+        status += ', matches this version'
+    if extra:
+        status += (f'; has {len(extra)} rule{"s" if len(extra) != 1 else ""} this '
+                   f'version doesn\'t ({some(extra)})')
+    return status
 
 
 # ------------------------------------------------------------ not Linux (macOS)
@@ -648,14 +730,20 @@ def collect():
 
     for label, (paths, source) in UDEV_RULES.items():
         found = _find_rule(paths)
+        # with no source tree (an installed app) we can't compare, so don't
+        # claim the rule is stale -- that reads as a problem when it isn't
+        diff = (_compare_rules(found, source)
+                if (found and os.path.exists(source)) else None)
         rep['rules'][label] = {
             'installed': found is not None,
             'path': found,
             'packaged': bool(found and found.startswith('/usr/lib/')),
             'source_present': os.path.exists(source),
-            # with no source tree (an installed app) we can't compare, so don't
-            # claim the rule is stale -- that reads as a problem when it isn't
-            'current': _same_file(found, source) if (found and os.path.exists(source)) else None,
+            # current = every rule this version ships is installed; extra
+            # local rules don't make it stale
+            'current': None if diff is None else not diff['missing'],
+            'missing': diff['missing'] if diff else [],
+            'extra': diff['extra'] if diff else [],
         }
 
     for n in _sysfs_nodes():
@@ -730,6 +818,17 @@ def collect():
                     + ('' if os.access(node, os.R_OK | os.W_OK)
                         else ' USB access is missing; install the G7 SE udev rule and reconnect.'))
                 continue
+            if (dev.get('pid') not in USB_IDENTITIES and _g7_candidate(dev)):
+                meta = dev.get('usb') or {}
+                node = '/dev/bus/usb/%03d/%03d' % (meta.get('bus', 0), meta.get('address', 0))
+                rep['usb_devices'].append({
+                    'pid': dev['pid'], 'identity': 'G7 Pro, untested edition (tried by name)',
+                    'g7se': False, 'candidate': True,
+                    'product': dev.get('product', ''), 'port': dev['port'],
+                    'node': node, 'access': os.access(node, os.R_OK | os.W_OK),
+                    'interfaces': _interfaces(meta.get('sysfs')),
+                })
+                continue
             if dev.get('pid') not in USB_IDENTITIES:
                 # An identity Deadband doesn't know and that has no hidraw node
                 # (so the HID section can't show it): list it with its interfaces,
@@ -785,6 +884,12 @@ def collect():
                 'G7 SE (3537:108f) found in an Xbox mode Deadband hasn\'t been tested with '
                 'yet. Input works through the kernel\'s xpad driver; configuration is '
                 'tested on 3537:1069 only.')
+        elif n.get('candidate'):
+            rep['verdict'].append(
+                f'G7 Pro 3537:{n["pid"]:04x} found: an edition Deadband hasn\'t seen before. It '
+                'is tried as an untested edition: settings are only offered once the '
+                'controller answers, and every save is read back. Please share this report '
+                'in an issue so it can be added properly.')
         elif n['identity'] == 'not recognised':
             rep['verdict'].append(
                 f'GameSir 3537:{n["pid"]:04x} found, an identity Deadband doesn\'t recognise '
@@ -802,6 +907,13 @@ def collect():
                 'when you switch platform mode, so if you just used a button '
                 'combo it may have moved to Switch/PS mode rather than into '
                 'configuration mode. Put it back in Xbox/XInput mode and re-check.')
+            if any((o['vid'], o['pid']) == _SN_WIRED_DS4 for o in others):
+                rep['verdict'].append(
+                    'A 054c:09cc "Wireless Controller" may be a GameSir Super '
+                    'Nova on its USB-C cable: plugged in from off, it always '
+                    'comes up as a DualShock 4, and the mode combo does not '
+                    'change it once plugged in. Input works. To configure it, '
+                    'use its 2.4 GHz dongle in PC mode.')
         else:
             rep['verdict'].append(
                 'No GameSir device is enumerated. If one is plugged in, check '
@@ -831,9 +943,12 @@ def collect():
                 # route, not copying a file they don't have
                 fix = ('    reinstall/update the package (it ships the rule), then\n'
                        '    sudo udevadm control --reload-rules && sudo udevadm trigger')
+            why = ('the udev rule is NOT installed' if not rule.get('installed')
+                   else 'the installed udev rule is missing rules this version '
+                        'has')
             rep['verdict'].append(
-                'GameSir device found but NOT openable (permission denied), and '
-                'the current udev rule is NOT installed. Fix:\n'
+                f'GameSir device found but NOT openable (permission denied), and '
+                f'{why}. Fix:\n'
                 + fix + '\nthen UNPLUG AND REPLUG the controller.')
         else:
             rep['verdict'].append(
@@ -886,6 +1001,20 @@ def collect():
         ready = [n for n in rep['usb_devices'] if n['pid'] in G7_WRITABLE]
         transition = [n for n in rep['usb_devices'] if n['pid'] == 0x100A]
         native = [n for n in rep['usb_devices'] if n['pid'] == 0x1022]
+        nova = [n for n in rep['usb_devices'] if n['pid'] in SUPER_NOVA_IDENTITIES]
+        if any(n['pid'] in _sn.CONFIG_PIDS for n in nova):
+            rep['verdict'].append(
+                'GameSir Super Nova dongle found (3537:103e). Remaps, vibration '
+                'and stick/trigger deadzones are configurable through its HID '
+                'configuration channel, which needs the dongle in PC mode and '
+                'hidraw access (the GameSir udev rule). The id is shared with the '
+                'T3 Pro; the app checks the pad\'s device type before writing.')
+        if any(n['pid'] not in _sn.CONFIG_PIDS for n in nova):
+            rep['verdict'].append(
+                'GameSir Super Nova (wired, 3537:100e) found. Input works; the '
+                'app does not configure it over the cable (it only comes up as '
+                '100e when plugged in while already on in Xbox mode, and that '
+                'channel was never verified). Use the 2.4 GHz dongle to configure it.')
         other_ed = [n for n in rep['usb_devices'] if n['pid'] in G7_UNCONFIRMED]
         if other_ed:
             names = ', '.join(sorted({G7_UNCONFIRMED[n['pid']] for n in other_ed}))
@@ -948,11 +1077,19 @@ def collect():
                 'until it comes up as 3537:1012; its lighting is editable only '
                 'there. Input works in every mode.')
 
-    monodes = [n for n in rep['nodes'] if n['vid'] == 0x046D]
+    logi_nodes = [n for n in rep['nodes'] if n['vid'] == 0x046D]
+    monodes = [n for n in logi_nodes if n['pid'] in LOGI_SUPPORTED]
     if monodes and all(n['verdict'] == 'no-access' for n in monodes):
         rep['verdict'].append(
             'Logitech mouse found but not openable — install its udev rule '
             '(Settings shows the commands on the mouse page) and replug.')
+    elif logi_nodes and not monodes:
+        # Another Logitech mouse (#86: a G203): the rule is deliberately
+        # G502 X-only, so "install the rule" would be wrong advice.
+        names = sorted({n['product'] or f'046d:{n["pid"]:04x}' for n in logi_nodes})
+        rep['verdict'].append(
+            f'{", ".join(names)} found. Deadband only configures the Logitech '
+            'G502 X LIGHTSYNC, so it leaves this mouse alone; nothing to fix.')
     try:
         rep['usb_links'] = _usb_links()
     except Exception:
@@ -973,15 +1110,7 @@ def format_report(rep):
              f'— backend: {rep["hidapi_backend"]}')
     L.append(f'- Raw USB: {rep.get("raw_usb_backend", "?")}')
     for label, r in rep['rules'].items():
-        if not r['installed']:
-            status = 'NOT INSTALLED'
-        elif r.get('current') is False:
-            status = 'installed, OUTDATED'
-        else:
-            # current is None when there's no source tree to compare against (an
-            # installed app). Installed is all we can honestly claim.
-            status = 'installed' + (' (packaged)' if r.get('packaged') else '')
-        L.append(f'- udev rule ({label}): {status}')
+        L.append(f'- udev rule ({label}): {_rule_status(r)}')
     L.append('')
     L.append('### Devices')
     # Link speed per physical device: decides what poll rate is actually deliverable.
@@ -1020,7 +1149,7 @@ def format_report(rep):
                  f'({n.get("identity", "unknown")})  "{n["product"]}" port {n["port"]}')
         if _se and n['pid'] in _se.LAYOUT_PIDS:
             L.append('    diagnostic USB access: ' + ('OK' if n['access'] else 'PERMISSION DENIED'))
-        elif n['pid'] not in NEEDS_USB:
+        elif n['pid'] not in NEEDS_USB and not n.get('candidate'):
             # Deadband only opens the identities it can configure, plus the one
             # it transitions through. Everything else -- a detect-only edition,
             # or 1022, which is transitioned by holding SHARE + MENU on the pad
@@ -1182,18 +1311,7 @@ def _probe_gamesir():
         try:
             dev.open_path(path)
             dev.set_nonblocking(True)
-            for label, cmd in (('firmware (0f 09)', (0x0F, 0x09)),
-                               ('active profile (0f 0b)', (0x0F, 0x0B)),
-                               ('read bank 1 @0x0000 x16 (0f 04)', (0x0F, 0x04, 0x01, 0x00, 0x00, 0x10))):
-                dev.write(pad(*cmd))
-                replies, end = [], time.time() + 0.6
-                while time.time() < end:
-                    r = dev.read(64)
-                    if r and r[0] == 0x10:
-                        replies.append(bytes(r[:24]).hex(' '))
-                    time.sleep(0.01)
-                out.append(f'    {label}: ' + ('; '.join(sorted(set(replies))[:3]) or 'no reply'))
-                time.sleep(0.1)
+            out += _family_questions(dev)
         except Exception as e:
             out.append(f'    could not ask it: {e!r}')
         finally:
@@ -1205,6 +1323,43 @@ def _probe_gamesir():
         out.append('- none to ask (no GameSir HID config channel that Deadband '
                    'can\'t already use)')
     return out
+
+
+# The family's read-only questions, each with the reply that answers it. Pads
+# like the Tarantula 8K answer LATE while streaming input -- up to 8000 reports a
+# second -- so a reply is matched to its question (a late one used to land in the
+# next question's window and read as 'no reply', #73), the stream is drained as
+# fast as it comes, and each question is asked up to three times, as the app does.
+FAMILY_QUESTIONS = (
+    ('firmware (0f 09)', (0x0F, 0x09), (0x10, 0x0A)),
+    ('active profile (0f 0b)', (0x0F, 0x0B), (0x10, 0x0C)),
+    ('read bank 1 @0x0000 x16 (0f 04)', (0x0F, 0x04, 0x01, 0x00, 0x00, 0x10),
+     (0x10, 0x05, 0x01, 0x00, 0x00)),
+)
+
+
+def _family_questions(dev, tries=3, wait=0.8):
+    """Ask a family-protocol pad the read-only questions; one line each."""
+    from gs_common import pad
+    lines = []
+    for label, cmd, want in FAMILY_QUESTIONS:
+        answer, streamed = None, 0
+        for _attempt in range(tries):
+            dev.write(pad(*cmd))
+            end = time.time() + wait
+            while time.time() < end and answer is None:
+                r = dev.read(64)
+                if not r:
+                    time.sleep(0.0005)
+                elif bytes(r[:len(want)]) == bytes(want):
+                    answer = bytes(r[:24]).hex(' ')
+                else:
+                    streamed += 1
+            if answer is not None:
+                break
+        note = f'  ({streamed} input reports streamed meanwhile)' if streamed else ''
+        lines.append(f'    {label}: {answer or "no reply"}{note}')
+    return lines
 
 
 def _ask(dev, cmd, want, wait=0.6):

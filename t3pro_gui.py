@@ -1,27 +1,23 @@
 """QML bridge for the original GameSir Tarantula Pro (dongle 3537:103e).
 
-The pad speaks GameSir's SAPJoy command protocol (vendors/gamesir/models/t3pro),
-not the register map the main GamesirBridge drives, so it gets its own small
-device bridge beside it, the same way MouseBridge does for the G502 X.
+The pad speaks its own command protocol (vendors/gamesir/models/t3pro), not the
+register map the main GamesirBridge drives, so it gets its own small device
+bridge beside it, the same way MouseBridge does for the G502 X.
 
 Every change is written straight to the pad, saved, and read back. Device I/O
-runs on one worker thread, so the UI never blocks on the dongle. The software
-side (HOME + button macros, rumble gain) lives in ~/.config/t3pro/bridge.json,
-which the t3pro-bridge service reloads by itself.
+runs on one worker thread, so the UI never blocks on the dongle. The dongle id is
+shared with the Super Nova: `present` turns true only once the pad has reported
+the Tarantula Pro's device type, and every job confirms it again before anything
+else is sent.
 """
-import json
 import os
 import queue
-import sys
 import threading
 import time
 
 from PySide6.QtCore import Property, QCoreApplication, QObject, QTimer, Signal, Slot
 
 from vendors.gamesir.models.t3pro import protocol as p
-
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools'))
-import t3pro_macros as hm  # noqa: E402
 
 MODE_NAMES = ['Off', 'Solid', 'Breathing', 'Phantom', 'Streamer', 'Radar']
 ZONES = [  # (wire id, label, led count)
@@ -33,7 +29,6 @@ ZONES = [  # (wire id, label, led count)
 PAD_TARGETS = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'L3', 'R3', 'UP', 'DOWN', 'LEFT',
                'RIGHT', 'VIEW', 'MENU', 'CAMERA', 'L4', 'R4']
 REMAP_KEYS = list(p.APP_KEYS)
-BACKUP_DIR = os.path.expanduser('~/.local/share/t3pro')
 
 
 def tr(text):
@@ -58,6 +53,9 @@ class T3ProBridge(QObject):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._present = False
+        self._nodes = ()                 # dongle nodes at the last poll
+        self._other_model = False        # they answered, and it's not this pad
+        self._identifying = False
         self._busy = False
         self._recording = ''
         self._rec_stop = threading.Event()
@@ -81,19 +79,21 @@ class T3ProBridge(QObject):
     # ---------------------------------------------------------------- worker
     def _worker(self):
         while True:
-            fn, ok_msg = self._jobs.get()
-            result = {'ok_msg': ok_msg}
+            fn, ok_msg, identify, nodes = self._jobs.get()
+            result = {'ok_msg': ok_msg, 'identify': identify, 'nodes': nodes}
             try:
-                with p.Tarantula(timeout=0.4) as t:
+                with p.open_pad(timeout=0.4) as t:
                     result.update(fn(t) or {})
+            except p.NotATarantulaPro as e:
+                result.update(error=str(e), other_model=True)
             except (p.ProtocolError, OSError) as e:
                 result['error'] = str(e)
             self._done.emit(result)
 
-    def _submit(self, fn, ok_msg=''):
+    def _submit(self, fn, ok_msg='', identify=False):
         self._pending += 1
         self._set_busy(True)
-        self._jobs.put((fn, ok_msg))
+        self._jobs.put((fn, ok_msg, identify, self._nodes))
 
     def _set_busy(self, b):
         if b != self._busy:
@@ -104,6 +104,15 @@ class T3ProBridge(QObject):
     def _on_done(self, r):
         self._pending = max(0, self._pending - 1)
         self._set_busy(self._pending > 0)
+        # an answer about a dongle that has since been swapped says nothing
+        same_dongle = r['nodes'] == self._nodes
+        if r.get('identify'):
+            self._identifying = False
+            if 'error' not in r and same_dongle:
+                self._set_present(True)
+        if r.get('other_model') and same_dongle:    # e.g. a Super Nova now behind the dongle
+            self._other_model = True
+            self._set_present(False)
         st = r.get('state')
         if st:
             self._info = st.get('info', self._info)
@@ -121,7 +130,11 @@ class T3ProBridge(QObject):
             self.recordingChanged.emit()
             self.recorded.emit(key, steps)
         if 'error' in r:
-            self.message.emit(r['error'], True)
+            if self._recording:              # a recording that died must not stay "on"
+                self._recording = ''
+                self.recordingChanged.emit()
+            if not r.get('identify'):        # probing a silent pad is not news
+                self.message.emit(r['error'], True)
         elif r.get('mismatch'):
             self.message.emit(r['mismatch'], True)
         elif r.get('ok_msg'):
@@ -159,16 +172,35 @@ class T3ProBridge(QObject):
         }
         return {'state': st}
 
-    def _poll(self):
-        present = p.find_hidraw() is not None
+    def _set_present(self, present):
         if present != self._present:
             self._present = present
-            self.presenceChanged.emit()
-            if present:
-                self._submit(self._read_all)
-            else:
+            if not present:
                 self._info = {}
-                self.stateChanged.emit()
+            self.presenceChanged.emit()
+            self.stateChanged.emit()
+
+    @staticmethod
+    def _current_nodes():
+        """Nodes plus their creation time, so a replug under the same name counts."""
+        out = []
+        for path in p.find_nodes():
+            try:
+                out.append((path, os.stat(path).st_ctime_ns))
+            except OSError:
+                pass
+        return tuple(out)
+
+    def _poll(self):
+        nodes = self._current_nodes()
+        if nodes != self._nodes:
+            self._nodes = nodes
+            self._other_model = False
+            self._set_present(False)
+        # a pad that is off or asleep gets asked again on the next poll
+        if nodes and not self._present and not self._other_model and not self._identifying:
+            self._identifying = True
+            self._submit(self._read_all, identify=True)
 
     # ---------------------------------------------------------------- properties
     @Property(bool, notify=presenceChanged)
@@ -285,58 +317,6 @@ class T3ProBridge(QObject):
     def vibRight(self):
         return self._vib[1]
 
-    # software side (no pad I/O)
-    @Property(float, notify=stateChanged)
-    def rumbleGain(self):
-        return float(hm.load_config().get('rumble_gain', 1.0))
-
-    @Property(list, constant=True)
-    def chordKeys(self):
-        return list(hm.CHORD_KEYS)
-
-    @Property(list, constant=True)
-    def soloKeys(self):
-        return list(p.SIGNAL_KEYS)
-
-    @Property(list, notify=stateChanged)
-    def homeMacros(self):
-        """Software macros run by the bridge: mode 'chord' = HOME + button,
-        mode 'button' = the button alone."""
-        out = []
-        cfg = hm.load_config()
-        for mode, section in (('chord', 'home_macros'), ('button', 'button_macros')):
-            for k, m in sorted(cfg.get(section, {}).items()):
-                steps = m.get('steps', []) if isinstance(m, dict) else m
-                rows = []
-                for s in steps:
-                    kind = ('steam' if s.get('steam') else 'key' if s.get('keys')
-                            else 'mouse' if s.get('mouse') else 'pad')
-                    names = ([s['steam'].upper()] if s.get('steam') else
-                             s.get('keys') or s.get('mouse') or s.get('pad', []))
-                    rows.append({'kind': kind, 'names': '+'.join(x.replace('KEY_', '') for x in names),
-                                 'hold': int(s.get('hold', 60)), 'delay': int(s.get('delay', 40))})
-                out.append({'button': k, 'mode': mode,
-                            'name': m.get('name', '') if isinstance(m, dict) else '', 'steps': rows})
-        return out
-
-    @Property(bool, notify=stateChanged)
-    def virtualDs4(self):
-        return bool(hm.load_config().get('ds4', True))
-
-    @Slot(bool)
-    def setVirtualDs4(self, on):
-        cfg = hm.load_config()
-        cfg['ds4'] = bool(on)
-        hm.save_config(cfg)
-        os.system('systemctl --user restart t3pro-bridge >/dev/null 2>&1')
-        self.stateChanged.emit()
-        self.message.emit(tr('Virtual PS4 controller on: gyro goes to Steam') if on
-                          else tr('Virtual PS4 controller off: Steam sees the real controller'), False)
-
-    @Property(bool, notify=stateChanged)
-    def bridgeRunning(self):
-        return os.system('systemctl --user -q is-active t3pro-bridge') == 0
-
     # ---------------------------------------------------------------- slots
     @Slot()
     def refresh(self):
@@ -394,30 +374,6 @@ class T3ProBridge(QObject):
         self._layout = layout
         self.stateChanged.emit()
         self._submit(job, 'Button layout saved')
-
-    @Slot()
-    def restoreDefaultColors(self):
-        def job(t):
-            t.set_light_param(**p.DEFAULT_LIGHT)
-            t.set_default_colors()
-            t.save()
-            time.sleep(0.15)
-            return {'state': {'light': t.get_light_param(),
-                              'zones': {z: t.get_light_color(z) for z, _, _ in ZONES}}}
-        self._submit(job, 'Original colours restored')
-
-    @Slot()
-    def factoryReset(self):
-        def job(t):
-            data = t.dump()
-            os.makedirs(BACKUP_DIR, exist_ok=True)
-            path = os.path.join(BACKUP_DIR, f'backup-{time.strftime("%Y%m%d-%H%M%S")}-before-reset.json')
-            with open(path, 'w') as f:
-                json.dump(data, f, indent=2)
-            t.factory_defaults()
-            time.sleep(0.2)
-            return self._read_all(t)
-        self._submit(job, 'Factory defaults restored (backup saved first)')
 
     @Slot(str, list, bool, bool, int)
     def setMacro(self, key, steps, hold, loop, loop_time):
@@ -483,7 +439,7 @@ class T3ProBridge(QObject):
 
     @Slot(str)
     def resetRemap(self, key):
-        self.setRemap(key, 'pad', [p.DEFAULT_REMAP.get(key, key)], False, 0)
+        self.setRemap(key, 'pad', [key], False, 0)
 
     @Slot('QVariantMap')
     def setMotion(self, m):
@@ -503,7 +459,7 @@ class T3ProBridge(QObject):
 
     @Slot(int, int)
     def setVibration(self, left, right):
-        # the pad stores 5 levels (0/25/50/75/100 %, GameSir Connect's "motor 0-4")
+        # the pad stores 5 levels (0/25/50/75/100 %)
         snap = lambda v: max(0, min(100, int(round(v / 25.0)) * 25))  # noqa: E731
         want = (snap(left), snap(right))
         self._vib = list(want)
@@ -528,13 +484,6 @@ class T3ProBridge(QObject):
             t.vibrate_test(0, 0)
         self._submit(job)
 
-    @Slot(float)
-    def setRumbleGain(self, g):
-        cfg = hm.load_config()
-        cfg['rumble_gain'] = round(max(0.0, min(2.0, g)), 2)
-        hm.save_config(cfg)
-        self.stateChanged.emit()
-
     # ---- recording a macro from the pad itself -----------------------------
     REC_BUTTONS = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'L3', 'R3', 'VIEW', 'MENU',
                    'UP', 'DOWN', 'LEFT', 'RIGHT']
@@ -546,14 +495,11 @@ class T3ProBridge(QObject):
         self._recording = key
         self._rec_stop.clear()
         self.recordingChanged.emit()
-        bits = {n: hm.PAD_BITS[n] for n in self.REC_BUTTONS}
+        bits = {n: p.STATE_BITS[n] for n in self.REC_BUTTONS}
+        home_byte, home_bit = p.STATE_BITS['HOME']
 
         def job(t):
-            # the bridge streams the pad state only in virtual-DS4 mode
-            own_stream = (os.system('systemctl --user -q is-active t3pro-bridge') != 0
-                          or not hm.load_config().get('ds4', True))
-            if own_stream:
-                t.set_gamepad_state_report(1)
+            t.set_gamepad_state_report(1)
             events, prev, t0 = [], set(), None
             end = time.time() + 30
             try:
@@ -563,10 +509,10 @@ class T3ProBridge(QObject):
                     except BlockingIOError:
                         time.sleep(0.002)
                         continue
-                    if r[:4] != bytes([6, 0x1A, 0x0A, 3]):
+                    if r[:4] != p.STATE_HEADER:
                         continue
                     e = r[4:]
-                    if e[8] & 1:                      # HOME ends the recording
+                    if e[home_byte] >> home_bit & 1:  # HOME ends the recording
                         break
                     cur = {n for n, (i, b) in bits.items() if e[i] >> b & 1}
                     now = time.time()
@@ -576,8 +522,7 @@ class T3ProBridge(QObject):
                         events.append((int((now - t0) * 1000), frozenset(cur)))
                         prev = cur
             finally:
-                if own_stream:
-                    t.set_gamepad_state_report(0)
+                t.set_gamepad_state_report(0)
             # chords: each stretch with buttons down is one step
             steps, start, held = [], None, frozenset()
             for ms, cur in events + [(events[-1][0] + 1 if events else 0, frozenset())]:
@@ -597,58 +542,3 @@ class T3ProBridge(QObject):
     @Slot()
     def stopRecord(self):
         self._rec_stop.set()
-
-    # ---- HOME + button shortcuts (bridge config) ---------------------------
-    @Slot(str, str, list, str)
-    def setHomeMacro(self, button, name, steps, mode):
-        """steps: [{kind: 'pad'|'key'|'mouse', names: 'HOME+A' / 'LEFTCTRL+2' / 'LEFT', hold, delay}]"""
-        out = []
-        for s in steps:
-            names = [n.strip().upper() for n in str(s.get('names', '')).split('+') if n.strip()]
-            st = {'hold': int(s.get('hold', 60)), 'delay': int(s.get('delay', 40))}
-            if s.get('kind') == 'key':
-                st['keys'] = [n if n.startswith('KEY_') else 'KEY_' + n for n in names]
-            elif s.get('kind') == 'mouse':
-                st['mouse'] = names
-            elif s.get('kind') == 'steam':
-                st['steam'] = (names[0] if names else 'QAM').lower()
-            else:
-                st['pad'] = names
-            out.append(st)
-        try:
-            hm.validate_steps(out)
-        except ValueError as e:
-            self.message.emit(str(e), True)
-            return
-        button = button.upper()
-        if mode == 'button' and button not in p.SIGNAL_KEYS:
-            self.message.emit(tr('Only the back buttons (L4, R4, C1–C4, T1–T3) can fire a shortcut alone.'), True)
-            return
-        cfg = hm.load_config()
-        section = 'button_macros' if mode == 'button' else 'home_macros'
-        cfg.setdefault(section, {})[button] = {'name': name, 'steps': out}
-        hm.save_config(cfg)
-        self.stateChanged.emit()
-        if mode != 'button':
-            self.message.emit(tr('Shortcut saved'), False)
-            return
-
-        def job(t):          # the back button sends its signal key to the bridge
-            t.request(0x01, 0x01, bytes([p.KEYS[button], 0xFF]) + bytes(14))
-            t.set_key_mapping(button, [p.SIGNAL_KEYS[button]], kind='kb')
-            t.save()
-            time.sleep(0.15)
-            remap = t.get_remap(button)
-            return {'state': {'remaps': {button: remap},
-                              'macros': {button: self._read_macro(t, button, remap)}}}
-        self._submit(job, 'Shortcut saved')
-
-    @Slot(str, str)
-    def removeHomeMacro(self, button, mode):
-        cfg = hm.load_config()
-        cfg.get('button_macros' if mode == 'button' else 'home_macros', {}).pop(button.upper(), None)
-        hm.save_config(cfg)
-        self.stateChanged.emit()
-        if mode == 'button' and button.upper() in p.SIGNAL_KEYS:
-            self.resetRemap(button.upper())       # back to sending itself
-        self.message.emit(tr('Shortcut removed'), False)

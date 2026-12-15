@@ -15,3 +15,11 @@
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c098", TAG+="uaccess"
 # via the Lightspeed receiver
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c547", TAG+="uaccess"
+
+# Toggle macros (Macros tab -> Playback -> Toggle) are played by Deadband itself:
+# it watches the mouse for the button's trigger key and types the macro through a
+# virtual keyboard. That needs read access to the G502 X's own input nodes (only
+# those, matched by name) and to /dev/uinput, as Solaar, Steam and KDE Connect
+# also grant. Nothing here is used unless you set up a Toggle macro.
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{idVendor}=="046d", ATTRS{name}=="*G502*", TAG+="uaccess"
+KERNEL=="uinput", SUBSYSTEM=="misc", OPTIONS+="static_node=uinput", TAG+="uaccess"

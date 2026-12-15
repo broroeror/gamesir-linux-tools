@@ -16,11 +16,14 @@ re-tread them. This is a hobby RE effort; corrections and additions welcome.
 | Device | USB IDs | Input on Linux | Config editor on Linux | Verdict |
 |---|---|---|---|---|
 | **Cyclone 2** *(GameSir, VID 0x3537)* | `0575` / `100b` / `1053` | ✅ vendor `0x12` | ✅ full | **Fully supported** |
-| **G7 Pro** *(Shadow Ember, Amazon)* | `109b` (wired config) · `109c` (dongle config) · `10ba` / `10bb` (Amazon wired / dongle config) · `100a` (transition) · `1022` (native/GIP) · `1003` / `1004` (White Trimode wired / dock; 1004 shared with the T4 Kaleid) · `105d` / `105e` (Zenless Zone Zero wired / dongle) | ✅ evdev or claimed USB telemetry | ✅ four profiles + core/extras | **Writes on 109b/109c/10ba/10bb/1003/1004/105d/105e** — 109b/109c contributed and verified by [@brcly](https://github.com/brcly); 10ba/10bb write round-trip verified on my own pad; 1003/1004 confirmed by an owner (#9); 105d/105e tested by their owner (#56) |
+| **G7 Pro** *(Shadow Ember, Amazon)* | `109b` (wired config) · `109c` (dongle config) · `10ba` / `10bb` (Amazon wired / dongle config) · `100a` (transition) · `1022` (native/GIP) · `1003` / `1004` (White Trimode wired / dock; 1004 shared with the T4 Kaleid) · `105d` / `105e` (Zenless Zone Zero wired / dongle) · `106a` / `106b` (black and yellow edition) | ✅ evdev or claimed USB telemetry | ✅ four profiles + core/extras | **Writes on 109b/109c/10ba/10bb/1003/1004/105d/105e/106a/106b** — 109b/109c contributed and verified by [@brcly](https://github.com/brcly); 10ba/10bb write round-trip verified on my own pad; 1003/1004 confirmed by an owner (#9); 105d/105e tested by their owner (#56); 106a/106b by theirs (#71) |
 | **Kaleid** *(Xbox-licensed)* | `1012` (Xbox/GIP, configurable) · `1082` (DirectInput) · `1086` (XInput) — cycled with `M + Xbox` | ✅ mainline `xpad` (matches by interface class, no PID quirk) | ✅ lighting only — full keyframe editor; profile banks read-confirmed, not written | **Supported for lighting**, write round-trip verified by @bloodrizer on their pad |
 | **G7 SE** | `1010` | ✅ mainline `xpad` / claimed USB | ✅ L4/R4 gamepad remaps + 250/500/1000 Hz rate | **Verified on descriptor 6.30**, [protocol notes](g7se.md) |
 | **G7 Pro 8K PC** | `10c5`–`10c8` + `1032`/`1033` (Royal2) edition pairs | ✅ vendor `0x12` | ✅ full incl. motion/macros/lights | **Fully supported** |
-| **Tarantula Pro 8K** | `103d` (PC/XBOX mode) · `103c` (auto-detected non-PC mode, no config) | ✅ vendor `0x12` | ✅ rebinds (9 extras), macros, sticks, triggers, motion, poll rate — no lighting yet | **Supported**, write round-trip verified on my own pad |
+| **Tarantula Pro 8K** | `103d` (PC/XBOX mode) · `10ff` (PC/XBOX mode, newer units incl. MenaRD; same answers and registers, owners' reports, #73) · `103c` (auto-detected non-PC mode, no config) | ✅ vendor `0x12` | ✅ rebinds (9 extras), macros, sticks, triggers, motion, poll rate — no lighting yet | **Supported**, write round-trip verified on my own pad |
+| **Nova 2 Lite** | `100f` (wired) · `1098` (2.4 GHz receiver; `2106` = receiver with no pad) | ✅ hidraw (`0xFF7A` vendor page, `0xF4` input stream) | ✅ remaps (gamepad targets), sticks, triggers, vibration, D-pad options, backup, battery — T4N2 opcode protocol, device info checked before writes | **Supported**, contributed and verified by [@ry2x](https://github.com/ry2x) (#39); battery byte 18 = 0..100, `0xFF` while charging (#76) |
+| **Tarantula Pro (original)** | `103e` (2.4 GHz dongle, XInput mode; shared with the Super Nova) · `1050` (wired, input-only) | ✅ mainline `xpad` + hidraw | ✅ lights, rebinds, macros, pad-side gyro, layout, vibration — report `07`/`06` on vendor page `0xffa0`; see [T3PRO.md](T3PRO.md) | **Supported**, writes read back on a real pad (dongle) |
+| **Super Nova** | `103e` (2.4 GHz dongle, PC mode; shared with the T3 Pro) · `100e` (wired, input-only) | ✅ mainline `xpad` + hidraw | ✅ remaps, vibration, stick/trigger deadzones (app and `supernova_tool.py`) — report `07`/`06` on vendor page `0xffa0`, its own protocol family | **Write round-trip verified on a real pad (dongle)** |
 | **G502 X LIGHTSPEED** *(Logitech, VID 0x046d)* | `c098` (wired) · `409f` / `c547` (receiver) | ✅ standard HID | ✅ full — profiles, G-Shift, DPI, macros | **Fully supported** |
 | 8BitDo *(future)* | — | — | — | Not started |
 
@@ -533,9 +536,12 @@ steps per typed character.
 
 ## To be tested
 
-- **G7 Pro sleep timer.** On a Zenless Zone Zero pad (#56) bank `0x20` `0x01F7`
-  sits where the 8K's sleep timer does relative to auto and brightness; the owner
-  set 5 and 25 and the pad switched off after that many minutes. Not in the app yet.
+- **G7 Pro sleep timer at 0.** The timer (bank `0x20` `0x01F7`, minutes) is in the
+  app: the owner of a Zenless Zone Zero pad set 5 and 25 (#56), and on an Amazon
+  edition a 1-minute timer applied through the Device tab switched the pad off
+  after a minute. Whether 0 means "never" as on the 8K is untested, so the app
+  doesn't offer it.
+
 - **White Trimode writes.** `1003`/`1004` are enabled on an owner's report that
   every value read back exactly as set on Windows (#9). Nobody has yet watched a
   write land on one the way `10ba` was tested.

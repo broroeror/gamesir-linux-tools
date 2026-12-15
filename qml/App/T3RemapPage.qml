@@ -5,7 +5,7 @@ import App 1.0
 
 // Tarantula Pro button remapping, stored in the pad: any button can send
 // other pad buttons (up to 4 together), keyboard keys, mouse buttons/wheel or
-// media keys, with turbo (8 / 12 / 20 Hz like the official app) and toggle.
+// media keys, with turbo (8 / 12 / 20 Hz) and toggle.
 Item {
     id: page
     property string sel: "L4"
@@ -130,7 +130,7 @@ Item {
                         onClicked: t3.setRemap(page.sel, page.kind, page.names, page.toggle, page.turbo)
                     }
                     PillButton {
-                        label: qsTranslate("UI", "Back to default")
+                        label: qsTranslate("UI", "Remove remap")
                         onClicked: t3.resetRemap(page.sel)
                     }
                 }

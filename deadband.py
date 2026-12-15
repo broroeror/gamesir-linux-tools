@@ -33,20 +33,26 @@ def _parse_cli():
     parser.add_argument('--probe', action='store_true',
                         help='with --doctor: also ask connected devices a few '
                              'read-only questions (close Deadband first)')
+    parser.add_argument('--tray', action='store_true',
+                        help='start in the system tray without opening the window '
+                             '(what "Start Deadband when I log in" uses)')
     parser.add_argument('--version', action='version',
                         version=f'%(prog)s {__version__}')
     options, passthrough = parser.parse_known_args()
     if options.doctor:
         from doctor import run_cli
         raise SystemExit(run_cli())
-    # Leave any Qt command-line arguments for QGuiApplication.
+    # Leave any Qt command-line arguments for QApplication.
     sys.argv[:] = [sys.argv[0], *passthrough]
+    return options
 
 
-_parse_cli()
+OPTIONS = _parse_cli()
 
 from PySide6.QtCore import QUrl, QSettings
-from PySide6.QtGui import QGuiApplication, QIcon
+from PySide6.QtGui import QIcon
+# QApplication rather than QGuiApplication: the tray icon is a Qt Widgets object
+from PySide6.QtWidgets import QApplication
 from PySide6.QtQml import QQmlApplicationEngine
 
 from reader import read_controller, press_select_loop, release_controller
@@ -54,6 +60,7 @@ from bridge import GamesirBridge
 from mouse_bridge import MouseBridge
 from t3pro_gui import T3ProBridge
 from i18n import LanguageManager
+from background import Background
 import kwin
 import mousegrab
 
@@ -98,7 +105,7 @@ def main():
         if not kwin.available():
             mousegrab.start()   # EVIOCGRAB fallback (non-KDE); KDE uses the KWin plugin
 
-    app = QGuiApplication(sys.argv)
+    app = QApplication(sys.argv)
     app.aboutToQuit.connect(release_controller)
     app.setApplicationName(APP_NAME)
     app.setOrganizationName(ORG_NAME)
@@ -120,8 +127,20 @@ def main():
     engine.rootContext().setContextProperty('bridge', bridge)
     mouse = MouseBridge()
     engine.rootContext().setContextProperty('mouse', mouse)
-    t3 = T3ProBridge()          # original Tarantula Pro (SAPJoy protocol, own device tab)
+    t3 = T3ProBridge()          # original Tarantula Pro (its own protocol and device tab)
     engine.rootContext().setContextProperty('t3', t3)
+    background = Background(app, bridge, start_hidden=OPTIONS.tray,
+                            icon_path=icon_path if os.path.exists(icon_path) else None)
+    language.languageChanged.connect(background.retranslate)
+    if sys.platform.startswith('linux'):
+        # G502 X Toggle macros play here, while Deadband runs (tray included).
+        # Nothing is opened unless one is configured.
+        from vendors.logitech import hostmacro, pctoggles
+        toggles = hostmacro.ToggleService()
+        toggles.set_toggles(pctoggles.by_keycode())
+        mouse.pcTogglesChanged.connect(lambda: toggles.set_toggles(pctoggles.by_keycode()))
+        app.aboutToQuit.connect(toggles.stop)
+    engine.rootContext().setContextProperty('background', background)
     engine.rootContext().setContextProperty('appVersion', __version__)
     engine.rootContext().setContextProperty(
         'assetsDir', QUrl.fromLocalFile(ASSETS_DIR + os.sep).toString())

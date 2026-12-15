@@ -31,6 +31,7 @@ from vendors.gamesir.models.kaleid import protocol as kaleid
 from vendors.gamesir.models.g7se import protocol as g7se
 from vendors.gamesir.models.g7se import input as g7se_input
 from vendors.gamesir.models.nova2lite import protocol as nova2lite
+from vendors.gamesir.models.supernova import protocol as supernova
 
 
 _active_usb_handle = None
@@ -151,7 +152,10 @@ def _label(ctrl):
     otherwise shows as a phantom controller); `wired` drives the connection icon."""
     prof = profiles.detect_one(ctrl['pid'], ctrl.get('product'))
     bcd = ctrl.get('bcd') or (device_bcd(ctrl['nodes'][0]) if ctrl['nodes'] else None)
-    return {'id': ctrl['id'], 'name': prof.short if prof else 'Unknown',
+    name = prof.short if prof else 'Unknown'
+    if prof is profiles.G7_PRO and g7pro.is_candidate(ctrl['pid'], ctrl.get('product')):
+        name += ' (untested edition)'
+    return {'id': ctrl['id'], 'name': name,
             'port': ctrl['port'], 'pid': ctrl['pid'],
             'live': _probe_live(ctrl, prof),
             'wired': _is_wired(prof, ctrl['pid'], bcd)}
@@ -183,7 +187,8 @@ def _pick_selected(controllers):
                  if profiles.detect_one(c['pid'], c.get('product'))
                  not in (None, profiles.G7_NATIVE, profiles.G7_PRO_OTHER,
                          profiles.G7_PRO_LOCKED, profiles.G7_SE,
-                         profiles.G7_SE_OTHER, profiles.G7_8K_HID)),
+                         profiles.G7_SE_OTHER, profiles.G7_8K_HID,
+                         profiles.SUPER_NOVA_OTHER)),
                 (live or controllers)[0])
 
 
@@ -349,6 +354,12 @@ def read_controller():
             control.pump_demo_reads()
             time.sleep(0.05)
             continue
+        # Every pass starts with no battery reading (None = unknown, hidden): a
+        # session fills it in from its own source, and a model without one
+        # (Kaleid, a Super Nova that hasn't answered yet) never shows a stale or
+        # made-up 0 %.
+        state['battery'] = None
+        state['charging'] = False
         controllers = _rescan()
         if not controllers:
             if state.get('demo'):       # demo flipped on during the scan: the
@@ -429,6 +440,19 @@ def read_controller():
                 state['config_status'] = 'Released to games'
                 state['config_phase'] = 'released'
                 read_session_evdev(sel['id'])
+            if state.get('demo'):
+                continue
+            state['connected'] = False
+            state['mode_ok'] = False
+            time.sleep(0.3)
+            continue
+
+        # A Super Nova behind its dongle. Configuring never takes it from games
+        # (hidraw on interface 1 leaves xpad on interface 0 bound), so there is
+        # no claim/release: the session runs whenever the pad is selected.
+        if prof is profiles.SUPER_NOVA:
+            state['connected'] = True
+            read_session_supernova(sel)
             if state.get('demo'):
                 continue
             state['connected'] = False
@@ -538,6 +562,22 @@ def read_controller():
             state['config_status'] = (f'G7 Pro {mode} can\'t be configured: hold {combo} '
                                       'on the controller to switch back (#17)')
             state['config_phase'] = 'failed'
+            read_session_evdev(sel['id'], force_wrong_mode=True)
+            state['connected'] = False
+            time.sleep(0.3)
+            continue
+
+        # A Super Nova identity with no verified write path (the wired 100e):
+        # named, input-only, nothing opened for configuration.
+        if prof is profiles.SUPER_NOVA_OTHER:
+            kind = supernova.identity_name(sel['pid']) or 'unrecognised identity'
+            state['connected'] = True
+            state['mode_ok'] = False
+            state['config_status'] = (
+                f'Super Nova ({kind}) — config isn\'t supported yet; input works. '
+                f'An issue with `lsusb -v -d {supernova.VID:04x}:{sel["pid"]:04x}` '
+                'output would help get it added.')
+            state['config_phase'] = ''           # no claim session on this pad
             read_session_evdev(sel['id'], force_wrong_mode=True)
             state['connected'] = False
             time.sleep(0.3)
@@ -889,7 +929,8 @@ def transition_g7_identity(ctrl):
         devices = _rescan()
         current = next((item for item in devices if item['id'] == ctrl['id']), None)
         if current is not None:
-            if current['pid'] in g7pro.CONFIG_PIDS:
+            if (current['pid'] in g7pro.CONFIG_PIDS
+                    or g7pro.is_candidate(current['pid'], current.get('product'))):
                 state['config_status'] = 'Connecting configuration…'
                 state['config_phase'] = 'claiming'
                 return True
@@ -997,13 +1038,54 @@ def read_session_seusb(ctrl):
             state['config_phase'] = 'released'
 
 
+_G7_CANDIDATE_TIMEOUT = 4.0     # s an untested edition gets to answer (#72)
+# A paired pad streams ~62 telemetry frames a second even when idle (measured on
+# an Amazon-edition dongle). Silence this long on a DONGLE means no pad behind
+# it: some dongles stay on USB with their pad off (#56), and Save would only
+# time out. Wired pads are the USB device themselves, so they aren't checked.
+_G7_PAD_SILENCE = 2.0
+G7_STATUS_CLAIMED = 'Configuring · controller unavailable to games'
+G7_STATUS_NO_PAD = ("The dongle is connected, but the controller isn't answering. "
+                    'Turn the controller on.')
+
+
+def _iface0_is_vendor(sysfs):
+    """Is the USB device's interface 0 vendor class (0xff), as on every G7 Pro
+    configuration identity? Unknown (no sysfs, e.g. macOS) counts as yes, so
+    nothing changes where it can't be checked."""
+    if not sysfs:
+        return True
+    real = os.path.realpath(sysfs)
+    try:
+        with open(os.path.join(real, f'{os.path.basename(real)}:1.0', 'bInterfaceClass'),
+                  encoding='ascii') as stream:
+            return int(stream.read().strip(), 16) == 0xFF
+    except (OSError, ValueError):
+        return True
+
+
 def read_session_g7usb(ctrl):
     """Own a ready G7 vendor interface and multiplex config/live input."""
     global _active_usb_handle
     usbmeta = ctrl.get('usb') or {}
+    candidate = (ctrl['pid'] if g7pro.is_candidate(ctrl['pid'], ctrl.get('product'))
+                 else None)
+    if candidate is not None and not _iface0_is_vendor(usbmeta.get('sysfs')):
+        # A G7 Pro in a plain-HID game mode (#88: firmware 2.55's 6700/6701,
+        # gamepad + keyboard + mouse) still names itself "GameSir-G7 Pro". Tried
+        # as an untested edition it was claimed, stayed silent, was released
+        # and retried every few seconds, which kept kicking the user out of the
+        # editor. It has no settings channel, so leave it to games.
+        state['config_claimed'] = False
+        state['config_status'] = (f'This G7 Pro mode ({g7pro.VID:04x}:{ctrl["pid"]:04x}) '
+                                  'has no settings channel, so Deadband leaves it to games.')
+        state['config_phase'] = 'failed'
+        state['mode_ok'] = False
+        time.sleep(1.0)
+        return
     try:
         handle = g7pro.open_device(usbmeta['bus'], usbmeta['address'],
-                                   usbmeta['sysfs'])
+                                   usbmeta['sysfs'], candidate=candidate)
     except Exception as exc:
         state['config_claimed'] = False
         state['config_status'] = str(exc)
@@ -1019,8 +1101,12 @@ def read_session_g7usb(ctrl):
     state.update(gyro=None, accel=None, imu_time=0.0)
     state['driving'] = ctrl['id']
     state['config_claimed'] = True
-    state['config_status'] = 'Configuring · controller unavailable to games'
+    state['config_status'] = ('Configuring an untested G7 Pro edition · controller '
+                              'unavailable to games' if candidate is not None else
+                              G7_STATUS_CLAIMED)
     state['config_phase'] = 'claimed'
+    state['g7_pad_absent'] = False
+    on_dongle = g7pro.connection_kind(ctrl['pid']) is False
     state['access'] = 'ok'
     state['edit_profile'] = state.get('edit_profile') or state.get('profile') or 1
     gen = control.generation()
@@ -1031,6 +1117,7 @@ def read_session_g7usb(ctrl):
     standard_frames = 0
     telemetry_error = False
     session_error = False
+    last_input = session_started
     try:
         for _ in range(3):
             control.g7_heartbeat(gen)
@@ -1052,6 +1139,20 @@ def read_session_g7usb(ctrl):
                 ids = [c['id'] for c in _rescan()]
                 if ctrl['id'] not in ids or state.get('selected') not in (None, ctrl['id']):
                     break
+            if (candidate is not None and not saw_vendor
+                    and time.monotonic() - session_started >= _G7_CANDIDATE_TIMEOUT):
+                # an untested edition that never answers: hand it back to games
+                telemetry_error = True
+                state['config_wanted'] = False
+                state['config_status'] = (f'G7 Pro {ctrl["pid"]:04x} isn\'t answering '
+                                          'configuration; it may be in another mode')
+                state['config_phase'] = 'failed'
+                break
+            if (on_dongle and not state.get('g7_pad_absent')
+                    and time.monotonic() - last_input >= _G7_PAD_SILENCE):
+                state['g7_pad_absent'] = True
+                state['config_status'] = G7_STATUS_NO_PAD
+                state['config_phase'] = 'claimed'    # still claimed: no overlay
             report = handle.read(64, timeout_ms=120)
             if not report:
                 continue
@@ -1062,6 +1163,8 @@ def read_session_g7usb(ctrl):
                     telemetry_error = True
                     state['config_wanted'] = False
                     state['config_status'] = (
+                        f'G7 Pro {ctrl["pid"]:04x} isn\'t answering configuration; it '
+                        'may be in another mode' if candidate is not None else
                         f'USB identity {ctrl["pid"]:04x} returned standard XInput '
                         'reports instead of configuration telemetry')
                     state['config_phase'] = 'failed'
@@ -1071,6 +1174,11 @@ def read_session_g7usb(ctrl):
                     and report[3] == g7pro.RESPONSE_MARKER:
                 saw_vendor = True
             if g7pro.parse_input(report, state):
+                last_input = time.monotonic()
+                if state.get('g7_pad_absent'):
+                    state['g7_pad_absent'] = False
+                    state['config_status'] = G7_STATUS_CLAIMED
+                    state['config_phase'] = 'claimed'
                 button_capture.record(ctrl['id'])
                 continue
             if len(report) >= 9 and report[0] == 0x10 and report[3] == 0x3C:
@@ -1105,10 +1213,95 @@ def read_session_g7usb(ctrl):
             _active_usb_handle = None
         state['driving'] = None
         state['config_claimed'] = False
+        state['g7_pad_absent'] = False
         state.update(gyro=None, accel=None, imu_time=0.0)
         if not state.get('config_wanted') and not telemetry_error and not session_error:
             state['config_status'] = 'Released to games'
             state['config_phase'] = 'released'
+
+
+def read_session_supernova(ctrl):
+    """Open a Super Nova's config channel, publish it, and run the live view.
+
+    The config channel is the hidraw node of the dongle's HID interface 1 (the
+    one declaring vendor page 0xffa0). It is opened here, on the reader thread,
+    checked to really be a Super Nova -- 3537:103e is shared with the T3 Pro --
+    and published through control.set_supernova_link; bridge workers then send
+    whole-block reads/writes through control.supernova_request. Input for the
+    live view comes from evdev (xpad, interface 0) exactly as for any evdev pad,
+    and reading it here is what keeps this session alive until the pad is
+    unplugged or another one selected.
+
+    Failure modes, each with its own message:
+      * no 0xffa0 node: the dongle is not in PC mode (in its Switch/PS modes it
+        is a different USB device altogether) -> input-only;
+      * open refused: udev rule missing -> input-only, with the access banner;
+      * no reply: the pad is off or asleep behind the dongle -> retry shortly;
+      * the write fails (OSError): the dongle was unplugged or switched modes
+        mid-check -> return, and read_controller finds it again;
+      * another device type: a T3 Pro on the shared dongle -> input-only."""
+    from vendors.gamesir.models.supernova import config as sn_config
+    from vendors.gamesir.models.supernova import transport as sn_transport
+
+    def input_only(status):
+        state['config_status'] = status
+        state['config_phase'] = ''           # no claim session on this pad
+        state['driving'] = None
+        read_session_evdev(ctrl['id'], force_wrong_mode=True)
+
+    node = sn_transport.config_node(ctrl['nodes'])
+    if node is None:
+        input_only('Super Nova: no configuration channel found. Put the dongle '
+                   'in PC mode; input works.')
+        return
+    try:
+        link = sn_transport.SuperNovaLink(node)
+    except OSError:
+        try:
+            from doctor import classify_open_failure
+            state['access'] = classify_open_failure(node)
+        except Exception:
+            state['access'] = None
+        input_only(f'Super Nova: cannot open {node}; input works.')
+        return
+    try:
+        info = sn_config.check_is_super_nova(link)
+    except TimeoutError:
+        link.close()
+        state['mode_ok'] = False
+        state['config_status'] = 'Super Nova: the pad is not answering. Switch it on.'
+        state['config_phase'] = ''           # no claim session on this pad
+        time.sleep(2.0)
+        return
+    except OSError:
+        # The dongle went away under the check (EPROTO/ENODEV on a replug or a
+        # mode switch). Uncaught, this killed the reader thread and froze the
+        # live view for good; returning lets read_controller find it again.
+        link.close()
+        state['mode_ok'] = False
+        return
+    except sn_config.PadError as e:
+        link.close()
+        input_only(f'{e}. Input works; configuration is for the Super Nova only.')
+        return
+
+    state['access'] = 'ok'
+    pct, charging = supernova.battery_from_info(info)   # same reply, no extra read;
+    state['battery'] = pct                  # None = no reading; the bridge refreshes it
+    state['charging'] = charging
+    state['config_status'] = ''
+    state['config_phase'] = ''           # no claim session on this pad
+    state['config_claimed'] = False      # nothing is claimed: games keep the pad
+    state['profile'] = 1                 # its single configuration page
+    state['edit_profile'] = 1
+    state['driving'] = ctrl['id']
+    control.set_supernova_link(link)
+    try:
+        read_session_evdev(ctrl['id'])
+    finally:
+        control.clear_supernova_link()
+        link.close()
+        state['driving'] = None
 
 
 def read_session_kaleid(ctrl):

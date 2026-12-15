@@ -4,4 +4,5 @@ _arguments \
   '(-h --help)'{-h,--help}'[show this help message and exit]' \
   '--doctor[print device-access diagnostics and exit]' \
   '--probe[with --doctor: read-only device questions]' \
+  '--tray[start in the system tray without opening the window]' \
   '--version[show program version and exit]'
