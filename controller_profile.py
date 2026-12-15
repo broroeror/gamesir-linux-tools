@@ -768,6 +768,39 @@ TARANTULA_PRO_8K = ControllerProfile(
 )
 
 
+# --- GameSir G7 HE : 3537:1065, recognised for INPUT ONLY ---------------------
+# A distinct product (not a fallback mode of another one): the pad names itself
+# "GameSir-G7 HE Controller for Xbox", wired only -- no dongle, no battery.
+#
+# WHY THERE IS NO REGISTER MAP: no configuration channel has been IDENTIFIED
+# for this identity yet. That is not the same as proven absent, and the
+# difference matters. A read-only probe on real hardware (fw 6.64,
+# tools/g7he_probe.py) claimed interface 0 and wrote the family's known read
+# framings -- bare Cyclone 0f04, enveloped G7 0f00..05 04, and the 0x01 info
+# queries -- over banks 1..4: ELEVEN requests, ZERO replies.
+#
+# But that run had NO known-good control, and docs/RESEARCH.md is explicit that
+# a "device X does not answer" result means nothing without one answering in
+# the same run (the 103c sweep scored 0/16 on a sleeping Cyclone too). Only
+# this pad is present on the test machine, so no control was possible. Interface
+# 1 -- iso 0x03/0x83, the one channel the descriptors advertise and the probe
+# never touched -- is also unexplored. So: nothing to map, and no evidence to
+# map it from. g7pro/protocol.py requires proven reads AND writes before an
+# identity becomes configurable; this has neither, so it stops at being named.
+#
+# Detection matters even without configuration: without a profile here, doctor
+# reports the pad as "not recognised", which sends owners looking for a bug in
+# the app when the truth is that input works and configuration is unavailable.
+G7_HE = ControllerProfile(
+    name='GameSir G7 HE', short='G7 HE', usb_products=(0x1065,),
+    wired_products=(0x1065,),             # wired only; there is no dongle
+    write_style='none',                   # no framing this pad has been seen to answer
+    input_style='evdev',                 # standard gamepad over xpad/evdev
+    profile_banks=(),                    # nothing editable
+    has_battery=False,                   # wired-only pad
+)
+
+
 # --- GameSir Kaleid : Xbox-licensed pad, configured over GIP ------------------
 # NOT the "T4 Kaleid" (3537:1004) that mainline xpad names and the G7 Pro White
 # Trimode's dock collides with -- a different, older product. This is the Xbox
@@ -937,7 +970,7 @@ SUPER_NOVA_OTHER = ControllerProfile(
 
 
 ALL = (CYCLONE, G7_PRO, G7_NATIVE, G7_PRO_OTHER, G7_PRO_LOCKED, G7_SE, G7_SE_OTHER, G7_8K,
-       G7_8K_HID, TARANTULA_PRO_8K, KALEID, KALEID_OTHER, NOVA_2_LITE,
+       G7_8K_HID, TARANTULA_PRO_8K, G7_HE, KALEID, KALEID_OTHER, NOVA_2_LITE,
        SUPER_NOVA, SUPER_NOVA_OTHER)
 DEFAULT = CYCLONE
 

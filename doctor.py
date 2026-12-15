@@ -120,6 +120,14 @@ try:
     })
 except Exception:                      # partial install -- report what we can
     _se = None
+
+# The G7 HE (3537:1065): a real product with its own identity, wired only, whose
+# configuration channel has not been identified. It belongs in this table for the
+# same reason the Kaleid's input-only modes do -- naming it beats "not
+# recognised" -- and it must stay OUT of NEEDS_USB, since it is never opened over
+# raw USB and a permission denial there would be a false fault.
+G7_HE_IDENTITIES = {0x1065: 'G7 HE (input only; configuration not yet identified)'}
+USB_IDENTITIES.update(G7_HE_IDENTITIES)
 USB_IDENTITIES.update(SUPER_NOVA_IDENTITIES)
 NEEDS_USB = frozenset(G7_NEEDS_USB) | frozenset(KALEID_WRITABLE)
 
@@ -879,7 +887,15 @@ def collect():
             'manual: hold Home + X for 2 seconds (the light turns green); holding Home '
             'for 10 seconds restores automatic mode detection.')
     for n in rep['usb_devices']:
-        if _se and n['pid'] == _se.PID_GIP_ALT_664:
+        if n['pid'] in G7_HE_IDENTITIES:
+            rep['verdict'].append(
+                'G7 HE (3537:1065) found. Input works through the kernel\'s xpad '
+                'driver. Deadband cannot configure it yet: no configuration channel '
+                'has been identified for this identity. A read-only probe drew no '
+                'reply on interface 0, though that run had no known-good control '
+                'device, so it is not proof the pad is silent. Not a permissions or '
+                'cable problem, and no button combination is known to change it.')
+        elif _se and n['pid'] == _se.PID_GIP_ALT_664:
             rep['verdict'].append(
                 'G7 SE (3537:108f) found in an Xbox mode Deadband hasn\'t been tested with '
                 'yet. Input works through the kernel\'s xpad driver; configuration is '

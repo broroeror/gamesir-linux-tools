@@ -1257,6 +1257,10 @@ class GamesirBridge(QObject):
                     'Hot-plugged on Linux it comes up in an input-only mode '
                     '(DirectInput 1082, or XInput 10a0); plug it in before booting '
                     'and it comes up in its configurable Xbox mode.')
+        if profiles.active() is profiles.G7_HE:
+            return ('The G7 HE plays fine. No configuration channel has been '
+                    'identified for it yet, so Deadband cannot read or change its '
+                    'settings. Input is unaffected.')
         if profiles.active() is profiles.KALEID_OTHER:
             return ('Press M + Xbox to cycle the controller to Xbox mode, where '
                     'its lighting is editable. The other two modes work in games '

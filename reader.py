@@ -188,7 +188,8 @@ def _pick_selected(controllers):
                  not in (None, profiles.G7_NATIVE, profiles.G7_PRO_OTHER,
                          profiles.G7_PRO_LOCKED, profiles.G7_SE,
                          profiles.G7_SE_OTHER, profiles.G7_8K_HID,
-                         profiles.SUPER_NOVA_OTHER)),
+                         profiles.SUPER_NOVA_OTHER,
+                         profiles.G7_HE)),
                 (live or controllers)[0])
 
 
@@ -532,6 +533,22 @@ def read_controller():
             # (#41) -- both input-only, so don't name one of them
             state['config_status'] = ('G7 SE in an input-only mode: plug it in before '
                                       'booting to get its configurable Xbox mode')
+            state['config_phase'] = 'failed'
+            read_session_evdev(sel['id'], force_wrong_mode=True)
+            state['connected'] = False
+            time.sleep(0.3)
+            continue
+
+        # G7 HE (3537:1065): input works, configuration does not exist yet. It is
+        # not a mode the pad can be switched out of -- a read-only probe of the
+        # family's framings drew no reply at all -- so say that plainly rather
+        # than implying a chord or a firmware update would help.
+        if prof is profiles.G7_HE:
+            state['connected'] = True
+            state['mode_ok'] = False
+            state['config_status'] = ('G7 HE: input works, but no configuration channel '
+                                      'has been identified for this pad, so Deadband '
+                                      'cannot read or change its settings')
             state['config_phase'] = 'failed'
             read_session_evdev(sel['id'], force_wrong_mode=True)
             state['connected'] = False

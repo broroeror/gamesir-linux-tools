@@ -7,6 +7,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import controller_profile as profiles
+import doctor
 import reader
 from gs_state import state
 from vendors.gamesir.models.g7pro import protocol as g7
@@ -176,6 +177,23 @@ class DetectionTests(unittest.TestCase):
             self.assertNotIn(pid, g7.CONFIG_PIDS)
         self.assertIs(profiles.detect_one(0x0575, 'GameSir-Cyclone 2'), profiles.CYCLONE)
         self.assertIs(profiles.detect_one(0x0575, 'Gamepad'), profiles.G7_8K)
+
+    def test_g7_he_is_named_but_offers_no_configuration(self):
+        """3537:1065 is a real product, so it must be named -- but no
+        configuration channel has been identified for it, so it must not gain a
+        register map or a writable identity."""
+        product = 'GameSir-G7 HE Controller for Xbox'
+        self.assertIs(profiles.detect_one(0x1065, product), profiles.G7_HE)
+        self.assertIs(profiles.detect_one(0x1065, None), profiles.G7_HE)
+        self.assertEqual(profiles.G7_HE.write_style, 'none')
+        self.assertEqual(profiles.G7_HE.profile_banks, ())
+        self.assertEqual(profiles.G7_HE.wired_products, (0x1065,))
+        self.assertFalse(profiles.G7_HE.has_battery)
+        # No framing to send, and never opened over raw USB: a permissions
+        # complaint about this pad would be a false fault.
+        self.assertNotIn(0x1065, g7.CONFIG_PIDS)
+        self.assertNotIn(0x1065, doctor.NEEDS_USB)
+        self.assertIn(0x1065, doctor.USB_IDENTITIES)
 
     def test_tarantula_profile_properties(self):
         self.assertIs(profiles.detect_one(0x103d, 'GameSir-Tarantula Pro'), profiles.TARANTULA_PRO_8K)
