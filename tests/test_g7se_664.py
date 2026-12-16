@@ -233,5 +233,40 @@ class FullView664Tests(unittest.TestCase):
         self.assertEqual(p['st_sensitivity'], 50)
 
 
+class HeLayoutTests(unittest.TestCase):
+    """G7 HE 6.64 rates and 2-byte rear remap slots verified against Nexus pcaps."""
+
+    def setUp(self):
+        self.assertTrue(se.select_he(0x0664))
+
+    def tearDown(self):
+        se.select(0x0630)
+
+    def test_250hz_rate_and_2byte_rear_remaps_match_captures(self):
+        self.assertEqual(se.POLL_RATES, ('250 Hz', '500 Hz', '1000 Hz'))
+        self.assertEqual([se.decode_rate(bytes((c,))) for c in (0, 1, 2)], [0, 1, 2])
+        self.assertEqual(se.rate_write(0x10, 4, b'\x00'),
+                         bytes.fromhex('0f00103c030400300100').ljust(64, b'\0'))
+        self.assertEqual(se.REMAP_SLOTS, (('L4', 0x00b2), ('R4', 0x00c0)))
+        self.assertEqual((se.remap_len(0x00b2), se.remap_len(0x00c0)), (2, 2))
+        self.assertEqual(se.decode_remap(b'\x00\x00', 0x00c0), -1)   # Bank 2 unbound R4
+        self.assertEqual(se.decode_remap(b'\x01\x11', 0x00b2), -1)   # L4 factory self-code
+        self.assertEqual(se.decode_remap(b'\x01\x12', 0x00c0), -1)   # R4 factory self-code
+        self.assertEqual(se.decode_remap(b'\x01\x0b', 0x00c0), 0x0b) # R4 -> X
+        with self.assertRaises(ValueError):
+            se.decode_remap(b'\x01\x12', 0x00b2)                     # R4 code on L4
+        pkt = se.remap_write(0xf1, 2, 0x00c0, se.remap_record(0x0b, 0x00c0))
+        self.assertEqual(pkt, bytes.fromhex('0f00f13c030200c002010b').ljust(64, b'\0'))
+        self.assertTrue(se.allowed_app_request(pkt))
+        self.assertEqual(se.remap_record(-1, 0x00c0), b'\x00\x00')
+        self.assertTrue(se.allowed_app_request(se.remap_write(0xf2, 2, 0x00c0, b'\x00\x00')))
+
+    def test_select_clears_he_remap_self(self):
+        se.select(0x0664)
+        self.assertEqual(se.REMAP_SELF, {})
+        se.select(0x0630)
+        self.assertEqual(se.REMAP_SELF, {})
+
+
 if __name__ == '__main__':
     unittest.main()
