@@ -1017,7 +1017,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>「アクティブ」は起動時の DPI です。DPI アップ／ダウン／切り替えボタンで上の段階を切り替えます。変化が分かるよう異なる値を設定してください。スナイパーはボタンを長押ししている間だけ有効です。</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseKeyPicker.qml" line="+76"/>
+        <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
         <source>Assign a key</source>
         <translation>キーを割り当て</translation>
     </message>
@@ -2566,6 +2566,16 @@ Deadband will retry when you choose Configure controller.</source>
         <location line="+1"/>
         <source>Quit</source>
         <translation>終了</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/KeyGrid.qml" line="+64"/>
+        <source>chord onto the next key</source>
+        <translation>次のキーと組み合わせます</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>More keys (F13–F24, numpad)</source>
+        <translation>その他のキー（F13～F24、テンキー）</translation>
     </message>
 </context>
 </TS>

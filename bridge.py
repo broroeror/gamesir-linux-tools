@@ -222,6 +222,7 @@ class GamesirBridge(QObject):
         self._diag_busy = False
         self._diagDone.connect(self._on_diag_done)
         self._backup_busy = False
+        self._walking = False           # a backup/restore/reset is switching profiles
         self._trigger_rumble_session = None
         self._report_timing = report_timing.TimingTest()
         self.pendingChanged.connect(self._on_pending_changed)
@@ -290,12 +291,7 @@ class GamesirBridge(QObject):
         self._light_timer = QTimer(self)
         self._light_timer.setInterval(120)       # gather record/config read chunks
         self._light_timer.timeout.connect(self._poll_status)
-        self._light_timer.timeout.connect(self._poll_lighting)
-        self._light_timer.timeout.connect(self._poll_lighting_8k)
-        self._light_timer.timeout.connect(self._poll_motion)
-        self._light_timer.timeout.connect(self._poll_macro)
-        self._light_timer.timeout.connect(self._poll_config)
-        self._light_timer.timeout.connect(self._poll_se_rates)
+        self._light_timer.timeout.connect(self._poll_registers)
         self._light_timer.start()
 
     def _apply_profile(self, prof):
@@ -496,6 +492,20 @@ class GamesirBridge(QObject):
         self._sleep_label = '10 min'
         self.lightsChanged.emit()
         self.lightingLoaded.emit()
+
+    def _poll_registers(self):
+        """Load whatever page data the active profile/slot still needs. Paused while
+        a backup, restore or reset walks the pad through its profiles: each switch
+        would queue this profile's reads, wiping values the walk already has, and
+        any left when it moves on are never answered and block the queue (#99)."""
+        if self._walking:
+            return
+        self._poll_lighting()
+        self._poll_lighting_8k()
+        self._poll_motion()
+        self._poll_macro()
+        self._poll_config()
+        self._poll_se_rates()
 
     def _poll_lighting(self):
         """Read the active lighting slot's real state once, whenever the active
@@ -2566,23 +2576,40 @@ class GamesirBridge(QObject):
             ''.join(c if c.isalnum() else '-' for c in short.lower()).split('-')))
         return f'deadband_{slug or "controller"}_{datetime.now():%Y%m%d-%H%M%S}.json'
 
-    def _backup_done(self, ok, msg):
+    def _backup_done(self, ok, msg, changed=True):
+        # A restore or reset changes the device underneath us: re-read everything.
+        # An export changes nothing, so it only restarts the loads it interrupted
+        # and leaves unsaved edits alone. Set before the pollers resume.
+        if changed or self._config_loading is not None:
+            self._loaded_profile = None
+            self._config_loading = None
+            self._g7_dock_loading = False
+        if changed or self._led_loading is not None:
+            self._loaded_led_slot = None
+            self._led_loading = None
+        if changed or self._m_loading:
+            self._m_profile = None
+            self._m_loading = False
+        if changed or self._macro_loading:
+            self._macro_profile = None
+            self._macro_loading = False
+        if changed or self._l8_loading:
+            self._l8_loaded = False
+            self._l8_loading = False
+        self._walking = False
         self._backup_busy = False
         self.backupBusyChanged.emit()
         self.backupStatus.emit(ok, msg)
-        # A restore changes the device underneath us — re-read everything.
-        self._loaded_profile = None
-        self._loaded_led_slot = None
 
     @Slot(str)
     def exportBackup(self, url):
         if self._backup_busy or (self._prof is profiles.G7_SE and not self._se_full_view()):
             return
-        self._backup_busy = True
+        self._backup_busy = self._walking = True
         self.backupBusyChanged.emit()
         backup.export_async(self._to_path(url),
                             on_progress=lambda d, t: self.backupProgress.emit(d, t),
-                            on_done=self._backup_done)
+                            on_done=lambda ok, msg: self._backup_done(ok, msg, changed=False))
 
     @Slot(str)
     def importBackup(self, url):
@@ -2593,7 +2620,7 @@ class GamesirBridge(QObject):
         except (OSError, ValueError) as e:
             self.backupStatus.emit(False, str(e))
             return
-        self._backup_busy = True
+        self._backup_busy = self._walking = True
         self.backupBusyChanged.emit()
         # apply_backup validates + flattens the restore plan SYNCHRONOUSLY (and
         # raises on a malformed-but-schema-valid file, or one whose writes escape
@@ -2605,7 +2632,7 @@ class GamesirBridge(QObject):
                                 on_progress=lambda d, t: self.backupProgress.emit(d, t),
                                 on_done=self._backup_done)
         except Exception as e:
-            self._backup_busy = False
+            self._backup_busy = self._walking = False
             self.backupBusyChanged.emit()
             self.backupStatus.emit(False, f'Backup is not restorable: {e}')
 
@@ -3685,7 +3712,7 @@ class GamesirBridge(QObject):
         if not banks:
             return
         self._drop_profile_pending()
-        self._backup_busy = True
+        self._backup_busy = self._walking = True
         self.backupBusyChanged.emit()
         style = prof.write_style
         gen = control.generation()
