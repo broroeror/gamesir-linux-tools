@@ -124,8 +124,8 @@ can't positively identify. Fork it and customize it however you like.
 > poll rate. Lighting isn't supported yet. If it shows up as `3537:103c` instead, it
 > has auto-detected a different platform; GameSir's manual switches it to PC mode
 > with **Home + X held for 2 seconds**. Newer units, the green MenaRD edition among
-> them, use `3537:10ff` in PC mode. They answer exactly like `103d` and are
-> recognised from owners' reports, so tell us how it goes on #73.
+> them, use `3537:10ff` in PC mode. They answer exactly like `103d`, and
+> several owners have confirmed they work (#73).
 >
 > **G7 Pro** support was contributed by [@brcly](https://github.com/brcly) and
 > verified on their hardware rather than mine. It covers the **Shadow Ember**
