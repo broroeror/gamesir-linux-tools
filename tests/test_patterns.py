@@ -78,7 +78,7 @@ QtObject {
     def test_list_matches_the_shader(self):
         ids = self.js('Patterns.all.map(function (p) { return p.id })')
         self.assertEqual(len(set(ids)), len(ids))
-        main = (APP / 'patterns.frag').read_text().split('void main()')[1]
+        main = (APP / 'patterns.frag').read_text().split('vec3 pat(')[1]
         kinds = [int(k) for k in re.findall(r'k==(\d+)\?', main)]
         self.assertEqual(kinds, list(range(len(ids) - 1)))  # the last one is the "else"
         for name in ('patterns.frag', 'patterns.vert'):

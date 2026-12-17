@@ -28,6 +28,11 @@ vec3 splat(vec2 p){ vec3 c=c0.rgb*(.94+.1*fbm(p*9.)); for(int l=0;l<3;l++){ floa
 vec3 synth(vec2 p,vec2 uv){ float hz=.56; if(uv.y<hz){ vec3 c=mix(c0.rgb*.5,mix(c0.rgb,c1.rgb,.55),pow(uv.y/hz,1.6)); vec2 s=p-vec2(0.,-.10); float r=length(s); float band=step(.0,s.y+.02)*step(fract(s.y*17.),.18+s.y*1.6); vec3 sun=mix(c3.rgb,c2.rgb,smoothstep(-.28,.16,s.y)); float m=smoothstep(.285,.281,r)*(1.-band); c+=c2.rgb*.35*exp(-max(r-.28,0.)*7.); c=mix(c,sun,m); c+=step(.9975,h1(floor(p*230.)))*.5; return c; } float d=(uv.y-hz)/(1.-hz)+.015; float z=.32/d; vec2 g=vec2(p.x*z*4.2,z*5.); vec2 w=fwidth(g)*1.1; vec2 f=abs(fract(g-.5)-.5); float l=max(smoothstep(w.x*1.5,0.,f.x),smoothstep(w.y*1.5,0.,f.y)); float fade=smoothstep(0.,.35,d); vec3 c=mix(c1.rgb*.45,c0.rgb*.45,fade); return c+c2.rgb*l*(.25+.75*fade)+c2.rgb*.5*exp(-d*14.); }
 vec3 damask(vec2 p){ vec2 q=p*vec2(1.1,2.4); float v=fbm(q*1.2+2.*vec2(fbm(q*.9),fbm(q*.9+7.)))*15.+fbm(p*5.)*1.2; float s=.5+.5*sin(v*6.2832); float fine=.5+.5*sin(v*25.); vec3 c=mix(c0.rgb,c1.rgb,smoothstep(.2,.8,s)); c=mix(c,c2.rgb,smoothstep(.75,1.,s)*.6); c+=c3.rgb*.10*fine*s; return c*(.9+.2*ns(vec2(p.x*9.,p.y*320.))); }
 vec3 stripes(vec2 p){ vec2 q=p*3.; q.y+=.32*sin(q.x*2.1+sm(p*1.2)*4.)+.9*sm(p*.9+3.); float t=q.y*1.15; float k=floor(t),f=fract(t); vec3 a=pal((k+.1)/4.),b=pal((k+1.1)/4.); float w=fwidth(t); vec3 c=mix(a,b,smoothstep(1.-w*1.5,1.,f)); return c*(.86+.2*smoothstep(0.,.25,f)); }
-void main(){ vec2 uv=qt_TexCoord0; vec2 p=(uv-.5)*vec2(res.x/res.y,1.)*scale_; int k=int(kind+.5); vec3 c=
- k==0?tiedye(p):k==1?shatter(p):k==2?wood(p):k==3?digital(p):k==4?topo(p):k==5?marble(p):k==6?aurora(p,uv):k==7?lowpoly(p):k==8?hexes(p):k==9?splat(p):k==10?synth(p,uv):k==11?damask(p):stripes(p);
+vec3 pat(int k,vec2 uv){ vec2 p=(uv-.5)*vec2(res.x/res.y,1.)*scale_; return
+ k==0?tiedye(p):k==1?shatter(p):k==2?wood(p):k==3?digital(p):k==4?topo(p):k==5?marble(p):k==6?aurora(p,uv):k==7?lowpoly(p):k==8?hexes(p):k==9?splat(p):k==10?synth(p,uv):k==11?damask(p):stripes(p); }
+// Patterns with hard-edged pieces get four samples per pixel (rotated grid), so their
+// edges come out smooth instead of stair-stepped; the soft ones need only one.
+void main(){ vec2 uv=qt_TexCoord0; int k=int(kind+.5); vec3 c; vec2 d=fwidth(uv);
+ if(k==1||(k>=7&&k<=10)) c=(pat(k,uv+vec2(-.125,-.375)*d)+pat(k,uv+vec2(.375,-.125)*d)+pat(k,uv+vec2(.125,.375)*d)+pat(k,uv+vec2(-.375,.125)*d))*.25;
+ else c=pat(k,uv);
  c+=(h1(gl_FragCoord.xy)-.5)/255.; fragColor=vec4(clamp(c,0.,1.),1.)*qt_Opacity; }
