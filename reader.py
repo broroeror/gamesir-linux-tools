@@ -1122,6 +1122,7 @@ def read_session_g7usb(ctrl):
     standard_frames = 0
     telemetry_error = False
     session_error = False
+    restart = False
     last_input = session_started
     try:
         for _ in range(3):
@@ -1129,6 +1130,12 @@ def read_session_g7usb(ctrl):
             time.sleep(0.05)
         while state.get('config_wanted', True):
             if state.get('demo'):
+                break
+            if state.pop('g7_restart', False):
+                # Save asked for a new session: after a keyboard bind, firmware
+                # 2.55 refuses everything until this one is closed and a new
+                # one opened about 1.5 s later (#88).
+                restart = True
                 break
             now = time.time()
             control.pump_reads()
@@ -1209,7 +1216,9 @@ def read_session_g7usb(ctrl):
                     # request this way until it is replugged, and the read pump
                     # used to resend the same reads forever (4/s). Drop the
                     # queue once and say how to recover.
-                    if not state.get('g7_rejecting'):
+                    # (expected right after a keyboard bind on firmware 2.55,
+                    # while Save reopens the session: not an error then)
+                    if not state.get('g7_rejecting') and not state.get('g7_kb_writing'):
                         state['g7_rejecting'] = True
                         control.drop_pending_reads()
                         state['config_status'] = G7_STATUS_REJECTING
@@ -1232,12 +1241,17 @@ def read_session_g7usb(ctrl):
             pass
         if _active_usb_handle is handle:
             _active_usb_handle = None
-        state['driving'] = None
+        if not restart:              # the same unit reopening keeps the editor's caches
+            state['driving'] = None
         state['config_claimed'] = False
         state['g7_pad_absent'] = False
         state['g7_rejecting'] = False
         state.update(gyro=None, accel=None, imu_time=0.0)
-        if not state.get('config_wanted') and not telemetry_error and not session_error:
+        if restart:
+            state['config_status'] = 'Reopening the configuration session…'
+            state['config_phase'] = 'claiming'
+            time.sleep(1.6)
+        elif not state.get('config_wanted') and not telemetry_error and not session_error:
             state['config_status'] = 'Released to games'
             state['config_phase'] = 'released'
 

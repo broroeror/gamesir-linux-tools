@@ -525,6 +525,37 @@ def open_transition_device(bus: int, address: int, sysfs: str):
                                 IFACE, EP_OUT, EP_IN)
 
 
+# Pad firmware whose keyboard/mouse binds can only be saved with care (#88).
+# Measured on a Shadow Ember, pad firmware 2.55 (reported as 2.5.5, also
+# through its dongle, firmware 1.57, which relays the pad's answer):
+#   * wired (109b), a keyboard/mouse bind is refused (`3c 06 01`) and the pad
+#     then refuses every request until it is replugged;
+#   * through the dongle (109c) it accepts ONE per session; after it the pad
+#     refuses everything until the session is closed and a new one opened
+#     about 1.5 s later (no replug needed);
+#   * a keyboard/mouse bind on the RUNNING profile switches the pad to its HID
+#     game mode (6701) at once, which ends configuration.
+# Gamepad binds and every other setting behave normally. Other firmware is
+# left as it was: there is no report that it behaves this way.
+KEYBOARD_BIND_LIMITED_FIRMWARE = ('2.5.5',)
+_GAMEPAD_CODES = frozenset(code for _name, code in GAMEPAD_TARGETS)
+
+
+def keyboard_binds_limited(firmware) -> bool:
+    return firmware in KEYBOARD_BIND_LIMITED_FIRMWARE
+
+
+def keyboard_bind_name(addr: int, data) -> str | None:
+    """The source button's name when this remap write binds it to a keyboard
+    key or mouse button; None for anything else (gamepad binds, Default,
+    other settings)."""
+    if addr in TRIGGER_REMAPS or len(data) < 2 or data[0] != 0x01:
+        return None
+    if data[1] in _GAMEPAD_CODES:
+        return None
+    return next((name for name, slot in REMAP_SLOTS if slot == addr), None)
+
+
 def firmware_from_payload(payload: bytes):
     text = payload[:len(payload) & ~1].decode('utf-16-le', 'replace').split('\0')[0]
     first = text[:4]
