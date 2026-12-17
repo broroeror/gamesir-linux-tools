@@ -182,7 +182,7 @@ def export_async(path, on_progress=None, on_done=None):
                     captured.update(have)
                     return True
                 if time.time() >= min(deadline, stalled):
-                    control.settle_reads(0)
+                    control.drop_pending_reads()
                     return False
                 time.sleep(0.1)
 
@@ -658,7 +658,7 @@ def apply_backup(data, on_progress=None, on_done=None):
                         break
                     time.sleep(0.1)
                 else:
-                    control.settle_reads(0)      # unanswered reads would block the next pass
+                    control.drop_pending_reads()      # unanswered reads would block the next pass
                 still = []
                 for bank, addr, byts in pend:
                     back = control.reg_result(bank, addr)

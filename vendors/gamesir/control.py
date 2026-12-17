@@ -706,15 +706,12 @@ def settle_reads(timeout=3.0):
     bank only answers while its profile is active, so a read left over from before
     a switch is never answered and holds up every read queued after it. Values
     already read are kept. Returns whether the queue emptied by itself."""
-    global _inflight
     deadline = time.time() + timeout
     while time.time() < deadline:
         if reads_idle():
             return True
         time.sleep(0.02)
-    with _read_lock:
-        _read_q.clear()
-        _inflight = None
+    drop_pending_reads()
     return False
 
 
