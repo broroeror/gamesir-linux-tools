@@ -149,11 +149,13 @@
     </message>
     <message>
         <location line="+7"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+27"/>
         <source>Back up to file…</source>
         <translation>Sao lưu vào tệp…</translation>
     </message>
     <message>
         <location line="+10"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+10"/>
         <source>Restore from file…</source>
         <translation>Khôi phục từ tệp…</translation>
     </message>
@@ -184,6 +186,8 @@
     </message>
     <message>
         <location line="+1"/>
+        <location line="+9"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+18"/>
         <location line="+9"/>
         <location filename="../qml/Main.qml" line="-575"/>
         <location line="+13"/>
@@ -2363,6 +2367,11 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <translation>Sao lưu và khôi phục</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>Mouse backup (G502 X)</source>
+        <translation>Sao lưu chuột (G502 X)</translation>
+    </message>
+    <message>
         <location line="+7"/>
         <source>Controller tests</source>
         <translation>Kiểm tra tay cầm</translation>
@@ -2606,6 +2615,21 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <location line="+45"/>
         <source>More keys (F13–F24, numpad)</source>
         <translation>Thêm phím (F13–F24, bàn phím số)</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="-43"/>
+        <source>Save all five mouse profiles and every macro to one file, or put a saved file back. Restoring replaces everything on the mouse; its current setup is saved first.</source>
+        <translation>Lưu cả năm cấu hình chuột và mọi macro vào một tệp, hoặc nạp lại tệp đã lưu. Khôi phục sẽ thay thế mọi thứ trên chuột; thiết lập hiện tại được lưu trước.</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>Save mouse backup</source>
+        <translation>Lưu bản sao lưu chuột</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Restore mouse backup</source>
+        <translation>Khôi phục bản sao lưu chuột</translation>
     </message>
 </context>
 </TS>

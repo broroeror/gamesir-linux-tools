@@ -44,6 +44,11 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
 - **More keys for G502 X buttons:** "Choose a key…" now has Page Up, Page Down and
   Insert, plus F13–F24 and the number pad under "More keys", the same keyboard as
   the Macros tab. Suggested by [@Lurgainn](https://github.com/Lurgainn) (#97).
+- **Back up and restore the whole G502 X.** Settings → Mouse backup saves all five
+  profiles, both button layers, DPI, polling rate, macros and Toggle macros to one
+  file, and puts them back. The file is checked before anything is written, the
+  mouse's current setup is saved first, and a write that fails is undone.
+  Suggested by [@Lurgainn](https://github.com/Lurgainn) (#98).
 - **An opt-in xpad hand-off for the G7 Pro Shadow Ember on firmware 2.55**
   (`3537:109b`/`109c`). On that firmware the kernel's xpad driver takes the pad
   out of its configuration mode as soon as it connects, so Deadband can't open

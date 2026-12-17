@@ -149,11 +149,13 @@
     </message>
     <message>
         <location line="+7"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+27"/>
         <source>Back up to file…</source>
         <translation>Salvar backup…</translation>
     </message>
     <message>
         <location line="+10"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+10"/>
         <source>Restore from file…</source>
         <translation>Restaurar de arquivo…</translation>
     </message>
@@ -184,6 +186,8 @@
     </message>
     <message>
         <location line="+1"/>
+        <location line="+9"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+18"/>
         <location line="+9"/>
         <location filename="../qml/Main.qml" line="-575"/>
         <location line="+13"/>
@@ -2363,6 +2367,11 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <translation>Backup e restauração</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>Mouse backup (G502 X)</source>
+        <translation>Backup do mouse (G502 X)</translation>
+    </message>
+    <message>
         <location line="+7"/>
         <source>Controller tests</source>
         <translation>Testes do controle</translation>
@@ -2606,6 +2615,21 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <location line="+45"/>
         <source>More keys (F13–F24, numpad)</source>
         <translation>Mais teclas (F13–F24, teclado numérico)</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="-43"/>
+        <source>Save all five mouse profiles and every macro to one file, or put a saved file back. Restoring replaces everything on the mouse; its current setup is saved first.</source>
+        <translation>Salve os cinco perfis do mouse e todas as macros em um arquivo, ou recupere um arquivo salvo. A restauração substitui tudo no mouse; a configuração atual é salva antes.</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>Save mouse backup</source>
+        <translation>Salvar backup do mouse</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Restore mouse backup</source>
+        <translation>Restaurar backup do mouse</translation>
     </message>
 </context>
 </TS>

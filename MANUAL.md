@@ -200,6 +200,19 @@ in the mouse's own ROM. That's a real factory restore rather than defaults inven
 by the app. It's around a hundred reads and writes, so it takes a few seconds with
 the controls disabled while it runs.
 
+### Back up the whole mouse
+
+**⚙ Settings → Mouse backup (G502 X)** saves everything to one JSON file you
+choose: all five profiles with their names, buttons on both layers, DPI stages and
+polling rate, every macro, the Toggle macros Deadband plays, and which profile is
+active. Edits you haven't applied yet aren't part of it.
+
+**Restore from file…** makes the mouse match that file, replacing what's on it.
+The file is checked first, and one that's damaged, edited or from a mouse with a
+different memory layout is refused before anything is written. The mouse's current
+setup is saved to the `mouse-backups` folder, every write is read back, and if one
+fails the previous settings are put back.
+
 ### Buttons
 
 Pick a button on the left, assign it on the right. Targets are the mouse buttons

@@ -1434,6 +1434,10 @@ Window {
                         SectionHeader { visible: (!bridge.remapOnly || bridge.seFullView) && bridge.backupSupported; text: qsTranslate("UI", "Backup & Restore") }
                         BackupPanel { visible: (!bridge.remapOnly || bridge.seFullView) && bridge.backupSupported; width: parent.width }
 
+                        Divider { visible: mouse.present }
+                        SectionHeader { visible: mouse.present; text: qsTranslate("UI", "Mouse backup (G502 X)") }
+                        MouseBackupPanel { visible: mouse.present; width: parent.width }
+
 
                         Divider {}
 

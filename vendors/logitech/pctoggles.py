@@ -20,8 +20,14 @@ SETTINGS_KEY = 'mouse/pcToggles'
 def load():
     """{trigger usage: entry}; a damaged store reads as empty."""
     try:
-        raw = json.loads(QSettings().value(SETTINGS_KEY, '{}', str) or '{}')
+        return parse(json.loads(QSettings().value(SETTINGS_KEY, '{}', str) or '{}'))
     except (TypeError, ValueError):
+        return {}
+
+
+def parse(raw):
+    """The usable entries of a stored (or backed up) {trigger: entry} map."""
+    if not isinstance(raw, dict):
         return {}
     out = {}
     for k, e in raw.items():
@@ -35,9 +41,13 @@ def load():
     return out
 
 
+def dump(toggles):
+    """JSON-ready form of load()'s map; parse() reads it back."""
+    return {f'0x{u:02x}': e for u, e in sorted(toggles.items())}
+
+
 def save(toggles):
-    QSettings().setValue(SETTINGS_KEY, json.dumps(
-        {f'0x{u:02x}': e for u, e in sorted(toggles.items())}))
+    QSettings().setValue(SETTINGS_KEY, json.dumps(dump(toggles)))
 
 
 def macrodef(entry):

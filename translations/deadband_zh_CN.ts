@@ -149,11 +149,13 @@
     </message>
     <message>
         <location line="+7"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+27"/>
         <source>Back up to file…</source>
         <translation>备份到文件…</translation>
     </message>
     <message>
         <location line="+10"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+10"/>
         <source>Restore from file…</source>
         <translation>从文件恢复…</translation>
     </message>
@@ -184,6 +186,8 @@
     </message>
     <message>
         <location line="+1"/>
+        <location line="+9"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+18"/>
         <location line="+9"/>
         <location filename="../qml/Main.qml" line="-575"/>
         <location line="+13"/>
@@ -2363,6 +2367,11 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>备份与恢复</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>Mouse backup (G502 X)</source>
+        <translation>鼠标备份 (G502 X)</translation>
+    </message>
+    <message>
         <location line="+7"/>
         <source>Controller tests</source>
         <translation>手柄测试</translation>
@@ -2606,6 +2615,21 @@ Deadband will retry when you choose Configure controller.</source>
         <location line="+45"/>
         <source>More keys (F13–F24, numpad)</source>
         <translation>更多按键（F13–F24、数字小键盘）</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="-43"/>
+        <source>Save all five mouse profiles and every macro to one file, or put a saved file back. Restoring replaces everything on the mouse; its current setup is saved first.</source>
+        <translation>将鼠标的全部五个配置文件和所有宏保存到一个文件，或恢复已保存的文件。恢复会替换鼠标上的所有内容；当前设置会先行保存。</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>Save mouse backup</source>
+        <translation>保存鼠标备份</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Restore mouse backup</source>
+        <translation>恢复鼠标备份</translation>
     </message>
 </context>
 </TS>

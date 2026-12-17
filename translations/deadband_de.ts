@@ -149,11 +149,13 @@
     </message>
     <message>
         <location line="+7"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+27"/>
         <source>Back up to file…</source>
         <translation>In Datei sichern…</translation>
     </message>
     <message>
         <location line="+10"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+10"/>
         <source>Restore from file…</source>
         <translation>Aus Datei wiederherstellen…</translation>
     </message>
@@ -184,6 +186,8 @@
     </message>
     <message>
         <location line="+1"/>
+        <location line="+9"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+18"/>
         <location line="+9"/>
         <location filename="../qml/Main.qml" line="-575"/>
         <location line="+13"/>
@@ -2363,6 +2367,11 @@ Deadband versucht es bei „Controller konfigurieren“ erneut.</translation>
         <translation>Sichern und Wiederherstellen</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>Mouse backup (G502 X)</source>
+        <translation>Maussicherung (G502 X)</translation>
+    </message>
+    <message>
         <location line="+7"/>
         <source>Controller tests</source>
         <translation>Controllertests</translation>
@@ -2606,6 +2615,21 @@ Deadband versucht es bei „Controller konfigurieren“ erneut.</translation>
         <location line="+45"/>
         <source>More keys (F13–F24, numpad)</source>
         <translation>Weitere Tasten (F13–F24, Ziffernblock)</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="-43"/>
+        <source>Save all five mouse profiles and every macro to one file, or put a saved file back. Restoring replaces everything on the mouse; its current setup is saved first.</source>
+        <translation>Sichert alle fünf Mausprofile und sämtliche Makros in einer Datei oder spielt eine gespeicherte Datei zurück. Beim Wiederherstellen wird alles auf der Maus ersetzt; der aktuelle Stand wird vorher gesichert.</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>Save mouse backup</source>
+        <translation>Maussicherung speichern</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Restore mouse backup</source>
+        <translation>Maussicherung wiederherstellen</translation>
     </message>
 </context>
 </TS>

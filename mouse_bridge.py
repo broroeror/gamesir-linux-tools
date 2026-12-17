@@ -25,8 +25,9 @@ import json
 import os
 import sys
 import threading
+from datetime import datetime
 
-from PySide6.QtCore import QObject, Signal, Property, Slot, QTimer
+from PySide6.QtCore import QObject, Signal, Property, Slot, QTimer, QUrl
 
 _LOGI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vendors', 'logitech')
 if _LOGI not in sys.path:
@@ -34,6 +35,7 @@ if _LOGI not in sys.path:
 import hidpp                     # noqa: E402
 import config as logi_config     # noqa: E402  (vendors/logitech/config.py)
 import onboard                   # noqa: E402
+import snapshot                  # noqa: E402
 from vendors.logitech import hostmacro, pctoggles   # noqa: E402  (Toggle macros)
 
 TOGGLE_LABEL = 'Toggle macro'    # a button whose trigger key runs a PC-side toggle
@@ -94,6 +96,8 @@ class MouseBridge(QObject):
     _applyDone = Signal(bool, str, 'QVariantMap')               # ok, status, binds
     _macroSlotsDone = Signal(int)                              # free macro sector count
     _reclaimDone = Signal(bool, str, int)                      # ok, message, free-after
+    _snapshotDone = Signal(bool, str, 'QVariant')              # ok, message, toggles to store | None
+    backupStatus = Signal(bool, str)   # a whole-mouse backup/restore finished
     pcTogglesChanged = Signal()  # Toggle macros (played by Deadband) were saved or removed
 
     def __init__(self, parent=None):
@@ -136,6 +140,7 @@ class MouseBridge(QObject):
         self._macroSlotsDone.connect(self._on_macro_slots)
         self._reclaimDone.connect(self._on_reclaim)
         self._profileDone.connect(self._on_profile_switch)
+        self._snapshotDone.connect(self._on_snapshot)
 
         # light hotplug poll: enumerate (no open) every few seconds; a full read
         # happens only on a connect transition or an explicit refresh().
@@ -462,6 +467,72 @@ class MouseBridge(QObject):
                 self._profileDone.emit(ok, msg, self._active)
             except Exception as e:
                 self._profileDone.emit(False, f'rename failed: {e}', 0)
+
+    # ------------------------------------------------ whole-mouse backup (#98)
+    @Slot(result=str)
+    def defaultBackupName(self):
+        return f'deadband_g502x_{datetime.now():%Y%m%d-%H%M%S}.json'
+
+    @Slot(str)
+    def exportBackup(self, url):
+        """Save every profile, macro and Toggle macro to one file (off-thread)."""
+        self._start_snapshot(url, False, 'Backing up the mouse…')
+
+    @Slot(str)
+    def importBackup(self, url):
+        """Make the mouse match a backup file (off-thread). Works on a mouse still
+        on its factory profiles too: that's what a reset one looks like."""
+        self._start_snapshot(url, True, 'Restoring the mouse…')
+
+    def _start_snapshot(self, url, restoring, message):
+        if self._busy:
+            return
+        u = QUrl(url)
+        path = u.toLocalFile() if u.isLocalFile() else url
+        self._busy = True
+        self.busyChanged.emit()
+        self._set_apply(message)
+        threading.Thread(target=self._snapshot_worker,
+                         args=(path, restoring, pctoggles.dump(pctoggles.load())),
+                         daemon=True).start()
+
+    def _snapshot_worker(self, path, restoring, toggles):
+        with self._io:
+            try:
+                data = snapshot.load(path) if restoring else None
+                dev = hidpp.find_device()
+                if dev is None:
+                    raise snapshot.SnapshotError('mouse not accessible — connected and permitted?')
+                with dev:
+                    info = dev.onboard_info()
+                    if restoring:
+                        ok, msg = snapshot.restore(dev, info, data, toggles)
+                    else:
+                        snapshot.export(dev, info, toggles, path)
+                        ok, msg = True, f'mouse backed up to {path}'
+                        if self._pending or self._pending_sensor or self._pending_macros:
+                            msg += " (without the edits you haven't applied yet)"
+                self._snapshotDone.emit(ok, msg, data['toggles'] if ok and restoring else None)
+            except snapshot.SnapshotError as e:
+                self._snapshotDone.emit(False, f'{e}', None)
+            except Exception as e:
+                what = 'restore' if restoring else 'backup'
+                self._snapshotDone.emit(False, f'{what} failed: {e}', None)
+
+    def _on_snapshot(self, ok, message, toggles):
+        self._busy = False
+        self.busyChanged.emit()
+        if toggles is not None:                    # restored: all of it was replaced
+            pctoggles.save(pctoggles.parse(toggles))
+            self.pcTogglesChanged.emit()
+            self._pending = {}
+            self._pending_sensor = {}
+            self._pending_macros = {}
+            self.pendingChanged.emit()
+            self._selected = 0                     # follow the restored active profile
+        self._set_apply(('✓ ' if ok else '⚠ ') + message)
+        self.backupStatus.emit(ok, message)
+        self.refresh()
 
     def _label_for(self, sector):
         for p in self._profiles:

@@ -149,11 +149,13 @@
     </message>
     <message>
         <location line="+7"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+27"/>
         <source>Back up to file…</source>
         <translation>Sauvegarder dans un fichier…</translation>
     </message>
     <message>
         <location line="+10"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+10"/>
         <source>Restore from file…</source>
         <translation>Restaurer depuis un fichier…</translation>
     </message>
@@ -184,6 +186,8 @@
     </message>
     <message>
         <location line="+1"/>
+        <location line="+9"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+18"/>
         <location line="+9"/>
         <location filename="../qml/Main.qml" line="-575"/>
         <location line="+13"/>
@@ -2363,6 +2367,11 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>Sauvegarde et restauration</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>Mouse backup (G502 X)</source>
+        <translation>Sauvegarde de la souris (G502 X)</translation>
+    </message>
+    <message>
         <location line="+7"/>
         <source>Controller tests</source>
         <translation>Tests de la manette</translation>
@@ -2606,6 +2615,21 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <location line="+45"/>
         <source>More keys (F13–F24, numpad)</source>
         <translation>Plus de touches (F13–F24, pavé numérique)</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="-43"/>
+        <source>Save all five mouse profiles and every macro to one file, or put a saved file back. Restoring replaces everything on the mouse; its current setup is saved first.</source>
+        <translation>Enregistrez les cinq profils de la souris et toutes les macros dans un fichier, ou rechargez un fichier enregistré. La restauration remplace tout le contenu de la souris ; sa configuration actuelle est d’abord sauvegardée.</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>Save mouse backup</source>
+        <translation>Enregistrer la sauvegarde de la souris</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Restore mouse backup</source>
+        <translation>Restaurer la sauvegarde de la souris</translation>
     </message>
 </context>
 </TS>
