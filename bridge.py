@@ -30,6 +30,7 @@ import vendors.gamesir.motion as motion
 import vendors.gamesir.macro as macro
 import vendors.gamesir.config as cfg
 from vendors.gamesir.models.g7pro import protocol as g7pro
+from vendors.gamesir.models.g7pro import handoff as g7handoff
 from vendors.gamesir.models.g7se import protocol as g7se
 from vendors.gamesir.models.supernova import editor as sn_editor
 from vendors.gamesir.models.supernova import protocol as supernova
@@ -1397,6 +1398,23 @@ class GamesirBridge(QObject):
         self._diag_busy = False
         self.diagChanged.emit()
 
+    @Slot(result=bool)
+    def g7HandoffInstalled(self):
+        """Is the G7 Pro xpad hand-off (#88) installed? A call, not a property:
+        the user installs it from a terminal, so re-ask when showing it."""
+        return g7handoff.installed()
+
+    @Slot(bool, result=str)
+    def g7HandoffCommands(self, install):
+        """The commands that install (writing the files they copy first) or
+        remove the G7 Pro xpad hand-off. Deadband never runs them itself."""
+        if not install:
+            return g7handoff.remove_commands()
+        try:
+            return g7handoff.install_commands(g7handoff.write_files())
+        except OSError as exc:
+            return f'# Could not write the files: {exc}'
+
     @Slot(str)
     def copyText(self, text):
         """Copy arbitrary text to the clipboard (the Diagnostics window's
@@ -1610,6 +1628,8 @@ class GamesirBridge(QObject):
             out.append({'id': c['id'], 'name': c['name'],
                         'port': c['port'], 'label': label,
                         'live': live, 'wired': c.get('wired'),
+                        # offer the opt-in xpad hand-off (#88) for this one
+                        'g7Handoff': g7handoff.applies(c.get('pid')),
                         'status': 'Connected' if live else 'No controller'})
         return out
 

@@ -41,6 +41,15 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
 - **More keys for G502 X buttons:** "Choose a key…" now has Page Up, Page Down and
   Insert, plus F13–F24 and the number pad under "More keys", the same keyboard as
   the Macros tab. Suggested by [@Lurgainn](https://github.com/Lurgainn) (#97).
+- **An opt-in xpad hand-off for the G7 Pro Shadow Ember on firmware 2.55**
+  (`3537:109b`/`109c`). On that firmware the kernel's xpad driver takes the pad
+  out of its configuration mode as soon as it connects, so Deadband can't open
+  it. Settings → Controllers now has a "Firmware 2.55…" button next to it that
+  shows the commands to keep xpad off that pad only and to install a small
+  helper that sends it to its game mode when it connects, unless Deadband is
+  configuring it. Deadband does the same when it lets go. Other controllers,
+  GameSir's included, keep xpad. The same button shows how to remove it.
+  Found and tested by [@Marcio2AA](https://github.com/Marcio2AA) (#88).
 
 ### Fixed
 - **Backups no longer time out partway.** While Export switched through the four

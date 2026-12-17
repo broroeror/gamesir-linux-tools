@@ -2318,7 +2318,7 @@ Deadband повторит попытку при выборе «Настроит�
         <translation>Нет подключённых устройств.</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>port </source>
         <translation>порт </translation>
     </message>
@@ -2328,7 +2328,32 @@ Deadband повторит попытку при выборе «Настроит�
         <translation>имя…</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
+        <source>Firmware 2.55…</source>
+        <translation>Прошивка 2.55…</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>The xpad hand-off for this G7 Pro is installed: xpad is kept off it, a helper sends it to its game mode when it connects, and Deadband does the same when it lets go. To undo it, run this, then replug the controller:</source>
+        <translation>Передача от xpad для этого G7 Pro установлена: xpad к нему не подключается, вспомогательная программа переводит его в игровой режим при подключении, а Deadband делает то же, когда отпускает его. Чтобы отменить, выполните это и переподключите контроллер:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>On firmware 2.55, the kernel&apos;s xpad driver takes this G7 Pro out of its configuration mode as soon as it connects, so Deadband can&apos;t open it. This keeps xpad off this controller only (3537:109b and 109c) and installs a small helper that sends it to its game mode instead, unless Deadband is configuring it. Other controllers keep xpad. Deadband won&apos;t run anything itself; to install it, run this:</source>
+        <translation>На прошивке 2.55 драйвер ядра xpad сразу после подключения выводит этот G7 Pro из режима настройки, и Deadband не может его открыть. Это отключает xpad только для этого контроллера (3537:109b и 109c) и устанавливает небольшую вспомогательную программу, которая вместо него переводит контроллер в игровой режим, если Deadband его не настраивает. Остальные контроллеры работают с xpad. Deadband сам ничего не запускает; для установки выполните это:</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>On NixOS /etc/udev/rules.d is generated: add the two rules through services.udev.packages instead (with the helper&apos;s path changed to a store path).</source>
+        <translation>В NixOS /etc/udev/rules.d генерируется: добавьте оба правила через services.udev.packages (указав для вспомогательной программы путь в store).</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Copy commands</source>
+        <translation>Копировать команды</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Backup &amp; Restore</source>
         <translation>Резервные копии</translation>
     </message>

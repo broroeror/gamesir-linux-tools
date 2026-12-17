@@ -232,6 +232,10 @@ class InterruptHandle:
         self._claimed = False
         self._closed = False
         self._io_lock = threading.RLock()
+        # Optional callable run once at the start of close(), while the
+        # interface is still claimed (the G7 Pro's opt-in xpad hand-off uses it
+        # to send the pad to its game mode). Set to None to close without it.
+        self.before_close = None
 
     @classmethod
     def open(cls, vendor, products, bus, address, sysfs, interface, ep_out, ep_in):
@@ -329,9 +333,36 @@ class InterruptHandle:
             _check(self._lib, result, 'USB interrupt read')
             return bytes(buffer[:transferred.value])
 
+    def set_interface_alt(self, interface, alt):
+        """Claim another interface briefly and select its alternate setting
+        (SET_INTERFACE). Returns the libusb result; never raises."""
+        lib = self._lib
+        try:
+            lib.libusb_claim_interface.argtypes = [ctypes.c_void_p, ctypes.c_int]
+            lib.libusb_release_interface.argtypes = [ctypes.c_void_p, ctypes.c_int]
+            lib.libusb_set_interface_alt_setting.argtypes = [
+                ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
+            with self._io_lock:
+                if self._closed or not self._handle:
+                    return -1
+                if lib.libusb_claim_interface(self._handle, int(interface)) != 0:
+                    return -1
+                result = lib.libusb_set_interface_alt_setting(
+                    self._handle, int(interface), int(alt))
+                lib.libusb_release_interface(self._handle, int(interface))
+                return result
+        except Exception:
+            return -1
+
     def close(self):
         with _handles_lock:
             _open_handles.discard(self)
+        hook, self.before_close = self.before_close, None
+        if hook is not None and not self._closed:
+            try:
+                hook()
+            except Exception:
+                pass
         with self._io_lock:
             if self._closed:
                 return
