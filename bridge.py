@@ -3530,6 +3530,10 @@ class GamesirBridge(QObject):
 
         if ok == total:
             self._set_apply_status('Applied ✓  %d/%d confirmed' % (ok, total))
+        elif ok == 0 and unknown == total and state.get('g7_rejecting'):
+            self._set_apply_status('⚠ The controller refused this setting and stopped '
+                                   'answering. Unplug and replug it; the setting was '
+                                   'not saved.')
         elif ok == 0 and unknown == total:
             self._set_apply_status('⚠ Could not confirm — no read-back '
                                    '(is the controller in Xbox mode?)')
