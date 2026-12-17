@@ -8,6 +8,9 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
 ## [Unreleased]
 
 ### Added
+- **Ukrainian.** Settings → Language now offers Українська, and it's picked
+  automatically on a Ukrainian system. Native-speaker corrections are welcome
+  (`translations/README.md`).
 - **A note when the poll rate is above 1000 Hz**: Proton and Wine games can fall
   further and further behind at those rates while the sticks move, because
   Wine passes on every controller report one by one. Native games are fine.

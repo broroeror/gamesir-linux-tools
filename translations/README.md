@@ -5,9 +5,9 @@ The default follows the system language; English is the fallback. The choice is
 saved on this computer and does not change controller firmware or profiles.
 
 The initial catalogs cover Traditional and Simplified Chinese, Vietnamese,
-Russian, Spanish, Brazilian Portuguese, German, French and Japanese. They are
-initial translations and welcome review by native speakers, especially hardware
-terminology. Technical diagnostic reports and raw device errors remain in English
+Russian, Ukrainian, Spanish, Brazilian Portuguese, German, French and Japanese.
+They are initial translations and welcome review by native speakers, especially
+hardware terminology. Technical diagnostic reports and raw device errors remain in English
 so they can be compared in bug reports. Product names, physical button labels,
 keyboard keys and protocol identifiers are preserved.
 

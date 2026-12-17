@@ -21,7 +21,8 @@ class TranslationTests(unittest.TestCase):
 
     def test_system_locale_selects_script_and_available_language(self):
         for locale, expected in [('zh_HK', 'zh_TW'), ('zh_SG', 'zh_CN'),
-                                 ('pt_PT', 'pt_BR'), ('fr_CA', 'fr'), ('ko_KR', 'en')]:
+                                 ('pt_PT', 'pt_BR'), ('fr_CA', 'fr'), ('uk_UA', 'uk'),
+                                 ('ko_KR', 'en')]:
             self.assertEqual(system_language(QLocale(locale)), expected)
 
     def test_live_switch_persistence_and_english_fallback(self):
