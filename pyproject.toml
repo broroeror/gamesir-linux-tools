@@ -1,6 +1,6 @@
 [project]
 name = "deadband"
-version = "0.8.0.dev0"
+version = "0.9.0"
 description = "Linux configuration app for GameSir controllers and Logitech mice"
 readme = "README.md"
 license = "MIT"
