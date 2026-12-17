@@ -70,7 +70,8 @@ The configurable models offer:
   [Something not working?](#something-not-working)).
 
 Every page wears your palette — six built-in theme presets (and full custom
-colors). The gallery below rotates through five pages, each in a different
+colors), over 13 background patterns you can recolor or an image of your own. The
+gallery below rotates through five pages, each in a different
 theme; click it (or the caption link) to step through them one at a time:
 
 <p align="center">

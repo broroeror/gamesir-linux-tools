@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+841"/>
+        <location filename="../qml/Main.qml" line="+854"/>
         <source>Left Stick</source>
         <translation>Stick gauche</translation>
     </message>
@@ -189,8 +189,8 @@
         <location line="+9"/>
         <location filename="../qml/App/MouseBackupPanel.qml" line="+17"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-575"/>
-        <location line="+13"/>
+        <location filename="../qml/Main.qml" line="-577"/>
+        <location line="+14"/>
         <source>JSON files (*.json)</source>
         <translation>Fichiers JSON (*.json)</translation>
     </message>
@@ -553,7 +553,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+884"/>
+        <location filename="../qml/Main.qml" line="+885"/>
         <source>Presets</source>
         <translation>Préréglages</translation>
     </message>
@@ -1281,7 +1281,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     <message>
         <location filename="../qml/App/MousePage.qml" line="-60"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-879"/>
+        <location filename="../qml/Main.qml" line="-892"/>
         <source>Buttons</source>
         <translation>Boutons</translation>
     </message>
@@ -1409,7 +1409,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+366"/>
+        <location filename="../qml/Main.qml" line="+379"/>
         <location line="+513"/>
         <source>Configure controller</source>
         <translation>Configurer la manette</translation>
@@ -1777,7 +1777,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Test en cours…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1160"/>
+        <location filename="../qml/Main.qml" line="-1173"/>
         <source>this profile</source>
         <translation>ce profil</translation>
     </message>
@@ -1803,12 +1803,12 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+1"/>
-        <location line="+840"/>
+        <location line="+853"/>
         <source>Motion</source>
         <translation>Mouvement</translation>
     </message>
     <message>
-        <location line="-839"/>
+        <location line="-852"/>
         <source>Device</source>
         <translation>Appareil</translation>
     </message>
@@ -1819,28 +1819,28 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+1"/>
-        <location line="+813"/>
+        <location line="+826"/>
         <source>Macros</source>
         <translation>Macros</translation>
     </message>
     <message>
-        <location line="-811"/>
+        <location line="-824"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
     <message>
-        <location line="+133"/>
+        <location line="+143"/>
         <source>Theme imported</source>
         <translation>Thème importé</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+65"/>
+        <location line="+67"/>
         <source>Could not import theme: </source>
         <translation>Impossible d’importer le thème : </translation>
     </message>
     <message>
-        <location line="-51"/>
+        <location line="-52"/>
         <source>Choose a background image or video</source>
         <translation>Choisir une image ou vidéo de fond</translation>
     </message>
@@ -1901,7 +1901,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Exporter le thème</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Could not export theme: </source>
         <translation>Impossible d’exporter le thème : </translation>
     </message>
@@ -1916,7 +1916,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Importer un thème</translation>
     </message>
     <message>
-        <location line="+169"/>
+        <location line="+170"/>
         <source>Release to games</source>
         <translation>Libérer pour les jeux</translation>
     </message>
@@ -2244,7 +2244,7 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>Couleurs personnalisées</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+28"/>
         <source>Use a PNG, JPEG, animated GIF — or a WEBM/MP4 video (played muted on loop) — behind the app. The dim slider keeps cards and text readable over busy media.</source>
         <translation>Utilisez une image PNG, JPEG, GIF animé ou une vidéo WEBM/MP4 en boucle sans son. L’assombrissement garde les cartes et le texte lisibles.</translation>
     </message>
@@ -2282,12 +2282,53 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>Mosaïque</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location filename="../qml/App/PatternPicker.qml" line="+53"/>
+        <source>Patterns</source>
+        <translation>Motifs</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Patterns need graphics acceleration, which isn&apos;t available here.</source>
+        <translation>Les motifs nécessitent l’accélération graphique, qui n’est pas disponible ici.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>None</source>
+        <translation>Aucun</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Color %1</source>
+        <translation>Couleur %1</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Shuffle</source>
+        <translation>Mélanger</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Match theme</source>
+        <translation>Assortir au thème</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reset pattern</source>
+        <translation>Réinitialiser le motif</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Size</source>
+        <translation>Taille</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location filename="../qml/Main.qml" line="+13"/>
         <source>Dim</source>
         <translation>Assombrir</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location filename="../qml/Main.qml" line="+22"/>
         <source>Controller picture</source>
         <translation>Image de la manette</translation>
     </message>
@@ -2630,6 +2671,71 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <location line="+9"/>
         <source>Restore mouse backup</source>
         <translation>Restaurer la sauvegarde de la souris</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/Patterns.qml" line="+15"/>
+        <source>Tie-dye</source>
+        <translation>Tie-dye</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Shattered camo</source>
+        <translation>Camo éclaté</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Woodland camo</source>
+        <translation>Camo forêt</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Digital camo</source>
+        <translation>Camo numérique</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Topographic</source>
+        <translation>Topographique</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Liquid marble</source>
+        <translation>Marbre liquide</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Aurora</source>
+        <translation>Aurore</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Low poly</source>
+        <translation>Low poly</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Honeycomb</source>
+        <translation>Nid d’abeille</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Paint splatter</source>
+        <translation>Éclaboussures</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Synthwave</source>
+        <translation>Synthwave</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Damascus steel</source>
+        <translation>Acier de Damas</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Retro waves</source>
+        <translation>Vagues rétro</translation>
     </message>
 </context>
 </TS>

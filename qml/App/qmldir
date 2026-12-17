@@ -1,5 +1,6 @@
 module App
 singleton Theme 1.0 Theme.qml
+singleton Patterns 1.0 Patterns.qml
 Card 1.0 Card.qml
 NavTab 1.0 NavTab.qml
 ProfileBar 1.0 ProfileBar.qml
@@ -40,6 +41,8 @@ VibrationPage 1.0 VibrationPage.qml
 BackupPanel 1.0 BackupPanel.qml
 MouseBackupPanel 1.0 MouseBackupPanel.qml
 SaveDialog 1.0 SaveDialog.qml
+PatternBackground 1.0 PatternBackground.qml
+PatternPicker 1.0 PatternPicker.qml
 HelpIcon 1.0 HelpIcon.qml
 DiagnosticsWindow 1.0 DiagnosticsWindow.qml
 AxisSide 1.0 AxisSide.qml

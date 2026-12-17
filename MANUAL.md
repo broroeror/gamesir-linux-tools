@@ -127,8 +127,17 @@ demand; the cleaner permanent fix is a KDE setting. Both are in
 ### Appearance
 
 **Settings → Appearance** holds the look of the app: a theme preset or your own
-colours (which you can export and import as a file), a background image or video,
-and a **controller picture**.
+colours (which you can export and import as a file), a background pattern, image or
+video, and a **controller picture**.
+
+**Patterns** are drawn by Deadband itself, so you can recolour them. Pick one, then
+change its four colours with the same colour pickers the theme uses, or press
+**Match theme** to take them from your theme. **Shuffle** gives you another
+variation of the same pattern, **Size** zooms it and **Dim** darkens it so the
+pages stay easy to read. Every pattern remembers its own changes until you press
+**Reset pattern**. An exported theme includes the pattern you're using. Choosing
+an image or video replaces the pattern; **None** brings the image back. Patterns
+need graphics acceleration, and Deadband tells you if it isn't available.
 
 The controller picture swaps the drawn controller for an image of your own, say
 your controller's actual design. Deadband stretches it over the controller's

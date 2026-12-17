@@ -99,6 +99,8 @@ Window {
         property string bgImage: ""         // background image file url ("" = none)
         property real   bgDim: 0.55          // 0 = full image .. 1 = full theme bg
         property string bgFill: "crop"       // crop | fit | stretch | tile
+        property string bgPattern: ""        // Patterns id; drawn instead of bgImage
+        property string bgPatternJson: "{}"  // see Patterns.json
         property string ctrlPicJson: "{}"    // {controller model: picture file url}
     }
 
@@ -121,7 +123,14 @@ Window {
         category: "hints"
         property bool protonPollRateSeen: false
     }
+    Connections {
+        target: Patterns
+        function onCurrentChanged() { appearance.bgPattern = Patterns.current }
+        function onJsonChanged() { appearance.bgPatternJson = Patterns.json }
+    }
     Component.onCompleted: {
+        Patterns.json = appearance.bgPatternJson
+        Patterns.current = appearance.bgPattern
         Theme.density = appearance.density
         applyThemeJson()
         _loadPictures()
@@ -202,9 +211,9 @@ Window {
         appearance.themeJson = JSON.stringify(o)
     }
     function resetTheme() { Theme.resetColors(); appearance.themeJson = "{}" }
-    function applyImportedTheme(colorsJson) {
+    function applyImportedTheme(themeJson) {
         try {
-            var colors = JSON.parse(colorsJson)
+            var imported = JSON.parse(themeJson), colors = imported.colors
             Theme.resetColors(); Theme.applyColors(colors)
             var normalized = {}
             for (var i = 0; i < Theme.themeKeys.length; i++) {
@@ -212,6 +221,7 @@ Window {
                 if (colors[key] !== undefined) normalized[key] = colors[key]
             }
             appearance.themeJson = JSON.stringify(normalized)
+            if (imported.pattern) Patterns.apply(imported.pattern)
             themeFileStatus = qsTranslate("UI", "Theme imported")
             themeFileError = false
         } catch (e) {
@@ -224,7 +234,8 @@ Window {
 
     // Is the chosen background a video (played by MediaPlayer) vs a still/gif
     // image (AnimatedImage)? Drives which background layer is active.
-    readonly property bool bgIsVideo: /\.(webm|mp4|mkv|mov|m4v)$/i.test("" + appearance.bgImage)
+    readonly property bool bgShowsImage: appearance.bgImage !== "" && !Patterns.active
+    readonly property bool bgIsVideo: bgShowsImage && /\.(webm|mp4|mkv|mov|m4v)$/i.test("" + appearance.bgImage)
 
     // File picker for the background (png / jpeg / gif image, or webm / mp4 video).
     FileDialog {
@@ -234,7 +245,7 @@ Window {
                       qsTranslate("UI", "Images (*.png *.jpg *.jpeg *.gif)"),
                       qsTranslate("UI", "Video (*.webm *.mp4 *.mkv *.mov *.m4v)"),
                       qsTranslate("UI", "All files (*)")]
-        onAccepted: appearance.bgImage = selectedFile.toString()
+        onAccepted: { appearance.bgImage = selectedFile.toString(); Patterns.current = "" }
     }
     FileDialog {
         id: ctrlPicDialog
@@ -267,7 +278,8 @@ Window {
         defaultSuffix: "json"
         currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
         onAccepted: {
-            var err = bridge.exportTheme(selectedFile, JSON.stringify(win._currentThemeMap()))
+            var err = bridge.exportTheme(selectedFile, JSON.stringify(win._currentThemeMap()),
+                                         JSON.stringify(Patterns.active))
             win.themeFileStatus = err ? qsTranslate("UI", "Could not export theme: ") + err : qsTranslate("UI", "Theme exported")
             win.themeFileError = !!err
         }
@@ -309,7 +321,7 @@ Window {
         id: bgImg
         anchors.fill: parent
         visible: source != "" && !win.bgIsVideo
-        source: win.bgIsVideo ? "" : appearance.bgImage
+        source: win.bgIsVideo || !win.bgShowsImage ? "" : appearance.bgImage
         fillMode: appearance.bgFill === "fit" ? Image.PreserveAspectFit
                 : appearance.bgFill === "stretch" ? Image.Stretch
                 : appearance.bgFill === "tile" ? Image.Tile
@@ -333,11 +345,12 @@ Window {
             function onBgFillChanged()  { if (bgVideoLoader.item) bgVideoLoader.item.fillModeStr = appearance.bgFill }
         }
     }
+    PatternBackground { anchors.fill: parent; pattern: Patterns.active }
     Rectangle {
         anchors.fill: parent
-        visible: appearance.bgImage != ""
+        visible: win.bgShowsImage || Patterns.active !== null
         color: Theme.bg
-        opacity: appearance.bgDim
+        opacity: Patterns.active ? Patterns.active.dim : appearance.bgDim
     }
 
     ColumnLayout {
@@ -1208,6 +1221,11 @@ Window {
 
                         // ------------------------------------------ Background
                         SectionHeader { text: qsTranslate("UI", "Background") }
+                        Loader {                         // the tiles exist only while Settings is open
+                            width: parent.width
+                            active: win.settingsOpen
+                            sourceComponent: PatternPicker {}
+                        }
                         Text {
                             width: parent.width; wrapMode: Text.WordWrap
                             text: qsTranslate("UI", "Use a PNG, JPEG, animated GIF — or a WEBM/MP4 video (played muted on loop) — behind the app. The dim slider keeps cards and text readable over busy media.")
@@ -1217,19 +1235,19 @@ Window {
                             width: parent.width; spacing: 8
                             PillButton { label: qsTranslate("UI", "Choose…"); onClicked: bgDialog.open() }
                             PillButton {
-                                label: qsTranslate("UI", "Clear"); visible: appearance.bgImage !== ""
+                                label: qsTranslate("UI", "Clear"); visible: win.bgShowsImage
                                 onClicked: appearance.bgImage = ""
                             }
                         }
                         Text {
-                            visible: appearance.bgImage !== ""
+                            visible: win.bgShowsImage
                             width: parent.width; elide: Text.ElideMiddle
                             text: "▸ " + decodeURIComponent(("" + appearance.bgImage).split('/').pop())
                             color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
                         }
                         // fill mode + dim (only meaningful once an image is set)
                         Row {
-                            visible: appearance.bgImage !== ""
+                            visible: win.bgShowsImage
                             width: parent.width; spacing: 8
                             Text {
                                 text: qsTranslate("UI", "Fit"); color: Theme.textDim; width: 72
@@ -1248,7 +1266,7 @@ Window {
                             }
                         }
                         Row {
-                            visible: appearance.bgImage !== ""
+                            visible: win.bgShowsImage
                             width: parent.width; spacing: 8
                             Text {
                                 text: qsTranslate("UI", "Dim"); color: Theme.textDim; width: 72

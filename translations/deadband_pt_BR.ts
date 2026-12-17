@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+841"/>
+        <location filename="../qml/Main.qml" line="+854"/>
         <source>Left Stick</source>
         <translation>Analógico esquerdo</translation>
     </message>
@@ -189,8 +189,8 @@
         <location line="+9"/>
         <location filename="../qml/App/MouseBackupPanel.qml" line="+17"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-575"/>
-        <location line="+13"/>
+        <location filename="../qml/Main.qml" line="-577"/>
+        <location line="+14"/>
         <source>JSON files (*.json)</source>
         <translation>Arquivos JSON (*.json)</translation>
     </message>
@@ -553,7 +553,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+884"/>
+        <location filename="../qml/Main.qml" line="+885"/>
         <source>Presets</source>
         <translation>Predefinições</translation>
     </message>
@@ -1281,7 +1281,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     <message>
         <location filename="../qml/App/MousePage.qml" line="-60"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-879"/>
+        <location filename="../qml/Main.qml" line="-892"/>
         <source>Buttons</source>
         <translation>Botões</translation>
     </message>
@@ -1409,7 +1409,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+366"/>
+        <location filename="../qml/Main.qml" line="+379"/>
         <location line="+513"/>
         <source>Configure controller</source>
         <translation>Configurar controle</translation>
@@ -1777,7 +1777,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>Testando…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1160"/>
+        <location filename="../qml/Main.qml" line="-1173"/>
         <source>this profile</source>
         <translation>este perfil</translation>
     </message>
@@ -1803,12 +1803,12 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     </message>
     <message>
         <location line="+1"/>
-        <location line="+840"/>
+        <location line="+853"/>
         <source>Motion</source>
         <translation>Movimento</translation>
     </message>
     <message>
-        <location line="-839"/>
+        <location line="-852"/>
         <source>Device</source>
         <translation>Dispositivo</translation>
     </message>
@@ -1819,28 +1819,28 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
     </message>
     <message>
         <location line="+1"/>
-        <location line="+813"/>
+        <location line="+826"/>
         <source>Macros</source>
         <translation>Macros</translation>
     </message>
     <message>
-        <location line="-811"/>
+        <location line="-824"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
     <message>
-        <location line="+133"/>
+        <location line="+143"/>
         <source>Theme imported</source>
         <translation>Tema importado</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+65"/>
+        <location line="+67"/>
         <source>Could not import theme: </source>
         <translation>Não foi possível importar o tema: </translation>
     </message>
     <message>
-        <location line="-51"/>
+        <location line="-52"/>
         <source>Choose a background image or video</source>
         <translation>Escolher imagem ou vídeo de fundo</translation>
     </message>
@@ -1901,7 +1901,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>Exportar tema</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Could not export theme: </source>
         <translation>Não foi possível exportar o tema: </translation>
     </message>
@@ -1916,7 +1916,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>Importar tema</translation>
     </message>
     <message>
-        <location line="+169"/>
+        <location line="+170"/>
         <source>Release to games</source>
         <translation>Liberar para jogos</translation>
     </message>
@@ -2244,7 +2244,7 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <translation>Cores personalizadas</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+28"/>
         <source>Use a PNG, JPEG, animated GIF — or a WEBM/MP4 video (played muted on loop) — behind the app. The dim slider keeps cards and text readable over busy media.</source>
         <translation>Use PNG, JPEG, GIF animado ou vídeo WEBM/MP4 em loop sem som no fundo. O ajuste de escurecimento mantém cartões e texto legíveis.</translation>
     </message>
@@ -2282,12 +2282,53 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <translation>Lado a lado</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location filename="../qml/App/PatternPicker.qml" line="+53"/>
+        <source>Patterns</source>
+        <translation>Padrões</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Patterns need graphics acceleration, which isn&apos;t available here.</source>
+        <translation>Os padrões precisam de aceleração gráfica, que não está disponível aqui.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>None</source>
+        <translation>Nenhum</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Color %1</source>
+        <translation>Cor %1</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Shuffle</source>
+        <translation>Embaralhar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Match theme</source>
+        <translation>Combinar com o tema</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reset pattern</source>
+        <translation>Redefinir padrão</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Size</source>
+        <translation>Tamanho</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location filename="../qml/Main.qml" line="+13"/>
         <source>Dim</source>
         <translation>Escurecer</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location filename="../qml/Main.qml" line="+22"/>
         <source>Controller picture</source>
         <translation>Imagem do controle</translation>
     </message>
@@ -2630,6 +2671,71 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <location line="+9"/>
         <source>Restore mouse backup</source>
         <translation>Restaurar backup do mouse</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/Patterns.qml" line="+15"/>
+        <source>Tie-dye</source>
+        <translation>Tie-dye</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Shattered camo</source>
+        <translation>Camo estilhaço</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Woodland camo</source>
+        <translation>Camo floresta</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Digital camo</source>
+        <translation>Camo digital</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Topographic</source>
+        <translation>Topográfico</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Liquid marble</source>
+        <translation>Mármore líquido</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Aurora</source>
+        <translation>Aurora</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Low poly</source>
+        <translation>Low poly</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Honeycomb</source>
+        <translation>Favo de mel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Paint splatter</source>
+        <translation>Respingos</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Synthwave</source>
+        <translation>Synthwave</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Damascus steel</source>
+        <translation>Aço damasco</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Retro waves</source>
+        <translation>Ondas retrô</translation>
     </message>
 </context>
 </TS>

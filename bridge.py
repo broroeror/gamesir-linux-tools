@@ -2544,14 +2544,17 @@ class GamesirBridge(QObject):
         u = QUrl(url_or_path)
         return u.toLocalFile() if u.isLocalFile() else url_or_path
 
-    @Slot(str, str, result=str)
-    def exportTheme(self, url, colors_json):
+    @Slot(str, str, str, result=str)
+    def exportTheme(self, url, colors_json, pattern_json):
         """Save a user theme as a portable, versioned JSON file."""
         try:
             colors = json.loads(colors_json)
             if not isinstance(colors, dict):
                 raise ValueError('Theme colors must be a JSON object')
             data = {'format': 'deadband-theme', 'version': 1, 'colors': colors}
+            pattern = self._theme_pattern(json.loads(pattern_json))
+            if pattern:                       # versions before 0.10 ignore this key
+                data['pattern'] = pattern
             with open(self._to_path(url), 'w', encoding='utf-8') as f:
                 json.dump(data, f, indent=2, ensure_ascii=False)
                 f.write('\n')
@@ -2559,9 +2562,24 @@ class GamesirBridge(QObject):
         except (OSError, ValueError, TypeError) as e:
             return str(e)
 
+    @staticmethod
+    def _theme_pattern(p):
+        """The checked background pattern of a theme file, or None without one."""
+        if p is None:
+            return None
+        num = (int, float)
+        if not (isinstance(p, dict) and isinstance(p.get('id'), str)
+                and isinstance(p.get('colors'), list) and len(p['colors']) == 4
+                and all(isinstance(c, str) and re.fullmatch(r'#[0-9a-fA-F]{6}', c) for c in p['colors'])
+                and isinstance(p.get('size'), num) and 0.4 <= p['size'] <= 2.5
+                and isinstance(p.get('seed'), num) and 1 <= p['seed'] <= 9999
+                and isinstance(p.get('dim'), num) and 0 <= p['dim'] <= 1):
+            raise ValueError('Theme contains an invalid background pattern')
+        return {k: p[k] for k in ('id', 'colors', 'size', 'seed', 'dim')}
+
     @Slot(str, result=str)
     def importTheme(self, url):
-        """Read and validate theme JSON; return normalized colors JSON or error."""
+        """Read and validate a theme file; return {colors, pattern} JSON or an error."""
         try:
             with open(self._to_path(url), 'r', encoding='utf-8') as f:
                 data = json.load(f)
@@ -2577,7 +2595,7 @@ class GamesirBridge(QObject):
                                  or not re.fullmatch(r'#[0-9a-fA-F]{6}', v)
                                  for k, v in colors.items()):
                 raise ValueError('Theme contains invalid color values')
-            return json.dumps(colors)
+            return json.dumps({'colors': colors, 'pattern': self._theme_pattern(data.get('pattern'))})
         except (OSError, ValueError, TypeError) as e:
             return 'ERROR:' + str(e)
 

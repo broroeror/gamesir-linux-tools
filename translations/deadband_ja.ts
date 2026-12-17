@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+841"/>
+        <location filename="../qml/Main.qml" line="+854"/>
         <source>Left Stick</source>
         <translation>左スティック</translation>
     </message>
@@ -189,8 +189,8 @@
         <location line="+9"/>
         <location filename="../qml/App/MouseBackupPanel.qml" line="+17"/>
         <location line="+9"/>
-        <location filename="../qml/Main.qml" line="-575"/>
-        <location line="+13"/>
+        <location filename="../qml/Main.qml" line="-577"/>
+        <location line="+14"/>
         <source>JSON files (*.json)</source>
         <translation>JSON ファイル (*.json)</translation>
     </message>
@@ -553,7 +553,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+884"/>
+        <location filename="../qml/Main.qml" line="+885"/>
         <source>Presets</source>
         <translation>プリセット</translation>
     </message>
@@ -1281,7 +1281,7 @@ Use Configure controller above to edit or refresh settings.</source>
     <message>
         <location filename="../qml/App/MousePage.qml" line="-60"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-879"/>
+        <location filename="../qml/Main.qml" line="-892"/>
         <source>Buttons</source>
         <translation>ボタン</translation>
     </message>
@@ -1409,7 +1409,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+366"/>
+        <location filename="../qml/Main.qml" line="+379"/>
         <location line="+513"/>
         <source>Configure controller</source>
         <translation>コントローラーを設定</translation>
@@ -1777,7 +1777,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>テスト中…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1160"/>
+        <location filename="../qml/Main.qml" line="-1173"/>
         <source>this profile</source>
         <translation>このプロファイル</translation>
     </message>
@@ -1803,12 +1803,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+840"/>
+        <location line="+853"/>
         <source>Motion</source>
         <translation>モーション</translation>
     </message>
     <message>
-        <location line="-839"/>
+        <location line="-852"/>
         <source>Device</source>
         <translation>デバイス</translation>
     </message>
@@ -1819,28 +1819,28 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+813"/>
+        <location line="+826"/>
         <source>Macros</source>
         <translation>マクロ</translation>
     </message>
     <message>
-        <location line="-811"/>
+        <location line="-824"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
     <message>
-        <location line="+133"/>
+        <location line="+143"/>
         <source>Theme imported</source>
         <translation>テーマをインポートしました</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+65"/>
+        <location line="+67"/>
         <source>Could not import theme: </source>
         <translation>テーマをインポートできません：</translation>
     </message>
     <message>
-        <location line="-51"/>
+        <location line="-52"/>
         <source>Choose a background image or video</source>
         <translation>背景の画像または動画を選択</translation>
     </message>
@@ -1901,7 +1901,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>テーマをエクスポート</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Could not export theme: </source>
         <translation>テーマをエクスポートできません：</translation>
     </message>
@@ -1916,7 +1916,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>テーマをインポート</translation>
     </message>
     <message>
-        <location line="+169"/>
+        <location line="+170"/>
         <source>Release to games</source>
         <translation>ゲームに解放</translation>
     </message>
@@ -2244,7 +2244,7 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>カスタムカラー</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+28"/>
         <source>Use a PNG, JPEG, animated GIF — or a WEBM/MP4 video (played muted on loop) — behind the app. The dim slider keeps cards and text readable over busy media.</source>
         <translation>背景に PNG、JPEG、アニメーション GIF、または無音ループの WEBM/MP4 動画を使用できます。暗さを調整して文字やカードを読みやすくできます。</translation>
     </message>
@@ -2282,12 +2282,53 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>タイル表示</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location filename="../qml/App/PatternPicker.qml" line="+53"/>
+        <source>Patterns</source>
+        <translation>パターン</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Patterns need graphics acceleration, which isn&apos;t available here.</source>
+        <translation>パターンにはグラフィックアクセラレーションが必要ですが、ここでは利用できません。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>None</source>
+        <translation>なし</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Color %1</source>
+        <translation>カラー %1</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Shuffle</source>
+        <translation>シャッフル</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Match theme</source>
+        <translation>テーマに合わせる</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reset pattern</source>
+        <translation>パターンをリセット</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Size</source>
+        <translation>サイズ</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location filename="../qml/Main.qml" line="+13"/>
         <source>Dim</source>
         <translation>暗くする</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location filename="../qml/Main.qml" line="+22"/>
         <source>Controller picture</source>
         <translation>コントローラー画像</translation>
     </message>
@@ -2630,6 +2671,71 @@ Deadband will retry when you choose Configure controller.</source>
         <location line="+9"/>
         <source>Restore mouse backup</source>
         <translation>マウスのバックアップを復元</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/Patterns.qml" line="+15"/>
+        <source>Tie-dye</source>
+        <translation>タイダイ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Shattered camo</source>
+        <translation>シャッター迷彩</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Woodland camo</source>
+        <translation>森林迷彩</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Digital camo</source>
+        <translation>デジタル迷彩</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Topographic</source>
+        <translation>等高線</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Liquid marble</source>
+        <translation>リキッドマーブル</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Aurora</source>
+        <translation>オーロラ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Low poly</source>
+        <translation>ローポリ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Honeycomb</source>
+        <translation>ハニカム</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Paint splatter</source>
+        <translation>スプラッター</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Synthwave</source>
+        <translation>シンセウェーブ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Damascus steel</source>
+        <translation>ダマスカス鋼</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Retro waves</source>
+        <translation>レトロウェーブ</translation>
     </message>
 </context>
 </TS>

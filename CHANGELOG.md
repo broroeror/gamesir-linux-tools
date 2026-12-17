@@ -5,6 +5,16 @@ and Logitech mice — newest first. This is the
 curated, user-facing summary; the complete history is in git. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com).
 
+## [Unreleased]
+
+### Added
+- **Pattern backgrounds.** Settings → Appearance has 13 patterns to put behind the
+  app: tie-dye, shattered, woodland and digital camo, topographic lines, liquid
+  marble, aurora, low poly, honeycomb, paint splatter, synthwave, Damascus steel
+  and retro waves. Each has four colors you pick yourself (or **Match theme**), a
+  size and a dim level, and **Shuffle** deals a new variation. Exported themes
+  include the pattern. Patterns need graphics acceleration.
+
 ## [0.9.0] — 2026-12-17
 
 ### Added
