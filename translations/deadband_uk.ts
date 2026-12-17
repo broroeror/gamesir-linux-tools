@@ -1017,7 +1017,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>«Основний» — це DPI, з яким миша вмикається. Кнопка, якій призначено DPI вгору / DPI вниз / Перемикання DPI (на вкладці «Кнопки»), перебирає рівні вище — тож задайте їм різні значення, щоб відчути різницю. Кнопка «Снайпер» вмикає снайперський рівень лише поки її утримують.</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseKeyPicker.qml" line="+76"/>
+        <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
         <source>Assign a key</source>
         <translation>Призначити клавішу</translation>
     </message>
@@ -2318,7 +2318,7 @@ Deadband спробує знову, коли ви виберете «Налаш�
         <translation>Нічого не підключено.</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>port </source>
         <translation>порт </translation>
     </message>
@@ -2328,7 +2328,32 @@ Deadband спробує знову, коли ви виберете «Налаш�
         <translation>назва…</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
+        <source>Firmware 2.55…</source>
+        <translation>Прошивка 2.55…</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>The xpad hand-off for this G7 Pro is installed: xpad is kept off it, a helper sends it to its game mode when it connects, and Deadband does the same when it lets go. To undo it, run this, then replug the controller:</source>
+        <translation>Передачу xpad для цього G7 Pro встановлено: xpad його не чіпає, допоміжна програма переводить його в ігровий режим під час підключення, а Deadband робить те саме, коли відпускає його. Щоб скасувати це, виконайте ці команди, а потім перепідключіть контролер:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>On firmware 2.55, the kernel&apos;s xpad driver takes this G7 Pro out of its configuration mode as soon as it connects, so Deadband can&apos;t open it. This keeps xpad off this controller only (3537:109b and 109c) and installs a small helper that sends it to its game mode instead, unless Deadband is configuring it. Other controllers keep xpad. Deadband won&apos;t run anything itself; to install it, run this:</source>
+        <translation>У прошивці 2.55 драйвер ядра xpad виводить цей G7 Pro з режиму налаштування одразу після підключення, тож Deadband не може його відкрити. Це не дає xpad чіпати лише цей контролер (3537:109b і 109c) і встановлює невелику допоміжну програму, яка натомість переводить його в ігровий режим, якщо Deadband його не налаштовує. Інші контролери й далі працюють через xpad. Deadband сам нічого не виконує; щоб установити, виконайте ці команди:</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>On NixOS /etc/udev/rules.d is generated: add the two rules through services.udev.packages instead (with the helper&apos;s path changed to a store path).</source>
+        <translation>У NixOS каталог /etc/udev/rules.d генерується: додайте ці два правила через services.udev.packages (замінивши шлях до допоміжної програми на шлях у store).</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Copy commands</source>
+        <translation>Копіювати команди</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Backup &amp; Restore</source>
         <translation>Резервні копії</translation>
     </message>
@@ -2566,6 +2591,16 @@ Deadband спробує знову, коли ви виберете «Налаш�
         <location line="+1"/>
         <source>Quit</source>
         <translation>Вийти</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/KeyGrid.qml" line="+64"/>
+        <source>chord onto the next key</source>
+        <translation>поєднується з наступною клавішею</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>More keys (F13–F24, numpad)</source>
+        <translation>Більше клавіш (F13–F24, цифровий блок)</translation>
     </message>
 </context>
 </TS>
