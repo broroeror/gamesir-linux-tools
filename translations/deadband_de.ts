@@ -1017,7 +1017,7 @@ Oben „Controller konfigurieren“ zum Bearbeiten oder Aktualisieren wählen.</
         <translation>„Aktiv“ ist die DPI beim Start. DPI-Auf/Ab/Durchschalten-Tasten wechseln die Stufen oben; unterschiedliche Werte machen den Wechsel spürbar. Die Präzisionstaste nutzt ihre Stufe nur beim Halten.</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseKeyPicker.qml" line="+76"/>
+        <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
         <source>Assign a key</source>
         <translation>Taste zuweisen</translation>
     </message>
@@ -2318,7 +2318,7 @@ Deadband versucht es bei „Controller konfigurieren“ erneut.</translation>
         <translation>Kein Gerät verbunden.</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>port </source>
         <translation>Port </translation>
     </message>
@@ -2328,7 +2328,32 @@ Deadband versucht es bei „Controller konfigurieren“ erneut.</translation>
         <translation>Name…</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
+        <source>Firmware 2.55…</source>
+        <translation>Firmware 2.55…</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>The xpad hand-off for this G7 Pro is installed: xpad is kept off it, a helper sends it to its game mode when it connects, and Deadband does the same when it lets go. To undo it, run this, then replug the controller:</source>
+        <translation>Die xpad-Übergabe für diesen G7 Pro ist installiert: xpad bleibt von ihm fern, ein Hilfsprogramm schaltet ihn beim Verbinden in den Spielmodus, und Deadband tut dasselbe, wenn es ihn freigibt. Zum Rückgängigmachen dies ausführen und den Controller neu einstecken:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>On firmware 2.55, the kernel&apos;s xpad driver takes this G7 Pro out of its configuration mode as soon as it connects, so Deadband can&apos;t open it. This keeps xpad off this controller only (3537:109b and 109c) and installs a small helper that sends it to its game mode instead, unless Deadband is configuring it. Other controllers keep xpad. Deadband won&apos;t run anything itself; to install it, run this:</source>
+        <translation>Mit Firmware 2.55 holt der xpad-Treiber des Kernels diesen G7 Pro sofort nach dem Verbinden aus dem Konfigurationsmodus, sodass Deadband ihn nicht öffnen kann. Dies hält xpad nur von diesem Controller fern (3537:109b und 109c) und installiert ein kleines Hilfsprogramm, das ihn stattdessen in den Spielmodus schaltet, außer Deadband konfiguriert ihn gerade. Andere Controller behalten xpad. Deadband führt selbst nichts aus; zum Installieren dies ausführen:</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>On NixOS /etc/udev/rules.d is generated: add the two rules through services.udev.packages instead (with the helper&apos;s path changed to a store path).</source>
+        <translation>Unter NixOS wird /etc/udev/rules.d generiert: Die beiden Regeln stattdessen über services.udev.packages hinzufügen (mit einem Store-Pfad für das Hilfsprogramm).</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Copy commands</source>
+        <translation>Befehle kopieren</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Backup &amp; Restore</source>
         <translation>Sichern und Wiederherstellen</translation>
     </message>
@@ -2566,6 +2591,16 @@ Deadband versucht es bei „Controller konfigurieren“ erneut.</translation>
         <location line="+1"/>
         <source>Quit</source>
         <translation>Beenden</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/KeyGrid.qml" line="+64"/>
+        <source>chord onto the next key</source>
+        <translation>wird mit der nächsten Taste kombiniert</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>More keys (F13–F24, numpad)</source>
+        <translation>Weitere Tasten (F13–F24, Ziffernblock)</translation>
     </message>
 </context>
 </TS>
