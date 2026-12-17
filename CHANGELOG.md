@@ -43,6 +43,13 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   the Macros tab. Suggested by [@Lurgainn](https://github.com/Lurgainn) (#97).
 
 ### Fixed
+- **Backups no longer time out partway.** While Export switched through the four
+  profiles, the app's own pages reloaded for each one. That wiped values the
+  backup had already read and could leave a read the controller never answers,
+  so it ended in "Timed out reading …/479 registers". The pages now wait until
+  Export, Restore or Reset all is done. Export also keeps your unsaved edits, and
+  gives up within seconds, not minutes, if the controller stops answering.
+  Found by [@Carloplayz](https://github.com/Carloplayz) (#99).
 - **Ctrl, Shift, Alt and Meta in the G502 X's "Choose a key…" window** closed it
   instead of being selected, so a button couldn't be set to a combo like Ctrl+W.
   So did a click on an empty part of the window. Found by

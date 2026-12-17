@@ -691,6 +691,23 @@ def reads_idle():
         return _inflight is None and not _read_q
 
 
+def settle_reads(timeout=3.0):
+    """Wait for the queued reads to finish, then drop any that didn't. A profile
+    bank only answers while its profile is active, so a read left over from before
+    a switch is never answered and holds up every read queued after it. Values
+    already read are kept. Returns whether the queue emptied by itself."""
+    global _inflight
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if reads_idle():
+            return True
+        time.sleep(0.02)
+    with _read_lock:
+        _read_q.clear()
+        _inflight = None
+    return False
+
+
 def pump_reads():
     """Run from the reader thread between device reads: keep exactly one
     register read in flight, resending if a reply is dropped (the controller
