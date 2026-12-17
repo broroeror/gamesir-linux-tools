@@ -63,6 +63,9 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   Now Save refuses with the reason, and every edit that didn't reach the pad
   stays staged so you can Save again. Found by
   [@Marcio2AA](https://github.com/Marcio2AA) (#88).
+- The AppImage now runs under NixOS's `appimage-run`, which has no `libzstd`, so
+  QtCore failed to load. It brings its own `libzstd` and `libxcb-cursor` (needed
+  by Qt on X11/XWayland) (#88).
 - A G7 Pro in a game mode without a settings channel (firmware 2.55's
   `6700`/`6701`, which still call themselves "GameSir-G7 Pro") is no longer
   tried as an untested edition. That loop claimed it, waited, let go and tried
