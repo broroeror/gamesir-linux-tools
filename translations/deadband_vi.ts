@@ -1017,7 +1017,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Đang dùng là DPI lúc khởi động. Nút tăng/giảm/luân chuyển DPI trong thẻ Nút đổi giữa các mức trên; hãy đặt giá trị khác nhau. Nút ngắm chính xác chỉ dùng mức đó khi được giữ.</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseKeyPicker.qml" line="+76"/>
+        <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
         <source>Assign a key</source>
         <translation>Gán phím</translation>
     </message>
@@ -2566,6 +2566,16 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <location line="+1"/>
         <source>Quit</source>
         <translation>Thoát</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/KeyGrid.qml" line="+64"/>
+        <source>chord onto the next key</source>
+        <translation>kết hợp với phím tiếp theo</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>More keys (F13–F24, numpad)</source>
+        <translation>Thêm phím (F13–F24, bàn phím số)</translation>
     </message>
 </context>
 </TS>

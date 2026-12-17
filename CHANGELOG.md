@@ -38,8 +38,15 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   rule now grants access to the G502 X's input and to `/dev/uinput` for this.
 - A button set to **Shift** in GameSir's app now shows as "Shift" instead of
   `0xe7` (#87). Setting Shift and editing the shift layer aren't supported yet.
+- **More keys for G502 X buttons:** "Choose a key…" now has Page Up, Page Down and
+  Insert, plus F13–F24 and the number pad under "More keys", the same keyboard as
+  the Macros tab. Suggested by [@Lurgainn](https://github.com/Lurgainn) (#97).
 
 ### Fixed
+- **Ctrl, Shift, Alt and Meta in the G502 X's "Choose a key…" window** closed it
+  instead of being selected, so a button couldn't be set to a combo like Ctrl+W.
+  So did a click on an empty part of the window. Found by
+  [@Lurgainn](https://github.com/Lurgainn) (#96).
 - **"Charging" on the G7 Pro 8K PC Aimlabs edition.** Its pad flags charging in a
   different byte from the Nioh's, so the status bar never showed it. Deadband
   now reads both. Found by [@Veyrqo](https://github.com/Veyrqo) (#89).

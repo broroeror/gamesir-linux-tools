@@ -1017,7 +1017,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>「啟用」是滑鼠啟動時的 DPI。「按鍵」分頁的 DPI 增加／減少／循環按鍵會切換上方段位，請設定不同數值。「狙擊」按鍵僅在按住時使用狙擊 DPI。</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseKeyPicker.qml" line="+76"/>
+        <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
         <source>Assign a key</source>
         <translation>指派按鍵</translation>
     </message>
@@ -2566,6 +2566,16 @@ Deadband will retry when you choose Configure controller.</source>
         <location line="+1"/>
         <source>Quit</source>
         <translation>結束</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/KeyGrid.qml" line="+64"/>
+        <source>chord onto the next key</source>
+        <translation>與下一個按鍵組合</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>More keys (F13–F24, numpad)</source>
+        <translation>更多按鍵（F13–F24、數字鍵盤）</translation>
     </message>
 </context>
 </TS>
