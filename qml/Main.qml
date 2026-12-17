@@ -242,9 +242,8 @@ Window {
         nameFilters: [qsTranslate("UI", "Images (*.png *.jpg *.jpeg *.webp *.svg)"), qsTranslate("UI", "All files (*)")]
         onAccepted: win.setControllerPicture(bridge.controllerName, selectedFile.toString())
     }
-    FileDialog {
+    SaveDialog {
         id: ctrlTemplateDialog
-        fileMode: FileDialog.SaveFile
         title: qsTranslate("UI", "Save the %1 template").arg(bridge.controllerName)
         nameFilters: [qsTranslate("UI", "PNG images (*.png)")]
         defaultSuffix: "png"
@@ -261,9 +260,8 @@ Window {
             }, Qt.size(2000, Math.round(2000 / previewView.aspect)))
         }
     }
-    FileDialog {
+    SaveDialog {
         id: exportThemeDialog
-        fileMode: FileDialog.SaveFile
         title: qsTranslate("UI", "Export theme")
         nameFilters: [qsTranslate("UI", "JSON files (*.json)")]
         defaultSuffix: "json"
@@ -1178,10 +1176,7 @@ Window {
                             PillButton { label: qsTranslate("UI", "Import…"); onClicked: importThemeDialog.open() }
                             PillButton {
                                 label: qsTranslate("UI", "Export…")
-                                onClicked: {
-                                    exportThemeDialog.selectedFile = exportThemeDialog.currentFolder + "/deadband-theme.json"
-                                    exportThemeDialog.open()
-                                }
+                                onClicked: exportThemeDialog.openFor("Deadband theme")
                             }
                         }
                         Text {
@@ -1290,7 +1285,7 @@ Window {
                             visible: bridge.controllerName !== ""
                             width: parent.width; spacing: 8
                             PillButton { label: qsTranslate("UI", "Choose…"); onClicked: ctrlPicDialog.open() }
-                            PillButton { label: qsTranslate("UI", "Save template…"); onClicked: ctrlTemplateDialog.open() }
+                            PillButton { label: qsTranslate("UI", "Save template…"); onClicked: ctrlTemplateDialog.openFor(bridge.controllerName + " template") }
                             PillButton {
                                 label: qsTranslate("UI", "Clear")
                                 visible: !!Theme.ctrlPictures[bridge.controllerName]

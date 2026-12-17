@@ -18,7 +18,6 @@ import os
 import re
 import threading
 import time
-from datetime import datetime
 
 from PySide6.QtCore import QObject, Signal, Property, Slot, QTimer, QSettings
 
@@ -42,6 +41,7 @@ import backup
 import register_transaction
 import button_capture
 import report_timing
+import save_names
 
 from PySide6.QtCore import QUrl
 
@@ -2582,19 +2582,19 @@ class GamesirBridge(QObject):
             return 'ERROR:' + str(e)
 
     @Property(str, constant=True)
-    def defaultBackupName(self):
-        # Model-aware, Deadband-branded name so backups from 2-3 controllers don't
-        # collide or look interchangeable. Slug the active profile's short name
-        # ("G7 Pro 8K" -> "g7-pro-8k") from the SAME source backup.py stamps into the
-        # file's `device` field (profiles.active()), so the name always matches what
-        # import validates against. active() defaults to the Cyclone and is never
-        # None. The timestamp carries H:M:S so two same-day backups of one controller
-        # don't propose the same name (the Save dialog would offer to overwrite).
-        # Read imperatively on each button click (not bound), so constant=True holds.
-        short = profiles.active().short or 'controller'
-        slug = '-'.join(filter(None,
-            ''.join(c if c.isalnum() else '-' for c in short.lower()).split('-')))
-        return f'deadband_{slug or "controller"}_{datetime.now():%Y%m%d-%H%M%S}.json'
+    def backupDevice(self):
+        """Device part of a backup's suggested name, from the SAME source backup.py
+        stamps into the file's `device` field, so it matches what import validates.
+        Read on each click (not bound), so constant=True holds."""
+        return profiles.active().short or 'Controller'
+
+    @Slot(str, str, str, result=str)
+    def suggestFileName(self, folder, what, suffix):
+        return save_names.suggest(self._to_path(folder), what, suffix)
+
+    @Slot(str)
+    def showFileName(self, name):
+        save_names.show(name)
 
     def _backup_done(self, ok, msg, changed=True):
         # A restore or reset changes the device underneath us: re-read everything.

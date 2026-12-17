@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+843"/>
+        <location filename="../qml/Main.qml" line="+841"/>
         <source>Left Stick</source>
         <translation>Stick gauche</translation>
     </message>
@@ -154,8 +154,8 @@
         <translation>Sauvegarder dans un fichier…</translation>
     </message>
     <message>
-        <location line="+10"/>
-        <location filename="../qml/App/MouseBackupPanel.qml" line="+10"/>
+        <location line="+8"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+7"/>
         <source>Restore from file…</source>
         <translation>Restaurer depuis un fichier…</translation>
     </message>
@@ -180,14 +180,14 @@
         <translation> blocs</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
         <source>Save controller backup</source>
         <translation>Enregistrer la sauvegarde de la manette</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+9"/>
-        <location filename="../qml/App/MouseBackupPanel.qml" line="+18"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+17"/>
         <location line="+9"/>
         <location filename="../qml/Main.qml" line="-575"/>
         <location line="+13"/>
@@ -1281,7 +1281,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     <message>
         <location filename="../qml/App/MousePage.qml" line="-60"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-881"/>
+        <location filename="../qml/Main.qml" line="-879"/>
         <source>Buttons</source>
         <translation>Boutons</translation>
     </message>
@@ -1409,7 +1409,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+368"/>
+        <location filename="../qml/Main.qml" line="+366"/>
         <location line="+513"/>
         <source>Configure controller</source>
         <translation>Configurer la manette</translation>
@@ -1624,7 +1624,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+636"/>
+        <location filename="../qml/Main.qml" line="+633"/>
         <source>Background</source>
         <translation>Arrière-plan</translation>
     </message>
@@ -1777,7 +1777,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Test en cours…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1165"/>
+        <location filename="../qml/Main.qml" line="-1160"/>
         <source>this profile</source>
         <translation>ce profil</translation>
     </message>
@@ -1803,12 +1803,12 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+1"/>
-        <location line="+842"/>
+        <location line="+840"/>
         <source>Motion</source>
         <translation>Mouvement</translation>
     </message>
     <message>
-        <location line="-841"/>
+        <location line="-839"/>
         <source>Device</source>
         <translation>Appareil</translation>
     </message>
@@ -1819,12 +1819,12 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+1"/>
-        <location line="+815"/>
+        <location line="+813"/>
         <source>Macros</source>
         <translation>Macros</translation>
     </message>
     <message>
-        <location line="-813"/>
+        <location line="-811"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
@@ -1835,12 +1835,12 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+3"/>
-        <location line="+67"/>
+        <location line="+65"/>
         <source>Could not import theme: </source>
         <translation>Impossible d’importer le thème : </translation>
     </message>
     <message>
-        <location line="-53"/>
+        <location line="-51"/>
         <source>Choose a background image or video</source>
         <translation>Choisir une image ou vidéo de fond</translation>
     </message>
@@ -1876,7 +1876,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Images (*.png *.jpg *.jpeg *.webp *.svg)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>Save the %1 template</source>
         <translation>Enregistrer le modèle de %1</translation>
     </message>
@@ -1896,7 +1896,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Impossible d’enregistrer le modèle ici</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+6"/>
         <source>Export theme</source>
         <translation>Exporter le thème</translation>
     </message>
@@ -2239,7 +2239,7 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>Exporter…</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+12"/>
         <source>Custom colors</source>
         <translation>Couleurs personnalisées</translation>
     </message>
@@ -2617,12 +2617,12 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>Plus de touches (F13–F24, pavé numérique)</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseBackupPanel.qml" line="-43"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="-39"/>
         <source>Save all five mouse profiles and every macro to one file, or put a saved file back. Restoring replaces everything on the mouse; its current setup is saved first.</source>
         <translation>Enregistrez les cinq profils de la souris et toutes les macros dans un fichier, ou rechargez un fichier enregistré. La restauration remplace tout le contenu de la souris ; sa configuration actuelle est d’abord sauvegardée.</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+29"/>
         <source>Save mouse backup</source>
         <translation>Enregistrer la sauvegarde de la souris</translation>
     </message>

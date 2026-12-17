@@ -28,10 +28,7 @@ Column {
             highlight: true
             enabled: !mouse.busy && !mouse.needsProfileSetup
             opacity: enabled ? 1 : 0.5
-            onClicked: {
-                saveDlg.selectedFile = saveDlg.currentFolder + "/" + mouse.defaultBackupName()
-                saveDlg.open()
-            }
+            onClicked: saveDlg.openFor("G502 X")
         }
         PillButton {
             label: qsTranslate("UI", "Restore from file…")
@@ -48,9 +45,8 @@ Column {
         font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
     }
 
-    FileDialog {
+    SaveDialog {
         id: saveDlg
-        fileMode: FileDialog.SaveFile
         title: qsTranslate("UI", "Save mouse backup")
         nameFilters: [qsTranslate("UI", "JSON files (*.json)")]
         defaultSuffix: "json"

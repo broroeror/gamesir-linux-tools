@@ -5,12 +5,12 @@ and Logitech mice — newest first. This is the
 curated, user-facing summary; the complete history is in git. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com).
 
-## [Unreleased]
+## [0.9.0] — 2026-12-17
 
 ### Added
 - **Ukrainian.** Settings → Language now offers Українська, and it's picked
   automatically on a Ukrainian system. Native-speaker corrections are welcome
-  (`translations/README.md`).
+  (`translations/README.md`). By [@mrnutss12](https://github.com/mrnutss12) (#94).
 - **A note when the poll rate is above 1000 Hz**: Proton and Wine games can fall
   further and further behind at those rates while the sticks move, because
   Wine passes on every controller report one by one. Native games are fine.
@@ -67,6 +67,7 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   lighting brightness and speed, and others) now do, whatever the label
   length; longer translations pushed them about, or off the card. The 🌐 in
   the language menu and the 🖱 on the Mouse button sit level with their text.
+  By [@mrnutss12](https://github.com/mrnutss12) (#95), like the next two.
 - **G7 Pro: L5/R5 no longer overlap LB/RB** on the controller drawing, and the
   Home indicator's selection glow fades out instead of ending in a square.
 - **Lighting:** zone names fit their buttons in every language, and the zone
@@ -78,6 +79,10 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   Export, Restore or Reset all is done. Export also keeps your unsaved edits, and
   gives up within seconds, not minutes, if the controller stops answering.
   Found by [@Carloplayz](https://github.com/Carloplayz) (#99).
+- **Save windows suggest a name you can see**, such as `2026_12_17_G502_X.json`,
+  for controller and mouse backups, themes and picture templates. The AppImage's
+  save window left the File name box empty and saved under a name it never
+  showed. A second backup on the same day gets `_2` instead of replacing the first.
 - **Ctrl, Shift, Alt and Meta in the G502 X's "Choose a key…" window** closed it
   instead of being selected, so a button couldn't be set to a combo like Ctrl+W.
   So did a click on an empty part of the window. Found by
@@ -93,7 +98,7 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   [@Marcio2AA](https://github.com/Marcio2AA) (#88).
 - The AppImage now runs under NixOS's `appimage-run`, which has no `libzstd`, so
   QtCore failed to load. It brings its own `libzstd` and `libxcb-cursor` (needed
-  by Qt on X11/XWayland) (#88).
+  by Qt on X11/XWayland). By [@Marcio2AA](https://github.com/Marcio2AA) (#88).
 - A G7 Pro in a game mode without a settings channel (firmware 2.55's
   `6700`/`6701`, which still call themselves "GameSir-G7 Pro") is no longer
   tried as an untested edition. That loop claimed it, waited, let go and tried

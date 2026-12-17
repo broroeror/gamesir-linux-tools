@@ -34,9 +34,7 @@ Column {
             highlight: true
             opacity: bridge.backupBusy ? 0.5 : 1
             onClicked: if (!bridge.backupBusy) {
-                // Pre-fill a dated filename so the user only has to confirm.
-                saveDlg.selectedFile = saveDlg.currentFolder + "/" + bridge.defaultBackupName
-                saveDlg.open()
+                saveDlg.openFor(bridge.backupDevice)
             }
         }
         PillButton {
@@ -79,9 +77,8 @@ Column {
         font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
     }
 
-    FileDialog {
+    SaveDialog {
         id: saveDlg
-        fileMode: FileDialog.SaveFile
         title: qsTranslate("UI", "Save controller backup")
         nameFilters: [qsTranslate("UI", "JSON files (*.json)")]
         defaultSuffix: "json"

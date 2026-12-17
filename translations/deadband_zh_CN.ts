@@ -13,7 +13,7 @@
     <name>UI</name>
     <message>
         <location filename="../qml/App/AxisConfigPage.qml" line="+13"/>
-        <location filename="../qml/Main.qml" line="+843"/>
+        <location filename="../qml/Main.qml" line="+841"/>
         <source>Left Stick</source>
         <translation>左摇杆</translation>
     </message>
@@ -154,8 +154,8 @@
         <translation>备份到文件…</translation>
     </message>
     <message>
-        <location line="+10"/>
-        <location filename="../qml/App/MouseBackupPanel.qml" line="+10"/>
+        <location line="+8"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+7"/>
         <source>Restore from file…</source>
         <translation>从文件恢复…</translation>
     </message>
@@ -180,14 +180,14 @@
         <translation> 个区块</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
         <source>Save controller backup</source>
         <translation>保存手柄备份</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+9"/>
-        <location filename="../qml/App/MouseBackupPanel.qml" line="+18"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="+17"/>
         <location line="+9"/>
         <location filename="../qml/Main.qml" line="-575"/>
         <location line="+13"/>
@@ -1281,7 +1281,7 @@ Use Configure controller above to edit or refresh settings.</source>
     <message>
         <location filename="../qml/App/MousePage.qml" line="-60"/>
         <location filename="../qml/App/TargetPicker.qml" line="+85"/>
-        <location filename="../qml/Main.qml" line="-881"/>
+        <location filename="../qml/Main.qml" line="-879"/>
         <source>Buttons</source>
         <translation>按键</translation>
     </message>
@@ -1409,7 +1409,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../qml/Main.qml" line="+368"/>
+        <location filename="../qml/Main.qml" line="+366"/>
         <location line="+513"/>
         <source>Configure controller</source>
         <translation>配置手柄</translation>
@@ -1624,7 +1624,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+636"/>
+        <location filename="../qml/Main.qml" line="+633"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
@@ -1777,7 +1777,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>测试中…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1165"/>
+        <location filename="../qml/Main.qml" line="-1160"/>
         <source>this profile</source>
         <translation>此配置文件</translation>
     </message>
@@ -1803,12 +1803,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+842"/>
+        <location line="+840"/>
         <source>Motion</source>
         <translation>体感</translation>
     </message>
     <message>
-        <location line="-841"/>
+        <location line="-839"/>
         <source>Device</source>
         <translation>设备</translation>
     </message>
@@ -1819,12 +1819,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+815"/>
+        <location line="+813"/>
         <source>Macros</source>
         <translation>宏</translation>
     </message>
     <message>
-        <location line="-813"/>
+        <location line="-811"/>
         <source>DPI</source>
         <translation>DPI</translation>
     </message>
@@ -1835,12 +1835,12 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+67"/>
+        <location line="+65"/>
         <source>Could not import theme: </source>
         <translation>无法导入主题：</translation>
     </message>
     <message>
-        <location line="-53"/>
+        <location line="-51"/>
         <source>Choose a background image or video</source>
         <translation>选择背景图片或视频</translation>
     </message>
@@ -1876,7 +1876,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>图片 (*.png *.jpg *.jpeg *.webp *.svg)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>Save the %1 template</source>
         <translation>保存 %1 模板</translation>
     </message>
@@ -1896,7 +1896,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>无法在此保存模板</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+6"/>
         <source>Export theme</source>
         <translation>导出主题</translation>
     </message>
@@ -2239,7 +2239,7 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>导出…</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+12"/>
         <source>Custom colors</source>
         <translation>自定义颜色</translation>
     </message>
@@ -2617,12 +2617,12 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>更多按键（F13–F24、数字小键盘）</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseBackupPanel.qml" line="-43"/>
+        <location filename="../qml/App/MouseBackupPanel.qml" line="-39"/>
         <source>Save all five mouse profiles and every macro to one file, or put a saved file back. Restoring replaces everything on the mouse; its current setup is saved first.</source>
         <translation>将鼠标的全部五个配置文件和所有宏保存到一个文件，或恢复已保存的文件。恢复会替换鼠标上的所有内容；当前设置会先行保存。</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+29"/>
         <source>Save mouse backup</source>
         <translation>保存鼠标备份</translation>
     </message>

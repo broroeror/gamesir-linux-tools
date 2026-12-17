@@ -25,7 +25,6 @@ import json
 import os
 import sys
 import threading
-from datetime import datetime
 
 from PySide6.QtCore import QObject, Signal, Property, Slot, QTimer, QUrl
 
@@ -469,10 +468,6 @@ class MouseBridge(QObject):
                 self._profileDone.emit(False, f'rename failed: {e}', 0)
 
     # ------------------------------------------------ whole-mouse backup (#98)
-    @Slot(result=str)
-    def defaultBackupName(self):
-        return f'deadband_g502x_{datetime.now():%Y%m%d-%H%M%S}.json'
-
     @Slot(str)
     def exportBackup(self, url):
         """Save every profile, macro and Toggle macro to one file (off-thread)."""
