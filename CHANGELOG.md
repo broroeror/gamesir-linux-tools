@@ -53,6 +53,8 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   configuring it. Deadband does the same when it lets go. Other controllers,
   GameSir's included, keep xpad. The same button shows how to remove it.
   Found and tested by [@Marcio2AA](https://github.com/Marcio2AA) (#88).
+- `deadband --doctor --probe` also prints the raw motion settings of the active
+  profile, to compare pads that treat the same setting differently (#78).
 
 ### Fixed
 - **Labels and values that drifted out of line.** Values and switches meant to

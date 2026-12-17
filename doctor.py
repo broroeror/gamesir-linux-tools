@@ -1428,6 +1428,64 @@ def _probe_buttons():
     return out
 
 
+def _probe_motion():
+    """Supported Cyclone-family pads: the whole gyro block of the ACTIVE profile,
+    raw, including the bytes Deadband has no name for. Pads whose block was never
+    set up can behave differently for the same setting (issue #78). Read-only."""
+    import controller_profile as profiles
+    try:
+        import hidcompat as hid
+    except Exception as e:
+        return ['### Probe: motion settings', f'- HID library unavailable: {e}']
+    out = ['### Probe: motion settings (active profile, raw)']
+    seen = set()
+    for d in hid.enumerate():
+        if d.get('vendor_id') != 0x3537 or d.get('path') in seen:
+            continue
+        seen.add(d.get('path'))
+        prof = profiles.detect_one(d.get('product_id'), d.get('product_string') or '')
+        if (prof is None or prof.write_style != 'cyclone' or not prof.motion
+                or prof.motion.get('tilt_offset') is None):
+            continue
+        path = d.get('path')
+        node = os.path.basename(path.decode() if isinstance(path, bytes) else path)
+        if '0x0f' not in _vendor_channel(os.path.join('/sys/class/hidraw', node)):
+            continue
+        dev = hid.device()
+        try:
+            dev.open_path(path)
+            dev.set_nonblocking(True)
+            out += _motion_block(dev, prof, node)
+        except Exception as e:
+            out.append(f'- {prof.short} on /dev/{node}: {e}')
+        finally:
+            dev.close()
+    if len(out) == 1:
+        out.append('- no controller with this layout connected')
+    return out
+
+
+def _motion_block(dev, prof, node):
+    def ask(cmd, want):
+        for _ in range(3):                       # pads drop back-to-back commands
+            r = _ask(dev, cmd, want)
+            if r is not None:
+                return r
+            time.sleep(0.05)
+    r = ask((0x0F, 0x0B), (0x10, 0x0C))
+    if r is None:
+        return [f'- {prof.short} on /dev/{node}: no profile answer (asleep, or not in Xbox mode?)']
+    bank = r[2]
+    out = [f'- {prof.short} on /dev/{node}, profile {bank}']
+    step = prof.motion['tilt_offset']
+    for name, base in (('Aim', prof.motion['act_method']), ('Tilt', prof.motion['act_method'] + step)):
+        r = ask((0x0F, 0x04, bank, base >> 8, base & 0xFF, step),
+                (0x10, 0x05, bank, base >> 8, base & 0xFF, step))
+        out.append(f'    {name:<4} @0x{base:04x}: '
+                   + (r[6:6 + step].hex(' ') if r is not None else 'no reply'))
+    return out
+
+
 def _probe_g7_unconfirmed():
     """G7 Pro editions Deadband recognises but doesn't configure yet (any in
     UNCONFIRMED_EDITIONS): does the config channel answer at all? Claims
@@ -1490,7 +1548,7 @@ def probe():
     """The --probe sections, as report lines. Close Deadband first: it holds
     the same devices."""
     lines = ['', '## Probe (read-only device questions; close Deadband first)']
-    parts = ((_probe_gamesir, _probe_buttons, _probe_g7_unconfirmed, _probe_mouse)
+    parts = ((_probe_gamesir, _probe_buttons, _probe_motion, _probe_g7_unconfirmed, _probe_mouse)
              if sys.platform.startswith('linux') else (_probe_gamesir_portable, _probe_mouse))
     for part in parts:
         try:

@@ -53,6 +53,32 @@ class ProbeQuestions(unittest.TestCase):
         lines = doctor._family_questions(Silent(), tries=2, wait=0.05)
         self.assertTrue(all(line.endswith('no reply') for line in lines), lines)
 
+    def test_motion_block_is_read_whole_for_the_active_profile(self):
+        import controller_profile as profiles
+
+        class Pad:
+            def __init__(self): self.out, self.asked = [], []
+            def write(self, d):
+                self.asked.append(bytes(d[:7]))
+                if d[1] == 0x0B:
+                    self.out.append([0x10, 0x0C, 3])
+                elif len(self.asked) != 2:                # the first read is dropped
+                    self.out.append([0x10, 0x05, *d[2:6], *range(d[5]), 0])
+                return len(d)
+            def read(self, n): return self.out.pop(0) if self.out else []
+        pad = Pad()
+        real = doctor._ask
+        doctor._ask = lambda dev, cmd, want: real(dev, cmd, want, wait=0.05)
+        try:
+            lines = doctor._motion_block(pad, profiles.G7_8K, 'hidraw0')
+        finally:
+            doctor._ask = real
+        self.assertIn('profile 3', lines[0])
+        self.assertTrue(lines[1].startswith('    Aim  @0x03dc: 00 01 02'), lines[1])
+        self.assertTrue(lines[2].startswith('    Tilt @0x0405: 00 01 02'), lines[2])
+        self.assertEqual(len(lines[1].split(': ')[1].split()), 0x29)
+        self.assertTrue(all(a[1] in (0x0B, 0x04) for a in pad.asked))     # reads only
+
 
 if __name__ == '__main__':
     unittest.main()
