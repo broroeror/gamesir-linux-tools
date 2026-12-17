@@ -29,12 +29,16 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left; anchors.leftMargin: 12
             spacing: 6
+            // centre each part: an emoji label (🌐) comes from a fallback font with
+            // taller line metrics, and a top-aligned Row would lift it off the value
             Text {
+                anchors.verticalCenter: parent.verticalCenter
                 text: root.label
                 color: Theme.textDim
                 font.family: Theme.fontFamily; font.pixelSize: Theme.fontM
             }
             Text {
+                anchors.verticalCenter: parent.verticalCenter
                 text: (root.currentIndex >= 0 && root.currentIndex < root.model.length)
                       ? qsTranslate("UI", root.model[root.currentIndex]) : root.placeholderText
                 color: Theme.text

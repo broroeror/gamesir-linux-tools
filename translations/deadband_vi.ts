@@ -452,7 +452,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     <message>
         <location line="+9"/>
         <location filename="../qml/App/Lights8kPage.qml" line="+121"/>
-        <location line="+185"/>
+        <location line="+193"/>
         <location filename="../qml/App/LightsPage.qml" line="+203"/>
         <source>Brightness</source>
         <translation>Độ sáng</translation>
@@ -468,7 +468,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>%1 phút</translation>
     </message>
     <message>
-        <location filename="../qml/App/Lights8kPage.qml" line="-207"/>
+        <location filename="../qml/App/Lights8kPage.qml" line="-215"/>
         <source>Controller Light</source>
         <translation>Đèn tay cầm</translation>
     </message>
@@ -483,7 +483,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Đèn Home</translation>
     </message>
     <message>
-        <location line="+89"/>
+        <location line="+97"/>
         <source>Quadrant </source>
         <translation>Góc phần tư </translation>
     </message>
@@ -499,7 +499,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+17"/>
-        <location filename="../qml/App/LightsPage.qml" line="+220"/>
+        <location filename="../qml/App/LightsPage.qml" line="+230"/>
         <source>Restore default lighting</source>
         <translation>Khôi phục đèn mặc định</translation>
     </message>
@@ -511,7 +511,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+14"/>
-        <location filename="../qml/App/LightsPage.qml" line="-194"/>
+        <location filename="../qml/App/LightsPage.qml" line="-204"/>
         <source>Power</source>
         <translation>Nguồn</translation>
     </message>
@@ -589,7 +589,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Nhấc để đánh thức</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+103"/>
         <source>Home and Profile lights the wrong way round on your controller?</source>
         <translation>Đèn Home và cấu hình trên tay cầm bị đảo nhau?</translation>
     </message>
@@ -622,6 +622,11 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <location line="+1"/>
         <source>Play</source>
         <translation>Phát</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Pause</source>
+        <translation>Tạm dừng</translation>
     </message>
     <message>
         <location filename="../qml/App/MacroPage.qml" line="+148"/>

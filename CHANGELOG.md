@@ -55,6 +55,15 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   Found and tested by [@Marcio2AA](https://github.com/Marcio2AA) (#88).
 
 ### Fixed
+- **Labels and values that drifted out of line.** Values and switches meant to
+  sit at a card's right edge (Motion's invert switches and deadzone ranges,
+  lighting brightness and speed, and others) now do, whatever the label
+  length; longer translations pushed them about, or off the card. The 🌐 in
+  the language menu and the 🖱 on the Mouse button sit level with their text.
+- **G7 Pro: L5/R5 no longer overlap LB/RB** on the controller drawing, and the
+  Home indicator's selection glow fades out instead of ending in a square.
+- **Lighting:** zone names fit their buttons in every language, and the zone
+  card's title and the keyframe Pause button are translated.
 - **Backups no longer time out partway.** While Export switched through the four
   profiles, the app's own pages reloaded for each one. That wiped values the
   backup had already read and could leave a read the controller never answers,

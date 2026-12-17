@@ -288,7 +288,7 @@ Item {
                     Row {
                         width: parent.width
                         Text { text: qsTranslate("UI", "Swap left stick / D-pad"); color: Theme.textDim }
-                        Item { width: parent.width - 190; height: 1 }
+                        RowFill {}
                         ToggleSwitch { checked: page.dpadSwap
                             onToggled: { page.dpadSwap = checked
                                          bridge.setG7Extra("dpad_swap", checked ? 1 : 0) } }
@@ -296,7 +296,7 @@ Item {
                     Row {
                         width: parent.width
                         Text { text: qsTranslate("UI", "Diagonal lock"); color: Theme.textDim }
-                        Item { width: parent.width - 120; height: 1 }
+                        RowFill {}
                         ToggleSwitch { checked: page.dpadLock
                             onToggled: { page.dpadLock = checked
                                          bridge.setG7Extra("dpad_lock", checked ? 1 : 0) } }

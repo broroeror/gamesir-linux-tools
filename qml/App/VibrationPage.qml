@@ -95,7 +95,7 @@ Item {
                     width: parent.width
                     Text { text: qsTranslate("UI", "Left"); color: Theme.textDim
                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
-                    Item { width: parent.width - 70; height: 1 }
+                    RowFill {}
                     Text { text: vibL.value + "%"; color: Theme.text
                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
                 }
@@ -119,7 +119,7 @@ Item {
                     width: parent.width
                     Text { text: qsTranslate("UI", "Right"); color: Theme.textDim
                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
-                    Item { width: parent.width - 70; height: 1 }
+                    RowFill {}
                     Text { text: vibR.value + "%"; color: Theme.text
                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
                 }
@@ -177,7 +177,7 @@ Item {
                         width: parent.width
                         Text { text: qsTranslate("UI", "Left trigger"); color: Theme.textDim
                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
-                        Item { width: parent.width - 130; height: 1 }
+                        RowFill {}
                         Text { text: trigLSlider.value + "%"; color: Theme.text
                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
                     }
@@ -212,7 +212,7 @@ Item {
                         width: parent.width
                         Text { text: qsTranslate("UI", "Right trigger"); color: Theme.textDim
                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
-                        Item { width: parent.width - 130; height: 1 }
+                        RowFill {}
                         Text { text: trigRSlider.value + "%"; color: Theme.text
                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS }
                     }

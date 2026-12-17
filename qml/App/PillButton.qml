@@ -31,6 +31,9 @@ Rectangle {
         Text {
             id: t; text: b.label
             anchors.verticalCenter: parent.verticalCenter
+            // a fixed line box: an emoji in the label (🖱, 🩺) pulls in a fallback
+            // font with taller metrics, which would otherwise lift the words
+            lineHeightMode: Text.FixedHeight; lineHeight: Math.ceil(font.pixelSize * 1.4)
             color: b.highlight ? Theme.textOnAccent : Theme.text
             font.family: Theme.fontFamily; font.pixelSize: Theme.fontM
         }
