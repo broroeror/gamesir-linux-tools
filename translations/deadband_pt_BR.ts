@@ -1017,7 +1017,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>Ativo é o DPI de inicialização. Os botões DPI + / − / ciclo percorrem os níveis acima; use valores distintos para sentir a diferença. Precisão só ativa seu nível enquanto o botão estiver pressionado.</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseKeyPicker.qml" line="+76"/>
+        <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
         <source>Assign a key</source>
         <translation>Atribuir uma tecla</translation>
     </message>
@@ -2591,6 +2591,16 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <location line="+1"/>
         <source>Quit</source>
         <translation>Sair</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/KeyGrid.qml" line="+64"/>
+        <source>chord onto the next key</source>
+        <translation>combina com a próxima tecla</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>More keys (F13–F24, numpad)</source>
+        <translation>Mais teclas (F13–F24, teclado numérico)</translation>
     </message>
 </context>
 </TS>

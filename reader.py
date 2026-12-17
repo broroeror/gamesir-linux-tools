@@ -1054,6 +1054,10 @@ G7_STATUS_NO_PAD = ("The dongle is connected, but the controller isn't answering
                     'Turn the controller on.')
 
 
+G7_STATUS_REJECTING = ('The controller rejected a setting and stopped answering. '
+                       'Unplug and replug it, then Save again.')
+
+
 def _iface0_is_vendor(sysfs):
     """Is the USB device's interface 0 vendor class (0xff), as on every G7 Pro
     configuration identity? Unknown (no sysfs, e.g. macOS) counts as yes, so
@@ -1111,6 +1115,7 @@ def read_session_g7usb(ctrl):
                               G7_STATUS_CLAIMED)
     state['config_phase'] = 'claimed'
     state['g7_pad_absent'] = False
+    state['g7_rejecting'] = False
     on_dongle = g7pro.connection_kind(ctrl['pid']) is False
     handoff_on = getattr(handle, 'before_close', None) is not None
     state['access'] = 'ok'
@@ -1123,6 +1128,7 @@ def read_session_g7usb(ctrl):
     standard_frames = 0
     telemetry_error = False
     session_error = False
+    restart = False
     last_input = session_started
     try:
         for _ in range(3):
@@ -1130,6 +1136,12 @@ def read_session_g7usb(ctrl):
             time.sleep(0.05)
         while state.get('config_wanted', True):
             if state.get('demo'):
+                break
+            if state.pop('g7_restart', False):
+                # Save asked for a new session: after a keyboard bind, firmware
+                # 2.55 refuses everything until this one is closed and a new
+                # one opened about 1.5 s later (#88).
+                restart = True
                 break
             now = time.time()
             control.pump_reads()
@@ -1205,6 +1217,24 @@ def read_session_g7usb(ctrl):
                     fw = g7pro.firmware_from_payload(report[5:])
                     if fw:
                         state['firmware'] = fw
+                elif report[4] == 0x06 and report[5] != 0:
+                    # `3c 06 <nonzero>` is the pad refusing a request (#88). On
+                    # firmware 2.55, after one refused write it answers EVERY
+                    # request this way until it is replugged, and the read pump
+                    # used to resend the same reads forever (4/s). Drop the
+                    # queue once and say how to recover.
+                    # (expected right after a keyboard bind on firmware 2.55,
+                    # while Save reopens the session: not an error then)
+                    if not state.get('g7_rejecting') and not state.get('g7_kb_writing'):
+                        state['g7_rejecting'] = True
+                        control.drop_pending_reads()
+                        state['config_status'] = G7_STATUS_REJECTING
+                        state['config_phase'] = 'claimed'    # still claimed
+                elif report[4] == 0x06 and state.get('g7_rejecting'):
+                    # an accepted request (`3c 06 00`): it is answering again
+                    state['g7_rejecting'] = False
+                    state['config_status'] = G7_STATUS_CLAIMED
+                    state['config_phase'] = 'claimed'
     except Exception as exc:
         session_error = True
         if not (handoff_on and getattr(exc, 'errno', None) == errno.ENODEV):
@@ -1227,11 +1257,17 @@ def read_session_g7usb(ctrl):
             pass
         if _active_usb_handle is handle:
             _active_usb_handle = None
-        state['driving'] = None
+        if not restart:              # the same unit reopening keeps the editor's caches
+            state['driving'] = None
         state['config_claimed'] = False
         state['g7_pad_absent'] = False
+        state['g7_rejecting'] = False
         state.update(gyro=None, accel=None, imu_time=0.0)
-        if not state.get('config_wanted') and not telemetry_error and not session_error:
+        if restart:
+            state['config_status'] = 'Reopening the configuration session…'
+            state['config_phase'] = 'claiming'
+            time.sleep(1.6)
+        elif not state.get('config_wanted') and not telemetry_error and not session_error:
             g7handoff.drop_lock()
             # through the dongle the start-up only takes as the pad connects
             state['config_status'] = ('Released to games. Turn the controller off and on '

@@ -1017,7 +1017,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Actif est le DPI au démarrage. Les boutons DPI haut / bas / cycle parcourent les paliers ci-dessus ; utilisez des valeurs distinctes. Le niveau Précision s’active uniquement pendant le maintien du bouton.</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseKeyPicker.qml" line="+76"/>
+        <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
         <source>Assign a key</source>
         <translation>Affecter une touche</translation>
     </message>
@@ -2591,6 +2591,16 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <location line="+1"/>
         <source>Quit</source>
         <translation>Quitter</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/KeyGrid.qml" line="+64"/>
+        <source>chord onto the next key</source>
+        <translation>se combine à la touche suivante</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>More keys (F13–F24, numpad)</source>
+        <translation>Plus de touches (F13–F24, pavé numérique)</translation>
     </message>
 </context>
 </TS>

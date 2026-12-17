@@ -1017,7 +1017,7 @@ Usa Configurar mando arriba para editar o actualizar los ajustes.</translation>
         <translation>Activo es el DPI de inicio. Los botones DPI + / − / ciclo recorren los niveles de arriba; usa valores distintos para notar el cambio. Precisión solo activa su nivel mientras mantienes el botón.</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseKeyPicker.qml" line="+76"/>
+        <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
         <source>Assign a key</source>
         <translation>Asignar una tecla</translation>
     </message>
@@ -2591,6 +2591,16 @@ Deadband reintentará al elegir Configurar mando.</translation>
         <location line="+1"/>
         <source>Quit</source>
         <translation>Salir</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/KeyGrid.qml" line="+64"/>
+        <source>chord onto the next key</source>
+        <translation>se combina con la siguiente tecla</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>More keys (F13–F24, numpad)</source>
+        <translation>Más teclas (F13–F24, teclado numérico)</translation>
     </message>
 </context>
 </TS>

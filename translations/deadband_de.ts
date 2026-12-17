@@ -1017,7 +1017,7 @@ Oben „Controller konfigurieren“ zum Bearbeiten oder Aktualisieren wählen.</
         <translation>„Aktiv“ ist die DPI beim Start. DPI-Auf/Ab/Durchschalten-Tasten wechseln die Stufen oben; unterschiedliche Werte machen den Wechsel spürbar. Die Präzisionstaste nutzt ihre Stufe nur beim Halten.</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseKeyPicker.qml" line="+76"/>
+        <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
         <source>Assign a key</source>
         <translation>Taste zuweisen</translation>
     </message>
@@ -2591,6 +2591,16 @@ Deadband versucht es bei „Controller konfigurieren“ erneut.</translation>
         <location line="+1"/>
         <source>Quit</source>
         <translation>Beenden</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/KeyGrid.qml" line="+64"/>
+        <source>chord onto the next key</source>
+        <translation>wird mit der nächsten Taste kombiniert</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>More keys (F13–F24, numpad)</source>
+        <translation>Weitere Tasten (F13–F24, Ziffernblock)</translation>
     </message>
 </context>
 </TS>

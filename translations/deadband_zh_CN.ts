@@ -1017,7 +1017,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>“激活”是鼠标启动时的 DPI。“按键”选项卡的 DPI 增加／减少／循环按键会切换上方档位，请设置不同数值。“狙击”按键仅在按住时使用狙击 DPI。</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseKeyPicker.qml" line="+76"/>
+        <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
         <source>Assign a key</source>
         <translation>分配按键</translation>
     </message>
@@ -2591,6 +2591,16 @@ Deadband will retry when you choose Configure controller.</source>
         <location line="+1"/>
         <source>Quit</source>
         <translation>退出</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/KeyGrid.qml" line="+64"/>
+        <source>chord onto the next key</source>
+        <translation>与下一个按键组合</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>More keys (F13–F24, numpad)</source>
+        <translation>更多按键（F13–F24、数字小键盘）</translation>
     </message>
 </context>
 </TS>

@@ -70,6 +70,7 @@ _LED8K_NAMES = {
 # 4 banks + lighting) and the controller drops back-to-back commands (so some get
 # resent), so allow generous headroom.
 READ_TIMEOUT = 120.0
+READ_STALL = 15.0          # give up an export sooner when no new reply comes at all
 PROFILE_SETTLE = 0.2       # let a SET-PROFILE land before reading/writing its bank
 PROFILE_CONFIRM = 2.5      # how long to wait for the pad to report a switched profile
 PROFILE_TRIES = 3          # a dropped SET-PROFILE is re-sent this many times in all
@@ -158,18 +159,37 @@ def export_async(path, on_progress=None, on_done=None):
         for b, a, ln in reqs:
             by_bank.setdefault(b, []).append((b, a, ln))
 
+        # reads queued before the first switch would go unanswered after it
+        control.settle_reads()
+        captured = {}
+
         def read_group(group):
-            """Queue one bank's reads and wait for them. reg_result caches persist
-            across banks, so earlier banks stay captured while we move to the next."""
+            """Queue one bank's reads and collect them. False when the pad stops
+            answering; what's still queued is dropped so it can't hold up later reads."""
             control.request_regs(group)
-            gkeys = [(b, a) for b, a, _ln in group]
             deadline = time.time() + READ_TIMEOUT
-            while time.time() < deadline:
+            stalled = time.time() + READ_STALL
+            got = -1
+            while True:
+                vals = {(b, a): control.reg_result(b, a) for b, a, _ln in group}
+                have = {k: v for k, v in vals.items() if v is not None}
+                if len(have) != got:
+                    got = len(have)
+                    stalled = time.time() + READ_STALL
                 if on_progress:
-                    on_progress(sum(control.reg_result(b, a) is not None for b, a in keys), total)
-                if all(control.reg_result(b, a) is not None for b, a in gkeys):
-                    break
+                    on_progress(len(captured) + got, total)
+                if got == len(vals):
+                    captured.update(have)
+                    return True
+                if time.time() >= min(deadline, stalled):
+                    control.settle_reads(0)
+                    return False
                 time.sleep(0.1)
+
+        def no_answer():
+            return fail(f'The controller stopped answering after {len(captured)}/{total} '
+                        'settings, so nothing was exported. Check it\'s on and in Xbox '
+                        'mode, then try Export again.')
 
         # A profile bank is only readable while THAT profile is active (same gate as
         # writes), so switch to each profile before reading its bank; lighting (bank
@@ -187,27 +207,22 @@ def export_async(path, on_progress=None, on_done=None):
                 if not _switch_profile(n, gen):
                     return fail(f'The controller didn\'t switch to profile {n}, so nothing '
                                 'was exported. Try Export again.')
-                read_group(by_bank[n])
+                answered = read_group(by_bank[n])
                 # still on n? a switch DURING the read (an on-pad chord) would
                 # have the rest of this bank read from another profile
                 if state.get('profile') != n:
                     return fail(f'The controller changed profile while profile {n} was '
                                 'being read, so nothing was exported. Try Export again.')
+                if not answered:
+                    return no_answer()
         for bank, group in by_bank.items():
-            if bank not in prof.profile_banks:
-                read_group(group)
+            if bank not in prof.profile_banks and not read_group(group):
+                return no_answer()
         back = not _walks_profiles(prof) or _switch_profile(original, gen)
 
-        vals = {(b, a): control.reg_result(b, a) for b, a in keys}
-        missing = [k for k, v in vals.items() if v is None]
-        if missing:
-            if on_done:
-                on_done(False, f'Timed out reading {len(missing)}/{total} registers '
-                               '(is the controller connected and in Xbox mode?)')
-            return
         try:
             with open(path, 'w') as fh:
-                json.dump(_build(vals), fh, indent=2)
+                json.dump(_build(captured), fh, indent=2)
         except OSError as e:
             if on_done:
                 on_done(False, f'Could not write file: {e}')
@@ -620,6 +635,8 @@ def apply_backup(data, on_progress=None, on_done=None):
         for u in units:
             by_bank.setdefault(u[0], []).append(u)
 
+        # reads queued before the first switch would go unanswered after it
+        control.settle_reads()
         confirmed = []
 
         def verify_group(group):
@@ -640,6 +657,8 @@ def apply_backup(data, on_progress=None, on_done=None):
                     if got >= len(keys):
                         break
                     time.sleep(0.1)
+                else:
+                    control.settle_reads(0)      # unanswered reads would block the next pass
                 still = []
                 for bank, addr, byts in pend:
                     back = control.reg_result(bank, addr)

@@ -1017,7 +1017,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>«Основной» — DPI при запуске мыши. Кнопки повышения, понижения и переключения DPI перебирают уровни выше; задайте разные значения. Снайперский DPI включается только при удержании назначенной кнопки.</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseKeyPicker.qml" line="+76"/>
+        <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
         <source>Assign a key</source>
         <translation>Назначить клавишу</translation>
     </message>
@@ -2591,6 +2591,16 @@ Deadband повторит попытку при выборе «Настроит�
         <location line="+1"/>
         <source>Quit</source>
         <translation>Выход</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/KeyGrid.qml" line="+64"/>
+        <source>chord onto the next key</source>
+        <translation>объединяется со следующей клавишей</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>More keys (F13–F24, numpad)</source>
+        <translation>Другие клавиши (F13–F24, цифровой блок)</translation>
     </message>
 </context>
 </TS>
