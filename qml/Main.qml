@@ -1338,8 +1338,12 @@ Window {
                             }
                             Repeater {
                                 model: bridge.controllers
-                                delegate: Row {
+                                delegate: Column {
+                                    id: ctrlRow
                                     required property var modelData
+                                    width: parent.width
+                                    spacing: 6
+                                  Row {
                                     width: parent.width
                                     spacing: 10
                                     ConnIcon {
@@ -1377,6 +1381,50 @@ Window {
                                             border.color: Theme.cardBorder; border.width: 1
                                         }
                                         onEditingFinished: win.setControllerName(modelData.id, text)
+                                    }
+                                    PillButton {
+                                        // G7 Pro firmware 2.55 (#88): opt-in, 109b/109c only
+                                        visible: !!modelData.g7Handoff
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        label: qsTranslate("UI", "Firmware 2.55…")
+                                        onClicked: {
+                                            handoffBox.installed = bridge.g7HandoffInstalled()
+                                            handoffBox.commands = bridge.g7HandoffCommands(!handoffBox.installed)
+                                            handoffBox.visible = !handoffBox.visible
+                                        }
+                                    }
+                                  }
+                                    Column {
+                                        id: handoffBox
+                                        property bool installed: false
+                                        property string commands: ""
+                                        visible: false
+                                        width: parent.width
+                                        spacing: 6
+                                        Text {
+                                            width: parent.width; wrapMode: Text.WordWrap
+                                            color: Theme.textDim
+                                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                                            text: handoffBox.installed
+                                                ? qsTranslate("UI", "The xpad hand-off for this G7 Pro is installed: xpad is kept off it, a helper sends it to its game mode when it connects, and Deadband does the same when it lets go. To undo it, run this, then replug the controller:")
+                                                : qsTranslate("UI", "On firmware 2.55, the kernel's xpad driver takes this G7 Pro out of its configuration mode as soon as it connects, so Deadband can't open it. This keeps xpad off this controller only (3537:109b and 109c) and installs a small helper that sends it to its game mode instead, unless Deadband is configuring it. Other controllers keep xpad. Deadband won't run anything itself; to install it, run this:")
+                                        }
+                                        Text {
+                                            width: parent.width; wrapMode: Text.WrapAnywhere
+                                            color: Theme.text; font.family: "monospace"; font.pixelSize: Theme.fontS
+                                            text: handoffBox.commands
+                                        }
+                                        Text {
+                                            visible: bridge.isNixos
+                                            width: parent.width; wrapMode: Text.WordWrap
+                                            color: Theme.warn
+                                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                                            text: qsTranslate("UI", "On NixOS /etc/udev/rules.d is generated: add the two rules through services.udev.packages instead (with the helper's path changed to a store path).")
+                                        }
+                                        PillButton {
+                                            label: qsTranslate("UI", "Copy commands")
+                                            onClicked: bridge.copyText(handoffBox.commands)
+                                        }
                                     }
                                 }
                             }

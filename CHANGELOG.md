@@ -41,6 +41,18 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   rule now grants access to the G502 X's input and to `/dev/uinput` for this.
 - A button set to **Shift** in GameSir's app now shows as "Shift" instead of
   `0xe7` (#87). Setting Shift and editing the shift layer aren't supported yet.
+- **More keys for G502 X buttons:** "Choose a key…" now has Page Up, Page Down and
+  Insert, plus F13–F24 and the number pad under "More keys", the same keyboard as
+  the Macros tab. Suggested by [@Lurgainn](https://github.com/Lurgainn) (#97).
+- **An opt-in xpad hand-off for the G7 Pro Shadow Ember on firmware 2.55**
+  (`3537:109b`/`109c`). On that firmware the kernel's xpad driver takes the pad
+  out of its configuration mode as soon as it connects, so Deadband can't open
+  it. Settings → Controllers now has a "Firmware 2.55…" button next to it that
+  shows the commands to keep xpad off that pad only and to install a small
+  helper that sends it to its game mode when it connects, unless Deadband is
+  configuring it. Deadband does the same when it lets go. Other controllers,
+  GameSir's included, keep xpad. The same button shows how to remove it.
+  Found and tested by [@Marcio2AA](https://github.com/Marcio2AA) (#88).
 
 ### Fixed
 - **Labels and values that drifted out of line.** Values and switches meant to
@@ -52,6 +64,17 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   Home indicator's selection glow fades out instead of ending in a square.
 - **Lighting:** zone names fit their buttons in every language, and the zone
   card's title and the keyframe Pause button are translated.
+- **Backups no longer time out partway.** While Export switched through the four
+  profiles, the app's own pages reloaded for each one. That wiped values the
+  backup had already read and could leave a read the controller never answers,
+  so it ended in "Timed out reading …/479 registers". The pages now wait until
+  Export, Restore or Reset all is done. Export also keeps your unsaved edits, and
+  gives up within seconds, not minutes, if the controller stops answering.
+  Found by [@Carloplayz](https://github.com/Carloplayz) (#99).
+- **Ctrl, Shift, Alt and Meta in the G502 X's "Choose a key…" window** closed it
+  instead of being selected, so a button couldn't be set to a combo like Ctrl+W.
+  So did a click on an empty part of the window. Found by
+  [@Lurgainn](https://github.com/Lurgainn) (#96).
 - **"Charging" on the G7 Pro 8K PC Aimlabs edition.** Its pad flags charging in a
   different byte from the Nioh's, so the status bar never showed it. Deadband
   now reads both. Found by [@Veyrqo](https://github.com/Veyrqo) (#89).
@@ -61,10 +84,24 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   Now Save refuses with the reason, and every edit that didn't reach the pad
   stays staged so you can Save again. Found by
   [@Marcio2AA](https://github.com/Marcio2AA) (#88).
+- The AppImage now runs under NixOS's `appimage-run`, which has no `libzstd`, so
+  QtCore failed to load. It brings its own `libzstd` and `libxcb-cursor` (needed
+  by Qt on X11/XWayland) (#88).
 - A G7 Pro in a game mode without a settings channel (firmware 2.55's
   `6700`/`6701`, which still call themselves "GameSir-G7 Pro") is no longer
   tried as an untested edition. That loop claimed it, waited, let go and tried
   again every few seconds, kicking you out of the editor (#88).
+- **Keyboard and mouse binds on G7 Pro firmware 2.55.** That firmware refuses
+  them over the cable and then stops answering until it's replugged. Through
+  the dongle it takes one per connection, and one on the profile in use sends
+  the pad straight to its game mode. Save now explains the first and last cases
+  instead of trying, and through the dongle writes one bind at a time,
+  reconnecting between them, after your other edits. Other firmware saves as
+  before (#88).
+- A G7 Pro that refuses a setting (`3c 06 01`) no longer gets the same reads
+  sent again four times a second. On firmware 2.55 the pad then refuses every
+  request until it is replugged; Deadband now stops asking and says to replug
+  it (#88).
 - `deadband --doctor --probe` could report "no reply" from controllers that
   answer late while streaming input fast, like the Tarantula Pro 8K, or file an
   answer under the wrong question. Each answer is now matched to its question,

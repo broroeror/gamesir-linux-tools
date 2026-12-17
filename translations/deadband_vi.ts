@@ -1022,7 +1022,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Đang dùng là DPI lúc khởi động. Nút tăng/giảm/luân chuyển DPI trong thẻ Nút đổi giữa các mức trên; hãy đặt giá trị khác nhau. Nút ngắm chính xác chỉ dùng mức đó khi được giữ.</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseKeyPicker.qml" line="+76"/>
+        <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
         <source>Assign a key</source>
         <translation>Gán phím</translation>
     </message>
@@ -2323,7 +2323,7 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <translation>Chưa kết nối thiết bị.</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>port </source>
         <translation>cổng </translation>
     </message>
@@ -2333,7 +2333,32 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <translation>tên…</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
+        <source>Firmware 2.55…</source>
+        <translation>Firmware 2.55…</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>The xpad hand-off for this G7 Pro is installed: xpad is kept off it, a helper sends it to its game mode when it connects, and Deadband does the same when it lets go. To undo it, run this, then replug the controller:</source>
+        <translation>Đã cài chuyển giao xpad cho G7 Pro này: xpad không gắn vào nó, một trình trợ giúp chuyển nó sang chế độ chơi game khi kết nối, và Deadband cũng làm vậy khi nhả nó ra. Để gỡ, hãy chạy lệnh này rồi cắm lại tay cầm:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>On firmware 2.55, the kernel&apos;s xpad driver takes this G7 Pro out of its configuration mode as soon as it connects, so Deadband can&apos;t open it. This keeps xpad off this controller only (3537:109b and 109c) and installs a small helper that sends it to its game mode instead, unless Deadband is configuring it. Other controllers keep xpad. Deadband won&apos;t run anything itself; to install it, run this:</source>
+        <translation>Với firmware 2.55, driver xpad của kernel đưa G7 Pro này ra khỏi chế độ cấu hình ngay khi kết nối nên Deadband không mở được. Việc này giữ xpad tránh xa riêng tay cầm này (3537:109b và 109c) và cài một trình trợ giúp nhỏ chuyển nó sang chế độ chơi game thay thế, trừ khi Deadband đang cấu hình nó. Các tay cầm khác vẫn dùng xpad. Deadband không tự chạy gì; để cài, hãy chạy lệnh này:</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>On NixOS /etc/udev/rules.d is generated: add the two rules through services.udev.packages instead (with the helper&apos;s path changed to a store path).</source>
+        <translation>Trên NixOS, /etc/udev/rules.d được tạo tự động: hãy thêm hai quy tắc qua services.udev.packages (đổi đường dẫn trình trợ giúp thành đường dẫn trong store).</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Copy commands</source>
+        <translation>Sao chép lệnh</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Backup &amp; Restore</source>
         <translation>Sao lưu và khôi phục</translation>
     </message>
@@ -2571,6 +2596,16 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <location line="+1"/>
         <source>Quit</source>
         <translation>Thoát</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/KeyGrid.qml" line="+64"/>
+        <source>chord onto the next key</source>
+        <translation>kết hợp với phím tiếp theo</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>More keys (F13–F24, numpad)</source>
+        <translation>Thêm phím (F13–F24, bàn phím số)</translation>
     </message>
 </context>
 </TS>

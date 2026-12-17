@@ -1022,7 +1022,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>Ativo é o DPI de inicialização. Os botões DPI + / − / ciclo percorrem os níveis acima; use valores distintos para sentir a diferença. Precisão só ativa seu nível enquanto o botão estiver pressionado.</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseKeyPicker.qml" line="+76"/>
+        <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
         <source>Assign a key</source>
         <translation>Atribuir uma tecla</translation>
     </message>
@@ -2323,7 +2323,7 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <translation>Nenhum dispositivo conectado.</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>port </source>
         <translation>porta </translation>
     </message>
@@ -2333,7 +2333,32 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <translation>nome…</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
+        <source>Firmware 2.55…</source>
+        <translation>Firmware 2.55…</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>The xpad hand-off for this G7 Pro is installed: xpad is kept off it, a helper sends it to its game mode when it connects, and Deadband does the same when it lets go. To undo it, run this, then replug the controller:</source>
+        <translation>O repasse do xpad para este G7 Pro está instalado: o xpad fica fora dele, um auxiliar o coloca no modo de jogo quando ele conecta e o Deadband faz o mesmo quando o solta. Para desfazer, rode isto e reconecte o controle:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>On firmware 2.55, the kernel&apos;s xpad driver takes this G7 Pro out of its configuration mode as soon as it connects, so Deadband can&apos;t open it. This keeps xpad off this controller only (3537:109b and 109c) and installs a small helper that sends it to its game mode instead, unless Deadband is configuring it. Other controllers keep xpad. Deadband won&apos;t run anything itself; to install it, run this:</source>
+        <translation>No firmware 2.55, o driver xpad do kernel tira este G7 Pro do modo de configuração assim que ele conecta, e o Deadband não consegue abri-lo. Isto mantém o xpad fora só deste controle (3537:109b e 109c) e instala um pequeno auxiliar que o coloca no modo de jogo, a menos que o Deadband esteja configurando. Os outros controles continuam com o xpad. O Deadband não executa nada sozinho; para instalar, rode isto:</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>On NixOS /etc/udev/rules.d is generated: add the two rules through services.udev.packages instead (with the helper&apos;s path changed to a store path).</source>
+        <translation>No NixOS o /etc/udev/rules.d é gerado: adicione as duas regras por services.udev.packages (trocando o caminho do auxiliar por um caminho do store).</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Copy commands</source>
+        <translation>Copiar comandos</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Backup &amp; Restore</source>
         <translation>Backup e restauração</translation>
     </message>
@@ -2571,6 +2596,16 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <location line="+1"/>
         <source>Quit</source>
         <translation>Sair</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/KeyGrid.qml" line="+64"/>
+        <source>chord onto the next key</source>
+        <translation>combina com a próxima tecla</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>More keys (F13–F24, numpad)</source>
+        <translation>Mais teclas (F13–F24, teclado numérico)</translation>
     </message>
 </context>
 </TS>

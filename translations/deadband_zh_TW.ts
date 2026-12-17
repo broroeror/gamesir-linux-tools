@@ -1022,7 +1022,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>「啟用」是滑鼠啟動時的 DPI。「按鍵」分頁的 DPI 增加／減少／循環按鍵會切換上方段位，請設定不同數值。「狙擊」按鍵僅在按住時使用狙擊 DPI。</translation>
     </message>
     <message>
-        <location filename="../qml/App/MouseKeyPicker.qml" line="+76"/>
+        <location filename="../qml/App/MouseKeyPicker.qml" line="+46"/>
         <source>Assign a key</source>
         <translation>指派按鍵</translation>
     </message>
@@ -2323,7 +2323,7 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>未連接任何裝置。</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>port </source>
         <translation>連接埠 </translation>
     </message>
@@ -2333,7 +2333,32 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>名稱…</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
+        <source>Firmware 2.55…</source>
+        <translation>韌體 2.55…</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>The xpad hand-off for this G7 Pro is installed: xpad is kept off it, a helper sends it to its game mode when it connects, and Deadband does the same when it lets go. To undo it, run this, then replug the controller:</source>
+        <translation>已為此 G7 Pro 安裝 xpad 交接：xpad 不會接管它，連線時由輔助程式將其切換到遊戲模式，Deadband 釋放它時也會這樣做。若要復原，請執行以下指令，然後重新插拔控制器：</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>On firmware 2.55, the kernel&apos;s xpad driver takes this G7 Pro out of its configuration mode as soon as it connects, so Deadband can&apos;t open it. This keeps xpad off this controller only (3537:109b and 109c) and installs a small helper that sends it to its game mode instead, unless Deadband is configuring it. Other controllers keep xpad. Deadband won&apos;t run anything itself; to install it, run this:</source>
+        <translation>在韌體 2.55 上，核心的 xpad 驅動程式會在此 G7 Pro 連線後立即使其離開設定模式，導致 Deadband 無法開啟它。此操作僅讓 xpad 不接管這支控制器（3537:109b 與 109c），並安裝一個小型輔助程式代為將其切換到遊戲模式（Deadband 正在設定時除外）。其他控制器仍使用 xpad。Deadband 不會自行執行任何指令；若要安裝，請執行：</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>On NixOS /etc/udev/rules.d is generated: add the two rules through services.udev.packages instead (with the helper&apos;s path changed to a store path).</source>
+        <translation>在 NixOS 上 /etc/udev/rules.d 是產生出來的：請改用 services.udev.packages 加入這兩條規則（並將輔助程式路徑改為 store 路徑）。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Copy commands</source>
+        <translation>複製指令</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Backup &amp; Restore</source>
         <translation>備份與還原</translation>
     </message>
@@ -2571,6 +2596,16 @@ Deadband will retry when you choose Configure controller.</source>
         <location line="+1"/>
         <source>Quit</source>
         <translation>結束</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/KeyGrid.qml" line="+64"/>
+        <source>chord onto the next key</source>
+        <translation>與下一個按鍵組合</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>More keys (F13–F24, numpad)</source>
+        <translation>更多按鍵（F13–F24、數字鍵盤）</translation>
     </message>
 </context>
 </TS>

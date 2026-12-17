@@ -640,6 +640,16 @@ def _reset_reads():
         nova2lite.reset_session_state()
 
 
+def drop_pending_reads():
+    """Forget queued and in-flight reads but keep the results already in, e.g.
+    when the device has stopped answering, so the pump doesn't resend them
+    forever."""
+    global _inflight
+    with _read_lock:
+        _read_q.clear()
+        _inflight = None
+
+
 def request_regs(reqs):
     """Queue a batch of (bank, addr, length) reads, clearing their old results
     so a caller can tell fresh values from stale ones."""
@@ -689,6 +699,23 @@ def reads_idle():
     """True when no register read is queued or in flight."""
     with _read_lock:
         return _inflight is None and not _read_q
+
+
+def settle_reads(timeout=3.0):
+    """Wait for the queued reads to finish, then drop any that didn't. A profile
+    bank only answers while its profile is active, so a read left over from before
+    a switch is never answered and holds up every read queued after it. Values
+    already read are kept. Returns whether the queue emptied by itself."""
+    global _inflight
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if reads_idle():
+            return True
+        time.sleep(0.02)
+    with _read_lock:
+        _read_q.clear()
+        _inflight = None
+    return False
 
 
 def pump_reads():

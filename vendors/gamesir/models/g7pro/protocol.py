@@ -11,6 +11,7 @@ package.  This is an independent integration for Deadband's transport model.
 
 from __future__ import annotations
 
+import os
 import struct
 import time
 
@@ -515,14 +516,60 @@ def open_device(bus: int, address: int, sysfs: str, candidate=None):
     """Open a configuration-ready wired controller or wireless dongle; `candidate`
     is the id of an untested edition (is_candidate) to allow as well."""
     pids = CONFIG_PIDS + ((candidate,) if candidate is not None else ())
-    return InterruptHandle.open(VID, pids, bus, address, sysfs,
-                                IFACE, EP_OUT, EP_IN)
+    handle = InterruptHandle.open(VID, pids, bus, address, sysfs,
+                                  IFACE, EP_OUT, EP_IN)
+    # With the opt-in xpad hand-off installed (#88), nothing else moves the pad
+    # into its game mode, so closing the handle does (unless the caller clears
+    # before_close because it is about to reopen the session).
+    from vendors.gamesir.models.g7pro import handoff
+    if handoff.installed() and handoff.applies(_sysfs_product(sysfs)):
+        handle.before_close = lambda: handoff.hand_to_games(handle)
+    return handle
+
+
+def _sysfs_product(sysfs):
+    try:
+        with open(os.path.join(os.path.realpath(sysfs), 'idProduct'), encoding='ascii') as stream:
+            return int(stream.read().strip(), 16)
+    except (OSError, TypeError, ValueError):
+        return None
 
 
 def open_transition_device(bus: int, address: int, sysfs: str):
     """Open only the 100a HID identity for its short transition handshake."""
     return InterruptHandle.open(VID, TRANSITION_PIDS, bus, address, sysfs,
                                 IFACE, EP_OUT, EP_IN)
+
+
+# Pad firmware whose keyboard/mouse binds can only be saved with care (#88).
+# Measured on a Shadow Ember, pad firmware 2.55 (reported as 2.5.5, also
+# through its dongle, firmware 1.57, which relays the pad's answer):
+#   * wired (109b), a keyboard/mouse bind is refused (`3c 06 01`) and the pad
+#     then refuses every request until it is replugged;
+#   * through the dongle (109c) it accepts ONE per session; after it the pad
+#     refuses everything until the session is closed and a new one opened
+#     about 1.5 s later (no replug needed);
+#   * a keyboard/mouse bind on the RUNNING profile switches the pad to its HID
+#     game mode (6701) at once, which ends configuration.
+# Gamepad binds and every other setting behave normally. Other firmware is
+# left as it was: there is no report that it behaves this way.
+KEYBOARD_BIND_LIMITED_FIRMWARE = ('2.5.5',)
+_GAMEPAD_CODES = frozenset(code for _name, code in GAMEPAD_TARGETS)
+
+
+def keyboard_binds_limited(firmware) -> bool:
+    return firmware in KEYBOARD_BIND_LIMITED_FIRMWARE
+
+
+def keyboard_bind_name(addr: int, data) -> str | None:
+    """The source button's name when this remap write binds it to a keyboard
+    key or mouse button; None for anything else (gamepad binds, Default,
+    other settings)."""
+    if addr in TRIGGER_REMAPS or len(data) < 2 or data[0] != 0x01:
+        return None
+    if data[1] in _GAMEPAD_CODES:
+        return None
+    return next((name for name, slot in REMAP_SLOTS if slot == addr), None)
 
 
 def firmware_from_payload(payload: bytes):
