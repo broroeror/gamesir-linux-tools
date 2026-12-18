@@ -2680,27 +2680,27 @@ Deadband спробує знову, коли ви виберете «Налаш�
     <message>
         <location line="+1"/>
         <source>Shattered camo</source>
-        <translation>Камо: осколки</translation>
+        <translation>Осколковий камуфляж</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Woodland camo</source>
-        <translation>Камо: ліс</translation>
+        <translation>Лісовий камуфляж</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Digital camo</source>
-        <translation>Камо: піксель</translation>
+        <translation>Піксельний камуфляж</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Topographic</source>
-        <translation>Топографія</translation>
+        <translation>Топографічна карта</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Liquid marble</source>
-        <translation>Рідкий мармур</translation>
+        <translation>Мармурові розводи</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2710,7 +2710,7 @@ Deadband спробує знову, коли ви виберете «Налаш�
     <message>
         <location line="+1"/>
         <source>Low poly</source>
-        <translation>Лоу-полі</translation>
+        <translation>Полігони</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2735,7 +2735,7 @@ Deadband спробує знову, коли ви виберете «Налаш�
     <message>
         <location line="+1"/>
         <source>Retro waves</source>
-        <translation>Ретрохвилі</translation>
+        <translation>Хвилясті смуги</translation>
     </message>
 </context>
 </TS>
