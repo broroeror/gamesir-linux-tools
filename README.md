@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/banner.png" width="900" alt="Deadband — controllers and mice, configured on Linux">
+  <img src="docs/screenshots/header.png" width="900" alt="Deadband — controllers and mice, configured on Linux">
 </p>
 
 # Deadband — a Linux configuration app for controllers and mice

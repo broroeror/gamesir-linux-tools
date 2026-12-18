@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Regenerate ALL README art: page screenshots, the banner, and gallery.gif.
+"""Regenerate ALL README art: page screenshots, the header, and gallery.gif.
 
 Run from anywhere:  python3 docs/screenshots/generate_shots.py
+Header only:        python3 docs/screenshots/generate_shots.py --header
 
 Full Main.qml + real GamesirBridge in demo mode (data-rich pages, no hardware),
 a fake MouseBridge with staged content for the mouse tabs, then per shot:
@@ -10,13 +11,16 @@ The DEMO badge is cosmetic (state['demo']) — flipped off after the demo data
 settles so shots show the normal wordmark and a live-looking status pill.
 """
 import os
+import shutil
 import sys
+import tempfile
 import time
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 OUT = HERE
+HEADER_ONLY = '--header' in sys.argv
 sys.path.insert(0, REPO)
 os.chdir(REPO)
 
@@ -27,6 +31,34 @@ from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
 from PySide6.QtQuick import QQuickWindow  # noqa: E402
 
 app = QGuiApplication(sys.argv)
+
+def render_header(parts):
+    """Draw header.qml with the card crops in `parts` -> header.png."""
+    from PySide6.QtQuick import QQuickView
+    hv = QQuickView()
+    hv.engine().addImportPath(os.path.join(REPO, "qml"))
+    hv.rootContext().setContextProperty("headerAssets",
+        QUrl.fromLocalFile(os.path.join(REPO, "assets") + "/").toString())
+    hv.rootContext().setContextProperty("headerParts",
+        QUrl.fromLocalFile(parts + "/").toString())
+    hv.setResizeMode(QQuickView.SizeRootObjectToView)
+    hv.setSource(QUrl.fromLocalFile(os.path.join(OUT, "header.qml")))
+    if hv.status() == QQuickView.Error:
+        print("header FAILED:", [e.toString() for e in hv.errors()][:4])
+        return
+    hv.resize(1440, 400); hv.show()
+    t0 = time.time()
+    while time.time() - t0 < 1.5:
+        app.processEvents(); time.sleep(0.01)
+    hv.grabWindow().save(os.path.join(OUT, "header.png"))
+    print("header saved")
+
+
+if "--render-header" in sys.argv:
+    render_header(sys.argv[sys.argv.index("--render-header") + 1])
+    sys.stdout.flush()
+    os._exit(0)     # a normal exit can hang tearing down the GPU window, and the
+                    # KWin session only ends when this process does
 app.setOrganizationName("deadband-shoot")      # throwaway settings scope —
 app.setApplicationName("shoot")                # never touches the real store
 
@@ -175,6 +207,12 @@ class FM(QObject):
     @Slot(int)
     def stageReportRate(self, hz): pass
 
+    @Property(bool, notify=presenceChanged)
+    def needsProfileSetup(self): return False   # else the one-time setup card covers the page
+
+    @Property(str, notify=presenceChanged)
+    def pcToggleProblem(self): return ""
+
 
 def settle(seconds):
     t0 = time.time()
@@ -253,7 +291,7 @@ SHOTS = [
     ("mouse-macros",       "mouse",      2, 'slate'),
 ]
 
-for fname, device, tab, th in SHOTS:
+for fname, device, tab, th in ([] if HEADER_ONLY else SHOTS):
     theme(th)
     win.setProperty("activeDevice", device)
     settle(0.2)
@@ -266,24 +304,54 @@ for fname, device, tab, th in SHOTS:
     thumb.save(os.path.join(OUT, "thumb-" + fname + ".png"))
     print(f"shot {fname} ({th}) -> {img.width()}x{img.height()}")
 
-theme('red')       # leave the throwaway settings tidy
+# ---------------------------------------------------------------- header
+# Card crops come from fresh red-theme grabs (so the header always shows the
+# current UI); the curve card is drawn by header.qml with the real CurveEditor.
+HEADER_PARTS = [
+    # (file, device, tab, crop x, y, w, h)
+    ("pad",    "controller", 0, 378, 170, 580, 420),
+    ("mouse",  "mouse",      0, 455, 195, 340, 520),
+    ("macros", "mouse",      2, 18, 138, 370, 250),
+]
+theme('red')
+parts = tempfile.mkdtemp(prefix="deadband-header-")
+for name, device, tab, cx, cy, cw, ch in HEADER_PARTS:
+    win.setProperty("activeDevice", device)
+    settle(0.2)
+    win.setProperty("currentTab", tab)
+    settle(0.8)
+    win.grabWindow().copy(cx, cy, cw, ch).save(os.path.join(parts, name + ".png"))
+
 errs = [w for w in warns if 'rror' in w]
 print("qml errors:", errs[:4] if errs else "none")
-print("done ->", OUT)
 
-# ---------------------------------------------------------------- banner + gif
-from PySide6.QtQuick import QQuickView
-
-bv = QQuickView()
-bv.engine().addImportPath(os.path.join(REPO, "qml"))
-bv.rootContext().setContextProperty("bannerAssets",
-    QUrl.fromLocalFile(os.path.join(REPO, "assets") + "/").toString())
-bv.setResizeMode(QQuickView.SizeRootObjectToView)
-bv.setSource(QUrl.fromLocalFile(os.path.join(OUT, "banner.qml")))
-if bv.status() != QQuickView.Error:
-    bv.resize(1440, 360); bv.show(); settle(0.6)
-    bv.grabWindow().save(os.path.join(OUT, "banner.png"))
-    print("banner saved")
+# The header's pattern and card shadows are shader effects, which the offscreen
+# platform silently skips (it renders in software). So the header is drawn by a
+# fresh process inside an invisible KWin session with real graphics, which
+# never shows a window on the desktop. Without KWin it falls back to offscreen,
+# minus the pattern and shadows.
+import shlex  # noqa: E402
+import subprocess  # noqa: E402
+cmd = [sys.executable, os.path.abspath(__file__), "--render-header", parts]
+kwin, dbus = shutil.which("kwin_wayland"), shutil.which("dbus-run-session")
+if kwin and dbus:
+    rt = tempfile.mkdtemp(prefix="deadband-kwin-")
+    os.chmod(rt, 0o700)
+    env = dict(os.environ, XDG_RUNTIME_DIR=rt, XDG_CONFIG_HOME=os.path.join(rt, "cfg"))
+    env.pop("WAYLAND_DISPLAY", None)
+    env.pop("DISPLAY", None)
+    inner = "env QT_QPA_PLATFORM=wayland WAYLAND_DISPLAY=deadband-shots " + shlex.join(cmd)
+    subprocess.run([dbus, "--", kwin, "--virtual", "--no-lockscreen", "--no-global-shortcuts",
+                    "--socket", "deadband-shots", "--width", "1600", "--height", "1000",
+                    "--exit-with-session", inner],
+                   env=env, check=False, timeout=120, stderr=subprocess.DEVNULL)
+    shutil.rmtree(rt, ignore_errors=True)
+else:
+    print("kwin_wayland not found: header rendered without pattern and shadows")
+    subprocess.run(cmd, check=False)
+shutil.rmtree(parts, ignore_errors=True)
+if HEADER_ONLY:
+    sys.exit(0)
 
 from PIL import Image, ImageDraw, ImageFont
 
