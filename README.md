@@ -214,7 +214,7 @@ can't positively identify. Fork it and customize it however you like.
 > the T4 Kaleid's ID in the Linux kernel's `xpad` driver, so the kernel names the
 > pad "GameSir T4 Kaleid" and talks to it with the wrong protocol, and games get
 > no input from it in that mode
-> ([#14](https://github.com/broroeror/gamesir-linux-tools/issues/14)). Nothing
+> ([#14](https://github.com/broroeror/deadband/issues/14)). Nothing
 > about the pad itself has changed. On the **cable** (`3537:1003`) it should
 > work normally, since the kernel only mislabels `1004`. Deadband only treats `1004` as a G7 Pro when the device names itself
 > one, so a real T4 Kaleid is never touched.
@@ -278,7 +278,7 @@ instead, point the flake's `upstream-src` input at its tag (thanks to
 ```nix
 inputs = {
   gamesir-upstream = {
-    url = "github:broroeror/gamesir-linux-tools/v0.7.0";   # the release you want
+    url = "github:broroeror/deadband/v0.7.0";   # the release you want
     flake = false;
   };
   gamesir-linux-tools = {
@@ -316,8 +316,8 @@ inputs = {
 2. Clone and install:
 
    ```sh
-   git clone https://github.com/broroeror/gamesir-linux-tools.git
-   cd gamesir-linux-tools
+   git clone https://github.com/broroeror/deadband.git
+   cd deadband
    ./install.sh
    ```
 
@@ -335,8 +335,8 @@ With [uv](https://docs.astral.sh/uv/) installed (plus your distro's
 `libusb-1.0` runtime), run it straight from a checkout:
 
 ```sh
-git clone https://github.com/broroeror/gamesir-linux-tools.git
-cd gamesir-linux-tools
+git clone https://github.com/broroeror/deadband.git
+cd deadband
 uv run deadband.py            # first run creates .venv from uv.lock
 ```
 

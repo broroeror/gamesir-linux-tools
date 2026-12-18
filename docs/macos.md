@@ -19,7 +19,7 @@ lines one at a time.
    That install also gives you Python.
 
    ```
-   git clone https://github.com/broroeror/gamesir-linux-tools.git $HOME/deadband
+   git clone https://github.com/broroeror/deadband.git $HOME/deadband
    ```
 
 2. **Make a private Python space for Deadband.** Everything it installs stays
