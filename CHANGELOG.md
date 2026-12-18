@@ -15,6 +15,13 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   size and a dim level, and **Shuffle** deals a new variation. Exported themes
   include the pattern. Patterns need graphics acceleration.
 
+### Changed
+- **Settings are checked when Deadband starts.** A damaged or invalid saved
+  setting (theme colours, background, language, controller names) is repaired
+  instead of breaking the window, and anything still missing from very old
+  versions is carried over. Settings from newer versions are left alone. By
+  [@mrnutss12](https://github.com/mrnutss12) (#101).
+
 ## [0.9.0] — 2026-12-17
 
 ### Added

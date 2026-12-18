@@ -14,7 +14,8 @@ Column {
         property string name: ""
         property var pattern: null
         readonly property bool sel: Patterns.current === (pattern ? pattern.id : "")
-        width: Math.floor((root.width - 32) / 5); height: 80
+        // a long name wraps onto a second line; the Flow row takes the tallest tile
+        width: Math.floor((root.width - 32) / 5); height: 64 + tileLabel.height
         Rectangle {
             width: parent.width; height: 60; radius: Theme.radiusSm
             color: Theme.bg
@@ -23,9 +24,9 @@ Column {
             PatternBackground { anchors.fill: parent; anchors.margins: 3; pattern: tile.pattern; detail: 4 }
         }
         Label {
-            anchors.bottom: parent.bottom; width: parent.width; elide: Text.ElideRight
-            horizontalAlignment: Text.AlignHCenter; text: tile.name
-            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 8
+            id: tileLabel
+            y: 64; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: tile.name
+            wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
             color: tile.sel ? Theme.text : Theme.textDim
         }
         HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
