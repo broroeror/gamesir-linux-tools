@@ -2282,7 +2282,7 @@ Deadband versucht es bei „Controller konfigurieren“ erneut.</translation>
         <translation>Kacheln</translation>
     </message>
     <message>
-        <location filename="../qml/App/PatternPicker.qml" line="+53"/>
+        <location filename="../qml/App/PatternPicker.qml" line="+55"/>
         <source>Patterns</source>
         <translation>Muster</translation>
     </message>
@@ -2373,7 +2373,7 @@ Deadband versucht es bei „Controller konfigurieren“ erneut.</translation>
         <translation>Port </translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>name…</source>
         <translation>Name…</translation>
     </message>
@@ -2736,6 +2736,12 @@ Deadband versucht es bei „Controller konfigurieren“ erneut.</translation>
         <location line="+1"/>
         <source>Retro waves</source>
         <translation>Retro-Wellen</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/ControllerPicker.qml" line="+144"/>
+        <location filename="../qml/Main.qml" line="-114"/>
+        <source>not supported yet</source>
+        <translation>noch nicht unterstützt</translation>
     </message>
 </context>
 </TS>

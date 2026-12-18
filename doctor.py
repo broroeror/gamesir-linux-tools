@@ -90,6 +90,13 @@ except Exception:                      # partial install -- report what we can
     KALEID_IDENTITIES = {}
     KALEID_WRITABLE = ()
 
+# GameSir models Deadband can name but not configure yet.
+try:
+    from vendors.gamesir import known_ids as _known
+except Exception:                      # partial install -- report what we can
+    class _known:
+        model = describe = staticmethod(lambda pid: None)
+
 # The Super Nova: recognised, never opened for configuration. Named so a report
 # says "Super Nova dongle" rather than an unknown 3537 id.
 try:
@@ -600,7 +607,8 @@ def _collect_portable():
         raw = any(n.startswith('usb:') for n in c['nodes'])
         rep['controllers'].append({
             'id': c['id'], 'pid': c['pid'], 'product': c.get('product') or '',
-            'model': prof.short if prof else 'not recognised', 'bcd': c.get('bcd'),
+            'model': prof.short if prof else (_known.describe(c['pid']) or 'not recognised'),
+            'bcd': c.get('bcd'),
             'via': 'raw USB' if raw else 'HID', 'nodes': list(c['nodes'])})
         if raw and not rep['raw_usb']:
             rep['verdict'].append(
@@ -838,7 +846,8 @@ def collect():
                     meta = dev.get('usb') or {}
                     node = '/dev/bus/usb/%03d/%03d' % (meta.get('bus', 0), meta.get('address', 0))
                     rep['usb_devices'].append({
-                        'pid': dev['pid'], 'identity': 'not recognised', 'g7se': False,
+                        'pid': dev['pid'], 'g7se': False,
+                        'identity': _known.describe(dev['pid']) or 'not recognised',
                         'product': dev.get('product', ''), 'port': dev['port'],
                         'node': node, 'access': os.access(node, os.R_OK | os.W_OK),
                         'interfaces': _interfaces(meta.get('sysfs')),
@@ -895,6 +904,17 @@ def collect():
                 f'GameSir 3537:{n["pid"]:04x} found, an identity Deadband doesn\'t recognise '
                 'yet. Its interfaces are listed under Devices; please share this report '
                 'in an issue so it can be added.')
+    # Models Deadband can name but not configure yet (vendors/gamesir/known_ids).
+    seen = set()
+    for c in gsnodes + rep['usb_devices']:
+        name = _known.model(c['pid'])
+        if name and c['pid'] not in seen:
+            seen.add(c['pid'])
+            rep['verdict'].append(
+                f'GameSir {name} (3537:{c["pid"]:04x}) found. Deadband recognises this '
+                'model but can\'t configure it yet, so it only shows its input and never '
+                'sends it settings. Please share this report in an issue so support can '
+                'be added.')
     if not gsnodes and not rep['usb_devices'] and not rep['g7se_devices']:
         others = _platform_mode_devices()
         if others:

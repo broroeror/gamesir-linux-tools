@@ -1628,6 +1628,8 @@ class GamesirBridge(QObject):
             out.append({'id': c['id'], 'name': c['name'],
                         'port': c['port'], 'label': label,
                         'live': live, 'wired': c.get('wired'),
+                        # False for a model named but not configurable (known_ids)
+                        'supported': c.get('supported', True),
                         # offer the opt-in xpad hand-off (#88) for this one
                         'g7Handoff': g7handoff.applies(c.get('pid')),
                         'status': 'Connected' if live else 'No controller'})

@@ -942,6 +942,9 @@ ALL = (CYCLONE, G7_PRO, G7_NATIVE, G7_PRO_OTHER, G7_PRO_LOCKED, G7_SE, G7_SE_OTH
 DEFAULT = CYCLONE
 
 
+from vendors.gamesir import known_ids as _known_ids   # noqa: E402
+
+
 def by_product_id(pid):
     """ControllerProfile for a USB product id, or None if unrecognised."""
     for prof in ALL:
@@ -977,6 +980,10 @@ def detect_one(pid, product=None):
     (0x100b, product NOT containing 'cyclone') must stay a Cyclone, not be
     mis-tagged an 8K, which is the "2 Cyclones show as 2 8Ks" bug."""
     prof = by_product_id(pid)
+    # A model Deadband can only name (known_ids) is never tried as anything else,
+    # even if its product string sounds like a G7 Pro (the 8K editions may).
+    if prof is None and pid in _known_ids.KNOWN:
+        return None
     # An unreported G7 Pro edition is tried as a G7 Pro (#72; see is_candidate).
     if prof is None and _g7.is_candidate(pid, product):
         return G7_PRO

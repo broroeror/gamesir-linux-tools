@@ -2282,7 +2282,7 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <translation>Lado a lado</translation>
     </message>
     <message>
-        <location filename="../qml/App/PatternPicker.qml" line="+53"/>
+        <location filename="../qml/App/PatternPicker.qml" line="+55"/>
         <source>Patterns</source>
         <translation>Padrões</translation>
     </message>
@@ -2373,7 +2373,7 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <translation>porta </translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>name…</source>
         <translation>nome…</translation>
     </message>
@@ -2736,6 +2736,12 @@ O Deadband tentará novamente ao selecionar Configurar controle.</translation>
         <location line="+1"/>
         <source>Retro waves</source>
         <translation>Ondas retrô</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/ControllerPicker.qml" line="+144"/>
+        <location filename="../qml/Main.qml" line="-114"/>
+        <source>not supported yet</source>
+        <translation>ainda não suportado</translation>
     </message>
 </context>
 </TS>

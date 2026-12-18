@@ -30,6 +30,7 @@ from vendors.gamesir.models.g7pro import protocol as g7pro
 from vendors.gamesir.models.g7pro import handoff as g7handoff
 from vendors.gamesir.models.kaleid import protocol as kaleid
 from vendors.gamesir.models.g7se import protocol as g7se
+from vendors.gamesir import known_ids
 from vendors.gamesir.models.g7se import input as g7se_input
 from vendors.gamesir.models.nova2lite import protocol as nova2lite
 from vendors.gamesir.models.supernova import protocol as supernova
@@ -154,12 +155,16 @@ def _label(ctrl):
     otherwise shows as a phantom controller); `wired` drives the connection icon."""
     prof = profiles.detect_one(ctrl['pid'], ctrl.get('product'))
     bcd = ctrl.get('bcd') or (device_bcd(ctrl['nodes'][0]) if ctrl['nodes'] else None)
-    name = prof.short if prof else 'Unknown'
+    # A model we can name but not configure (known_ids) is listed by name and
+    # flagged, and never probed: it doesn't speak the protocols the probe uses.
+    known = None if prof else known_ids.model(ctrl['pid'])
+    name = prof.short if prof else (known or 'Unknown')
     if prof is profiles.G7_PRO and g7pro.is_candidate(ctrl['pid'], ctrl.get('product')):
         name += ' (untested edition)'
     return {'id': ctrl['id'], 'name': name,
             'port': ctrl['port'], 'pid': ctrl['pid'],
-            'live': _probe_live(ctrl, prof),
+            'live': True if known else _probe_live(ctrl, prof),
+            'supported': not known,
             'wired': _is_wired(prof, ctrl['pid'], bcd)}
 
 
@@ -582,6 +587,22 @@ def read_controller():
                 f'Super Nova ({kind}) — config isn\'t supported yet; input works. '
                 f'An issue with `lsusb -v -d {supernova.VID:04x}:{sel["pid"]:04x}` '
                 'output would help get it added.')
+            state['config_phase'] = ''           # no claim session on this pad
+            read_session_evdev(sel['id'], force_wrong_mode=True)
+            state['connected'] = False
+            time.sleep(0.3)
+            continue
+
+        # A model Deadband can name but not configure (known_ids): input only.
+        # Nothing is opened for configuration and no command is sent, because
+        # its protocol and layout haven't been confirmed by an owner.
+        if prof is None and known_ids.model(sel['pid']):
+            state['connected'] = True
+            state['mode_ok'] = False
+            state['config_status'] = (
+                f'{known_ids.model(sel["pid"])} — Deadband can\'t configure this model '
+                'yet; input works. An issue with the output of `deadband --doctor` '
+                'would help get it added.')
             state['config_phase'] = ''           # no claim session on this pad
             read_session_evdev(sel['id'], force_wrong_mode=True)
             state['connected'] = False

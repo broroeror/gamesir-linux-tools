@@ -2282,7 +2282,7 @@ Deadband reintentará al elegir Configurar mando.</translation>
         <translation>Mosaico</translation>
     </message>
     <message>
-        <location filename="../qml/App/PatternPicker.qml" line="+53"/>
+        <location filename="../qml/App/PatternPicker.qml" line="+55"/>
         <source>Patterns</source>
         <translation>Patrones</translation>
     </message>
@@ -2373,7 +2373,7 @@ Deadband reintentará al elegir Configurar mando.</translation>
         <translation>puerto </translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>name…</source>
         <translation>nombre…</translation>
     </message>
@@ -2736,6 +2736,12 @@ Deadband reintentará al elegir Configurar mando.</translation>
         <location line="+1"/>
         <source>Retro waves</source>
         <translation>Ondas retro</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/ControllerPicker.qml" line="+144"/>
+        <location filename="../qml/Main.qml" line="-114"/>
+        <source>not supported yet</source>
+        <translation>aún no compatible</translation>
     </message>
 </context>
 </TS>

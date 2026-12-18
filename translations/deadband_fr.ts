@@ -2282,7 +2282,7 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>Mosaïque</translation>
     </message>
     <message>
-        <location filename="../qml/App/PatternPicker.qml" line="+53"/>
+        <location filename="../qml/App/PatternPicker.qml" line="+55"/>
         <source>Patterns</source>
         <translation>Motifs</translation>
     </message>
@@ -2373,7 +2373,7 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>port </translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>name…</source>
         <translation>nom…</translation>
     </message>
@@ -2736,6 +2736,12 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <location line="+1"/>
         <source>Retro waves</source>
         <translation>Vagues rétro</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/ControllerPicker.qml" line="+144"/>
+        <location filename="../qml/Main.qml" line="-114"/>
+        <source>not supported yet</source>
+        <translation>pas encore pris en charge</translation>
     </message>
 </context>
 </TS>

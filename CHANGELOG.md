@@ -14,6 +14,12 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   and retro waves. Each has four colors you pick yourself (or **Match theme**), a
   size and a dim level, and **Shuffle** deals a new variation. Exported themes
   include the pattern. Patterns need graphics acceleration.
+- **More GameSir controllers are named.** A GameSir controller Deadband can't
+  configure yet now shows by name, marked "not supported yet", instead of as
+  "Unknown": the Cyclone 3, Nova Vision, Tegenaria Lite, Tarantula Pro, more
+  G7 Pro 8K PC editions and other Cyclone 2 versions. Deadband shows their input
+  and never sends them settings. `deadband --doctor` names them too, so a report
+  says which model to add.
 
 ### Changed
 - **Settings are checked when Deadband starts.** A damaged or invalid saved

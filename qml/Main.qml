@@ -1377,7 +1377,9 @@ Window {
                                             // the port IS the key, so show it rather than
                                             // implying the name is bound to the hardware
                                             text: qsTranslate("UI", "port ") + modelData.port +
-                                                  (modelData.live ? "" : " — " + modelData.status)
+                                                  (modelData.supported === false
+                                                   ? " — " + qsTranslate("UI", "not supported yet")
+                                                   : (modelData.live ? "" : " — " + modelData.status))
                                             color: modelData.live ? Theme.textFaint : Theme.warn
                                             font.family: Theme.fontFamily; font.pixelSize: Theme.fontS - 1
                                         }

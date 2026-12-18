@@ -2282,7 +2282,7 @@ Deadband спробує знову, коли ви виберете «Налаш�
         <translation>Плитка</translation>
     </message>
     <message>
-        <location filename="../qml/App/PatternPicker.qml" line="+53"/>
+        <location filename="../qml/App/PatternPicker.qml" line="+55"/>
         <source>Patterns</source>
         <translation>Візерунки</translation>
     </message>
@@ -2373,7 +2373,7 @@ Deadband спробує знову, коли ви виберете «Налаш�
         <translation>порт </translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>name…</source>
         <translation>назва…</translation>
     </message>
@@ -2736,6 +2736,12 @@ Deadband спробує знову, коли ви виберете «Налаш�
         <location line="+1"/>
         <source>Retro waves</source>
         <translation>Хвилясті смуги</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/ControllerPicker.qml" line="+144"/>
+        <location filename="../qml/Main.qml" line="-114"/>
+        <source>not supported yet</source>
+        <translation>поки не підтримується</translation>
     </message>
 </context>
 </TS>

@@ -2282,7 +2282,7 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>タイル表示</translation>
     </message>
     <message>
-        <location filename="../qml/App/PatternPicker.qml" line="+53"/>
+        <location filename="../qml/App/PatternPicker.qml" line="+55"/>
         <source>Patterns</source>
         <translation>パターン</translation>
     </message>
@@ -2373,7 +2373,7 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>ポート </translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>name…</source>
         <translation>名前…</translation>
     </message>
@@ -2736,6 +2736,12 @@ Deadband will retry when you choose Configure controller.</source>
         <location line="+1"/>
         <source>Retro waves</source>
         <translation>レトロウェーブ</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/ControllerPicker.qml" line="+144"/>
+        <location filename="../qml/Main.qml" line="-114"/>
+        <source>not supported yet</source>
+        <translation>未対応</translation>
     </message>
 </context>
 </TS>
