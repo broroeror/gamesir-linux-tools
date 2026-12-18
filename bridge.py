@@ -724,7 +724,31 @@ class GamesirBridge(QObject):
             self._m_dirty = True
             return
         self._queue(addr, list(data), label, display, kind='motion')
+        self._ensure_motion_switch(addr)
         self._m_dirty = True
+
+    _MOTION_SWITCH_LABELS = {'dz_en': 'Deadzone', 'curve_en': 'Response curve',
+                             'map_en': 'Output'}
+
+    def _ensure_motion_switch(self, addr):
+        """Turn on the switch of the group `addr` belongs to, if the pad has it
+        off: the pad ignores a group whose switch is 0 (#78), and GameSir's app
+        sets it whenever it saves the group. Staged with the edit, so it goes out
+        in the same Save and is read back like any other field."""
+        mp = self._mp()
+        if not mp.get('switches'):
+            return
+        for name, off in motion.sections(mp):
+            hit = motion.switch_for(mp, addr - off)
+            if hit is None:
+                continue
+            key, rel = hit
+            if ((self._m_loaded.get(name) or {}).get('switches') or {}).get(key) == 1:
+                return
+            self._queue(rel + off, [1],
+                        'Gyro %s · %s switch' % (name, self._MOTION_SWITCH_LABELS[key]),
+                        'On', kind='motion')
+            return
 
     def _stage_into_block(self, addr, data):
         """Blank-block repair (G7 Pro). If the section containing `addr` is blank

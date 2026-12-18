@@ -155,6 +155,7 @@ def read_addrs(mp):
         point_off = mp.get('curve_points_offset', 2)
         reads += [(mp['curve'] + point_off + off + 2 * i, 2) for i in range(mp['curve_npts'])]
         reads += [(a + off, 1) for a in mp.get('dir_macros', ())]
+        reads += [(a + off, 1) for _key, a in mp.get('switches', ())]
     return reads
 
 
@@ -181,12 +182,26 @@ def decode_section(mp, vals, off):
         'output':      enum('output'),
         'sens':        g(mp['sens']) if mp.get('sens') is not None else 50,
         'dir_macros':  [g(a) for a in mp.get('dir_macros', ())],
+        'switches':    {key: g(a) for key, a in mp.get('switches', ())},
     }
     for i, addr in enumerate(invert_addrs(mp, off)):
         d['invert_%d' % i] = bool(vals[addr][0]) if addr is not None else False
     if 'overlap_area' in mp:
         d['overlap_area'] = g(mp['overlap_area'])
     return d
+
+
+def switch_for(mp, addr):
+    """(key, switch addr) of the on/off switch whose group holds the Aim-relative
+    field `addr`, or None (activation fields, the switches themselves, or a model
+    without switches). A switch's group runs from the byte after it to the next
+    switch; the last group ends at `block_end`."""
+    sw = mp.get('switches') or ()
+    for i, (key, a) in enumerate(sw):
+        end = sw[i + 1][1] if i + 1 < len(sw) else mp['block_end']
+        if a < addr < end:
+            return key, a
+    return None
 
 
 def is_blank_section(mp, sec):

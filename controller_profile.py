@@ -603,6 +603,14 @@ G7_8K = ControllerProfile(
         # Directional-Macros output: 4 target-code slots (top/bottom/left/right),
         # each a gamepad/keyboard/mouse code (cap 14c: 09/4e/84/c8). Single byte.
         'dir_macros': (0x03ff, 0x0400, 0x0401, 0x0402),
+        # On/off switches, one per group of settings: each covers the bytes after
+        # it up to the next switch (the last one runs to the end of the block,
+        # 41 bytes from act_method). While a switch is 0 the pad ignores its
+        # group: on a unit with the output switch off, Output does nothing and
+        # motion drives the left stick (#78). GameSir's app turns the switch on
+        # whenever it saves that group, so Deadband does too.
+        'switches': (('dz_en', 0x03e1), ('curve_en', 0x03ea), ('map_en', 0x03f7)),
+        'block_end': 0x0405,
     },
 
     # Extra registers documented from USBPcap RE, kept here until the editor
@@ -685,6 +693,8 @@ def _tar_motion(m):
             out[k] = tuple((n, _tar(a)) for n, a in v)
         elif k in ('act_buttons', 'dir_macros'):
             out[k] = tuple(_tar(a) for a in v)
+        elif k == 'switches':
+            out[k] = tuple((n, _tar(a)) for n, a in v)
         elif isinstance(v, bool) or k in ('curve_npts', 'tilt_offset'):
             out[k] = v
         elif isinstance(v, int):

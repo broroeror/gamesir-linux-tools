@@ -21,6 +21,13 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   and never sends them settings. `deadband --doctor` names them too, so a report
   says which model to add.
 
+### Fixed
+- **G7 Pro 8K PC and Tarantula 8K: motion Output could be ignored.** Each group
+  of motion settings (deadzone, response curve, output) has its own on/off
+  switch on the controller, and some units come with the output switch off, so
+  motion drove the left stick whatever Output said (#78). Saving a change to a
+  group now also turns its switch on, as GameSir's app does.
+
 ### Changed
 - **Settings are checked when Deadband starts.** A damaged or invalid saved
   setting (theme colours, background, language, controller names) is repaired
