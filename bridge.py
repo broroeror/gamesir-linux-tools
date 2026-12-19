@@ -2518,9 +2518,16 @@ class GamesirBridge(QObject):
         if not self._is_8k_lighting() and not self._prof.factory_reset:
             return              # no captured baseline for this model; the
                                 # Cyclone's bytes are a different unit's state
+        if self._backup_busy:
+            return              # a Save, restore or reset-all walk owns the pad
         # A confirmed, immediate action (like Reset profile): staged lighting
         # edits would be written over the defaults on the next Save, so drop them.
+        # On the 8K only the restored record's: the global settings and the other
+        # profiles' rings aren't touched by the restore.
         light = [k for k in self._pending if isinstance(k, tuple) and k[:1] == ('light',)]
+        if self._is_8k_lighting():
+            base = led8k.record_base(self._l8_prof or 1)
+            light = [k for k in light if base <= self._pending[k]['addr'] < base + led8k.RECORD_LEN]
         if light:
             for k in light:
                 del self._pending[k]
@@ -2530,9 +2537,11 @@ class GamesirBridge(QObject):
             gen = control.generation()
             prof = self._l8_prof or 1       # the record the page shows
             def run():
-                control.write_reg(led8k.BANK, led8k.record_base(prof) + led8k.FACTORY_START,
-                                  list(led8k.FACTORY_DATA),
-                                  write_style=style, gen=gen)
+                if not control.write_reg(led8k.BANK, led8k.record_base(prof) + led8k.FACTORY_START,
+                                         list(led8k.FACTORY_DATA),
+                                         write_style=style, gen=gen):
+                    self._set_apply_status('⚠ Restore lighting wasn\'t written — is the '
+                                           'controller in its dock or asleep? Try again')
                 self._l8_loaded = False     # re-read so the page shows the defaults
             threading.Thread(target=run, daemon=True).start()
             return
