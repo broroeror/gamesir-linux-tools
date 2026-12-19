@@ -232,6 +232,20 @@ class LightingStagingTests(unittest.TestCase):
         self.assertEqual(self.pad.get(0x0020, 1), [0x00])
         self.assertEqual(self.pad.get(0x0000, 1), [1])    # P1's record untouched
 
+    def test_8k_profile_switch_drops_the_old_profiles_ring_edit(self):
+        # the ring record is per profile: an edit to P1's must not wait under P2
+        # (unlabelled, invisible on P2's page); the global settings stay staged
+        profiles.set_active(profiles.G7_8K)
+        b = GamesirBridge()
+        b._prof = profiles.G7_8K
+        b._light_loaded = {a: [0] * n for _b, a, n in led8k.all_read_fields()}
+        b._l8_prof = 1
+        b.setLight8kBrightness(30)                      # P1's record
+        b._stage_light(led8k.SLEEP_TIMER, [5], 'Sleep timer', '5 min')   # global
+        self.assertEqual(b.pendingCount, 2)
+        b._drop_profile_pending()
+        self.assertEqual([r['addr'] for r in b._pending.values()], [led8k.SLEEP_TIMER])
+
 
 if __name__ == '__main__':
     unittest.main()

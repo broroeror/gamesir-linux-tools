@@ -616,8 +616,11 @@ class GamesirBridge(QObject):
 
     def _drop_profile_pending(self):
         """Discard staged PROFILE edits (a profile switch, reload or reset), but
-        keep staged lighting: it's global, not part of any profile."""
-        keep = {k: r for k, r in self._pending.items() if r.get('kind') == 'lighting'}
+        keep staged lighting: it's global, not part of any profile -- except the
+        8K's ring records, one per profile (P1..P4 below 0x80), which go too."""
+        ring_end = led8k.RECORD_LEN * len(led8k.PROFILES) if self._is_8k_lighting() else 0
+        keep = {k: r for k, r in self._pending.items()
+                if r.get('kind') == 'lighting' and r['addr'] >= ring_end}
         if len(keep) != len(self._pending):
             self._pending = keep
             self.pendingChanged.emit()
