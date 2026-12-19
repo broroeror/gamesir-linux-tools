@@ -220,9 +220,20 @@ def export_async(path, on_progress=None, on_done=None):
                 return no_answer()
         back = not _walks_profiles(prof) or _switch_profile(original, gen)
 
+        # A pad unplugged during that last switch takes the active profile with
+        # it, and _build fails. Report it: a silent death here would leave the
+        # app waiting for on_done until a restart. Built before the file is
+        # opened, so a failure doesn't empty an earlier backup.
+        try:
+            snapshot = _build(captured)
+        except Exception:
+            if on_done:
+                on_done(False, 'The controller disconnected, so nothing was exported. '
+                               'Reconnect it, then try Export again.')
+            return
         try:
             with open(path, 'w') as fh:
-                json.dump(_build(captured), fh, indent=2)
+                json.dump(snapshot, fh, indent=2)
         except OSError as e:
             if on_done:
                 on_done(False, f'Could not write file: {e}')
@@ -650,7 +661,8 @@ def apply_backup(data, on_progress=None, on_done=None):
                 control.request_regs([(b, a, len(by)) for b, a, by in pend])
                 keys = [(b, a) for b, a, _by in pend]
                 deadline = time.time() + READ_TIMEOUT
-                while time.time() < deadline:
+                # a reconnect drops these reads, so there is nothing left to wait for
+                while time.time() < deadline and gen == control.generation():
                     got = sum(control.reg_result(b, a) is not None for b, a in keys)
                     if on_progress:
                         on_progress(min(total, len(confirmed) + got), total)
@@ -669,7 +681,7 @@ def apply_backup(data, on_progress=None, on_done=None):
                 pend = still
                 if on_progress:
                     on_progress(len(confirmed), total)
-                if not pend:
+                if not pend or gen != control.generation():
                     break
             return pend
 
