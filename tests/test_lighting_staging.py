@@ -239,10 +239,14 @@ class LightingStagingTests(unittest.TestCase):
         b = GamesirBridge()
         b._prof = profiles.G7_8K
         b._light_loaded = {a: [0] * n for _b, a, n in led8k.all_read_fields()}
+        state['profile'] = state['edit_profile'] = 1
         b._l8_prof = 1
         b.setLight8kBrightness(30)                      # P1's record
         b._stage_light(led8k.SLEEP_TIMER, [5], 'Sleep timer', '5 min')   # global
         self.assertEqual(b.pendingCount, 2)
+        b._drop_profile_pending()                       # a reload of P1 (Export, ...)
+        self.assertEqual(b.pendingCount, 2)
+        state['profile'] = state['edit_profile'] = 2    # the switch to P2
         b._drop_profile_pending()
         self.assertEqual([r['addr'] for r in b._pending.values()], [led8k.SLEEP_TIMER])
 
