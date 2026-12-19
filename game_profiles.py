@@ -281,7 +281,21 @@ class GameProfiles(QObject):
                 and not getattr(b, '_backup_busy', False))
 
     def _ctl_current(self):
-        return self._bridge.activeProfile or None if self._ctl_switchable() else None
+        # A docked or sleeping pad still shows its last profile but doesn't answer a
+        # switch: wait for it instead of using up the tries.
+        if not self._ctl_switchable() or not self._bridge.modeOk or self._ctl_docked():
+            return None
+        return self._bridge.activeProfile or None
+
+    @staticmethod
+    def _ctl_docked():
+        """An 8K in its dock: its dongle goes back to the idle id 3537:0575 while
+        the pad keeps streaming status, but config reads go unanswered."""
+        import controller_profile as profiles
+        from gs_state import state
+        return profiles.active() is profiles.G7_8K and any(
+            c['id'] == state['selected'] and c.get('pid') == 0x0575
+            for c in state['controllers'])
 
     def _ctl_send(self, n):
         self._bridge.setProfile(int(n))
