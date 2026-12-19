@@ -2857,6 +2857,13 @@ class GamesirBridge(QObject):
         name, data = cfg.HAIR_MODES[index]
         if self._prof in (profiles.G7_PRO, profiles.G7_SE):
             data = [data[0]]                 # mode byte only on the G7 family
+        if len(data) >= 3:
+            # the preset block sets both thresholds: threshold edits staged before
+            # it would otherwise be written after it (their dict slot is older)
+            a = self._hair_addr[side]
+            for k in [k for k, r in self._pending.items() if r.get('addr') in (a + 1, a + 2)
+                      and not (isinstance(k, tuple) and k[:1] == ('light',))]:
+                del self._pending[k]
         self._queue(self._hair_addr[side], list(data), side.upper() + ' hair-trigger', name)
 
     @Slot(str, int)
