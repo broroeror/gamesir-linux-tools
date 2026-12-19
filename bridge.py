@@ -3709,10 +3709,15 @@ class GamesirBridge(QObject):
                 ok[0] = control.write_reg(bank, addr, data, write_style=style, gen=gen)
                 time.sleep(0.03)
         for attr, val in self._DEFAULT_SCALARS.items():
-            w(getattr(p, attr, None), self._default_scalar_bytes(p, attr, val))
+            if attr != 'POLL_RATE':
+                w(getattr(p, attr, None), self._default_scalar_bytes(p, attr, val))
         for key, attr in (('st', 'ST_CURVE'), ('rs', 'RS_CURVE'),
                           ('lt', 'LT_CURVE'), ('rt', 'RT_CURVE')):
             w(getattr(p, attr, None), self._default_curve_bytes(p, key))
+        # last: the 8K / Tarantula re-enumerate on a poll-rate change, and every
+        # write after it would be refused (the Save path orders it the same way)
+        w(getattr(p, 'POLL_RATE', None),
+          self._default_scalar_bytes(p, 'POLL_RATE', self._DEFAULT_SCALARS['POLL_RATE']))
         return ok[0]        # False once a write is refused (and the rest skipped)
 
     @Slot()
