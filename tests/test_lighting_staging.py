@@ -211,6 +211,27 @@ class LightingStagingTests(unittest.TestCase):
         b.discardConfig()
         self.assertEqual((b.light8kBrightness, b.pendingCount), (70, 0))
 
+    def test_8k_lighting_edits_the_selected_profiles_record(self):
+        # Aimlabs 10c6, fw 1.39: bank 0x20 holds one 0x20-byte lighting record
+        # per profile (P1 0x0000, P2 0x0020, ...); the pad shows the active
+        # profile's record, so editing only P1's left P2's ring unchanged.
+        profiles.set_active(profiles.G7_8K)
+        state['profile'] = 2
+        b = GamesirBridge()
+        b._prof = profiles.G7_8K
+        b._driving = 'x'
+        self.pad.load(0x0000, [1, 32])
+        self.pad.load(0x0020, [1, 25])
+        self.pad.load(0x002c, [0x00, 0xec, 80, 85])
+        b._poll_lighting_8k()
+        b._poll_lighting_8k()
+        self.assertEqual((b.light8kBrightness, b._l8['quads'][0]), (25, [236, 80]))
+        b.setLight8kMode(0)                     # Off
+        self.save(b)
+        self.assertIn('Applied', b._apply_status)
+        self.assertEqual(self.pad.get(0x0020, 1), [0x00])
+        self.assertEqual(self.pad.get(0x0000, 1), [1])    # P1's record untouched
+
 
 if __name__ == '__main__':
     unittest.main()

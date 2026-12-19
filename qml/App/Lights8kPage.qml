@@ -99,7 +99,7 @@ Item {
                         title: qsTranslate("UI", "Controller Light"); Layout.fillWidth: true
                         Text {
                             width: parent.width; wrapMode: Text.WordWrap
-                            text: qsTranslate("UI", "Lighting is shared by all controller profiles (P1–P4): switching profile doesn't change it.")
+                            text: qsTranslate("UI", "Each controller profile (P1–P4) has its own lighting: this page edits the selected profile's.")
                             color: Theme.textFaint; font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontS
                         }
