@@ -257,7 +257,8 @@ class LightingStagingTests(unittest.TestCase):
         b._light_loaded = {a: [0] * n for _b, a, n in led8k.all_read_fields()}
         state['profile'] = state['edit_profile'] = 1
         b._l8_prof = 1
-        b.setLight8kBrightness(30)                                   # P1's ring
+        b.setLight8kBrightness(30)                                   # P1's ring, not restored
+        b.setLight8kQuads([0], 120, 100)                             # P1's quadrant: restored
         b._stage_light(led8k.SLEEP_TIMER, [5], 'Sleep timer', '5 min')   # global
 
         class Now:
@@ -269,7 +270,8 @@ class LightingStagingTests(unittest.TestCase):
         with patch.object(control, 'write_reg', lambda *a, **k: False), \
              patch('bridge.threading.Thread', Now):
             b.restoreLighting()
-        self.assertEqual([r['addr'] for r in b._pending.values()], [led8k.SLEEP_TIMER])
+        self.assertEqual(sorted(r['addr'] for r in b._pending.values()),
+                         [led8k.bright_addr(1), led8k.SLEEP_TIMER])
         self.assertIn("wasn't written", b._apply_status)
 
 

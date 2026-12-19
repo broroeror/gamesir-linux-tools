@@ -2526,8 +2526,9 @@ class GamesirBridge(QObject):
         # profiles' rings aren't touched by the restore.
         light = [k for k in self._pending if isinstance(k, tuple) and k[:1] == ('light',)]
         if self._is_8k_lighting():
-            base = led8k.record_base(self._l8_prof or 1)
-            light = [k for k in light if base <= self._pending[k]['addr'] < base + led8k.RECORD_LEN]
+            lo = led8k.record_base(self._l8_prof or 1) + led8k.FACTORY_START
+            hi = lo + len(led8k.FACTORY_DATA)       # what the restore writes (not mode/brightness)
+            light = [k for k in light if lo <= self._pending[k]['addr'] < hi]
         if light:
             for k in light:
                 del self._pending[k]
@@ -2540,8 +2541,8 @@ class GamesirBridge(QObject):
                 if not control.write_reg(led8k.BANK, led8k.record_base(prof) + led8k.FACTORY_START,
                                          list(led8k.FACTORY_DATA),
                                          write_style=style, gen=gen):
-                    self._set_apply_status('⚠ Restore lighting wasn\'t written — is the '
-                                           'controller in its dock or asleep? Try again')
+                    self._set_apply_status('⚠ Restore lighting wasn\'t written — the controller '
+                                           'is docked, asleep or was switched; try again')
                 self._l8_loaded = False     # re-read so the page shows the defaults
             threading.Thread(target=run, daemon=True).start()
             return
