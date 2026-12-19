@@ -144,7 +144,7 @@ def export_async(path, on_progress=None, on_done=None):
     replies arrive; on_done(ok, message) fires once at the end."""
     if ctrl.active() is ctrl.G7_PRO:
         return _export_g7_async(path, on_progress, on_done)
-    if ctrl.active() is ctrl.G7_SE:
+    if ctrl.is_se_family(ctrl.active()):
         return _export_se_async(path, on_progress, on_done)
     reqs = _all_requests()
     keys = [(bank, addr) for bank, addr, _ln in reqs]
@@ -611,10 +611,12 @@ def apply_backup(data, on_progress=None, on_done=None):
     escapes the controller's known register map -- see _validate_writes."""
     if data.get('format') == SE_FORMAT:
         return _apply_se_backup(data, on_progress, on_done)
-    # The generic path below has no rollback; a G7 SE restores only its own
-    # verified, transactional format.
-    if ctrl.active() is ctrl.G7_SE:
-        raise ValueError('a connected G7 SE restores only G7 SE (g7se-banks) backups')
+    # The generic path below has no rollback; an SE-family pad restores only
+    # its own verified, transactional format.
+    if ctrl.is_se_family(ctrl.active()):
+        short = ctrl.active().short
+        raise ValueError(f'a connected {short} restores only {short} '
+                         '(g7se-banks) backups')
     if _is_g7_semantic(data):
         if ctrl.active() is not ctrl.G7_PRO:
             raise ValueError('schema-4 backup requires a connected G7 Pro')
@@ -778,7 +780,7 @@ SE_READ_TIMEOUT = 15.0
 
 
 def _se_writable():
-    """(addr, length) of every G7 SE field a restore may write."""
+    """(addr, length) of every SE-family field a restore may write."""
     fields = [(addr, ln) for addr, (ln, _valid) in g7se.SETTINGS.items()]
     fields += [(addr, g7se.remap_len(addr)) for _n, addr in g7se.REMAP_SLOTS]
     fields.append((g7se.POLL_RATE, 1))
@@ -786,12 +788,12 @@ def _se_writable():
 
 
 def _se_supported():
-    return (ctrl.active() is ctrl.G7_SE and g7se.FULL_VIEW
+    return (ctrl.is_se_family(ctrl.active()) and g7se.FULL_VIEW
             and state.get('usb_bcd') == g7se.TESTED_DESCRIPTOR and state.get('config_claimed'))
 
 
 def _se_read_banks(gen, on_progress=None):
-    """{bank: 421-byte image} for every profile bank, or raise OSError."""
+    """{bank: whole-bank image (PROFILE_SIZE bytes)} per profile bank, or raise OSError."""
     reqs = [r for bank in g7se.PROFILE_BANKS for r in g7se.view_requests(bank)]
     control.request_regs(reqs)
     deadline = time.time() + SE_READ_TIMEOUT
@@ -815,8 +817,11 @@ def _se_read_banks(gen, on_progress=None):
 def _export_se_async(path, on_progress=None, on_done=None):
     def run():
         try:
+            prof = ctrl.active()
             if not _se_supported():
-                raise OSError('select the G7 SE (firmware 6.64) and choose Configure first')
+                name = prof.short if prof is not None else 'G7 SE / G7 HE'
+                raise OSError(f'select the {name} (firmware 6.64) '
+                              'and choose Configure first')
             images = _se_read_banks(control.generation(), on_progress)
             profiles = {}
             for bank, img in images.items():
@@ -825,7 +830,7 @@ def _export_se_async(path, on_progress=None, on_done=None):
                 shown['remap'] = {n: g7se.decode_remap(img[a:a + g7se.remap_len(a)], a)
                                   for n, a in g7se.REMAP_SLOTS}
                 profiles[str(bank)] = {'image': img.hex(), 'settings': shown}
-            data = {'schema': RAW_SCHEMA, 'format': SE_FORMAT, 'device': ctrl.G7_SE.name,
+            data = {'schema': RAW_SCHEMA, 'format': SE_FORMAT, 'device': ctrl.active().name,
                     'descriptor': g7se.descriptor_name(),
                     'exported': datetime.now().isoformat(timespec='seconds'),
                     'note': 'image = whole bank as read; settings = decoded, for reading only',
@@ -844,9 +849,14 @@ def _export_se_async(path, on_progress=None, on_done=None):
 
 
 def _se_restore_plan(data):
-    """{bank: [(addr, bytes)]} from a G7 SE backup; raises ValueError if unusable."""
-    if data.get('device') != ctrl.G7_SE.name or ctrl.active() is not ctrl.G7_SE:
-        raise ValueError('this backup is for a GameSir G7 SE; connect that controller')
+    """{bank: [(addr, bytes)]} from an SE-family backup; raises ValueError if
+    unusable. Cross-pad restores are refused by the device-name check below:
+    a G7 SE image must never land on a G7 HE (480-byte banks) or vice versa."""
+    prof = ctrl.active()
+    if prof is None or not ctrl.is_se_family(prof) or data.get('device') != prof.name:
+        raise ValueError(f'this backup is for '
+                         f'{data.get("device") or "an unknown controller"}; '
+                         'connect that controller')
     if not g7se.FULL_VIEW or data.get('descriptor') != g7se.descriptor_name():
         raise ValueError(f'backup is from firmware {data.get("descriptor")}; '
                          f'the controller runs {g7se.descriptor_name()}')
@@ -855,7 +865,8 @@ def _se_restore_plan(data):
         bank = int(bank_s)
         img = bytes.fromhex(entry['image'])
         if bank not in g7se.PROFILE_BANKS or len(img) != g7se.PROFILE_SIZE:
-            raise ValueError(f'profile {bank_s} in the backup is not a full G7 SE bank')
+            raise ValueError(f'profile {bank_s} in the backup is not a full '
+                             f'{prof.short} bank')
         plan[bank] = []
         for addr, ln in _se_writable():
             want = img[addr:addr + ln]
@@ -866,9 +877,10 @@ def _se_restore_plan(data):
 
 def _apply_se_backup(data, on_progress=None, on_done=None):
     plan = _se_restore_plan(data)                  # synchronous: refuse before any write
-    if not _se_supported():
-        raise ValueError('select the G7 SE and choose Configure first')
     prof = ctrl.active()
+    if not _se_supported():
+        name = prof.short if prof is not None else 'G7 SE / G7 HE'
+        raise ValueError(f'select the {name} and choose Configure first')
 
     def run():
         gen = control.generation()
