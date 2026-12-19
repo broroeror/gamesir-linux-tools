@@ -49,6 +49,8 @@ SUBSYSTEM=="usb", ATTR{idVendor}=="3537", ATTR{product}=="GameSir-G7 Pro", TAG+=
 # Black and yellow edition (#71): configuration verified by its owner.
 SUBSYSTEM=="usb", ATTR{idVendor}=="3537", ATTR{idProduct}=="106a", TAG+="uaccess"
 SUBSYSTEM=="usb", ATTR{idVendor}=="3537", ATTR{idProduct}=="106b", TAG+="uaccess"
+# Tri Mode edition dongle config identity (after SHARE + MENU from 1022).
+SUBSYSTEM=="usb", ATTR{idVendor}=="3537", ATTR{idProduct}=="10c3", TAG+="uaccess"
 # Wuchang receiver: wireless configuration verified on descriptor 5.18.
 SUBSYSTEM=="usb", ATTR{idVendor}=="3537", ATTR{idProduct}=="10a8", TAG+="uaccess"
 SUBSYSTEM=="usb", ATTR{idVendor}=="3537", ATTR{idProduct}=="109b", TAG+="uaccess"
