@@ -3498,7 +3498,9 @@ class GamesirBridge(QObject):
                             out[a] = list(raw)
                 time.sleep(0.04)
             if len(out) < len(parts):
-                raise OSError(f'no register reply at 0x{addr:04x}')
+                # nothing is written; a docked or sleeping pad answers no reads
+                raise OSError(f'no register reply at 0x{addr:04x} -- is the controller in its '
+                              'dock or asleep? Take it out, wake it and Save again')
             raw = [b for _b, a, ln in parts for b in out[a][:ln]]
             if prof is profiles.G7_SE:
                 g7se.settings_write(1, bank, addr, raw)   # refuses a record it can't decode
