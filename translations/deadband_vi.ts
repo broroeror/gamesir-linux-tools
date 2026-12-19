@@ -553,7 +553,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+885"/>
+        <location filename="../qml/Main.qml" line="+898"/>
         <source>Presets</source>
         <translation>Mẫu có sẵn</translation>
     </message>
@@ -985,7 +985,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/Main.qml" line="-203"/>
+        <location filename="../qml/Main.qml" line="-216"/>
         <source>Retry</source>
         <translation>Thử lại</translation>
     </message>
@@ -1249,12 +1249,80 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Khoảng cách (trễ)</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location filename="../qml/App/GameProfilesSection.qml" line="+18"/>
+        <location line="+5"/>
+        <source>Don&apos;t change</source>
+        <translation>Không đổi</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <source>Switch the controller and mouse to a game&apos;s profile while it runs, and back when it closes.</source>
+        <translation>Chuyển tay cầm và chuột sang cấu hình của trò chơi khi trò chơi đang chạy, và chuyển lại khi trò chơi đóng.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Deadband has to be running for this. Turn on “Keep running in the tray” so closing the window doesn&apos;t stop it.</source>
+        <translation>Deadband cần đang chạy để dùng tính năng này. Hãy bật “Tiếp tục chạy trong khay” để việc đóng cửa sổ không dừng nó.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This controller can&apos;t switch profiles from the computer, so game profiles leave it alone.</source>
+        <translation>Tay cầm này không đổi cấu hình được từ máy tính, nên cấu hình theo trò chơi sẽ bỏ qua nó.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Playing now: %1</source>
+        <translation>Đang chơi: %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>No games yet. Add one, then choose a profile for each device.</source>
+        <translation>Chưa có trò chơi nào. Hãy thêm một trò chơi, rồi chọn cấu hình cho từng thiết bị.</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+23"/>
         <source>Remove</source>
         <translation>Xóa</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+10"/>
+        <source>Controller</source>
+        <translation>Tay cầm</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <location line="+28"/>
+        <source>Add a game</source>
+        <translation>Thêm trò chơi</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Search</source>
+        <translation>Tìm kiếm</translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <source>Add program “%1”</source>
+        <translation>Thêm chương trình “%1”</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Steam games</source>
+        <translation>Trò chơi Steam</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Running programs</source>
+        <translation>Chương trình đang chạy</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Close</source>
+        <translation>Đóng</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+18"/>
         <source>Choose a key</source>
         <translation>Chọn phím</translation>
     </message>
@@ -1373,6 +1441,8 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Lưu</translation>
     </message>
     <message>
+        <location filename="../qml/App/GameProfilesSection.qml" line="-250"/>
+        <location line="+10"/>
         <location filename="../qml/App/ProfileBar.qml" line="+48"/>
         <source>Profile %1</source>
         <translation>Cấu hình %1</translation>
@@ -1608,12 +1678,13 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Bàn phím số</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location filename="../qml/App/GameProfilesSection.qml" line="+106"/>
+        <location filename="../qml/App/TargetPicker.qml" line="+0"/>
         <source>Mouse</source>
         <translation>Chuột</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location filename="../qml/App/TargetPicker.qml" line="+25"/>
         <source>Hold with</source>
         <translation>Giữ cùng</translation>
     </message>
@@ -1624,7 +1695,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+633"/>
+        <location filename="../qml/Main.qml" line="+646"/>
         <source>Background</source>
         <translation>Nền</translation>
     </message>
@@ -1777,7 +1848,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Đang thử…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1173"/>
+        <location filename="../qml/Main.qml" line="-1186"/>
         <source>this profile</source>
         <translation>cấu hình này</translation>
     </message>
@@ -2184,7 +2255,12 @@ Deadband sẽ thử lại khi bạn chọn Cấu hình tay cầm.</translation>
         <translation>Môi trường của bạn không hiển thị biểu tượng khay, nên các tùy chọn này bị tắt. Trên GNOME, tiện ích AppIndicator sẽ thêm chúng.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+9"/>
+        <source>Game profiles</source>
+        <translation>Cấu hình theo trò chơi</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Appearance</source>
         <translation>Giao diện</translation>
     </message>

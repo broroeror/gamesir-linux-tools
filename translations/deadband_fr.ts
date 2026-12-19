@@ -553,7 +553,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+885"/>
+        <location filename="../qml/Main.qml" line="+898"/>
         <source>Presets</source>
         <translation>Préréglages</translation>
     </message>
@@ -985,7 +985,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/Main.qml" line="-203"/>
+        <location filename="../qml/Main.qml" line="-216"/>
         <source>Retry</source>
         <translation>Réessayer</translation>
     </message>
@@ -1249,12 +1249,80 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Intervalle (délai)</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location filename="../qml/App/GameProfilesSection.qml" line="+18"/>
+        <location line="+5"/>
+        <source>Don&apos;t change</source>
+        <translation>Ne pas changer</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <source>Switch the controller and mouse to a game&apos;s profile while it runs, and back when it closes.</source>
+        <translation>Passer la manette et la souris sur le profil d’un jeu pendant qu’il tourne, puis revenir en arrière à sa fermeture.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Deadband has to be running for this. Turn on “Keep running in the tray” so closing the window doesn&apos;t stop it.</source>
+        <translation>Deadband doit être lancé pour cela. Activez « Continuer dans la zone de notification » pour que fermer la fenêtre ne l’arrête pas.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This controller can&apos;t switch profiles from the computer, so game profiles leave it alone.</source>
+        <translation>Cette manette ne peut pas changer de profil depuis l’ordinateur ; les profils de jeu la laissent donc telle quelle.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Playing now: %1</source>
+        <translation>En cours : %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>No games yet. Add one, then choose a profile for each device.</source>
+        <translation>Aucun jeu pour l’instant. Ajoutez-en un, puis choisissez un profil pour chaque appareil.</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+23"/>
         <source>Remove</source>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+10"/>
+        <source>Controller</source>
+        <translation>Manette</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <location line="+28"/>
+        <source>Add a game</source>
+        <translation>Ajouter un jeu</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Search</source>
+        <translation>Rechercher</translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <source>Add program “%1”</source>
+        <translation>Ajouter le programme « %1 »</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Steam games</source>
+        <translation>Jeux Steam</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Running programs</source>
+        <translation>Programmes en cours</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+18"/>
         <source>Choose a key</source>
         <translation>Choisir une touche</translation>
     </message>
@@ -1373,6 +1441,8 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Enregistrer</translation>
     </message>
     <message>
+        <location filename="../qml/App/GameProfilesSection.qml" line="-250"/>
+        <location line="+10"/>
         <location filename="../qml/App/ProfileBar.qml" line="+48"/>
         <source>Profile %1</source>
         <translation>Profil %1</translation>
@@ -1608,12 +1678,13 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Pavé numérique</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location filename="../qml/App/GameProfilesSection.qml" line="+106"/>
+        <location filename="../qml/App/TargetPicker.qml" line="+0"/>
         <source>Mouse</source>
         <translation>Souris</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location filename="../qml/App/TargetPicker.qml" line="+25"/>
         <source>Hold with</source>
         <translation>Avec</translation>
     </message>
@@ -1624,7 +1695,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+633"/>
+        <location filename="../qml/Main.qml" line="+646"/>
         <source>Background</source>
         <translation>Arrière-plan</translation>
     </message>
@@ -1777,7 +1848,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Test en cours…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1173"/>
+        <location filename="../qml/Main.qml" line="-1186"/>
         <source>this profile</source>
         <translation>ce profil</translation>
     </message>
@@ -2184,7 +2255,12 @@ Deadband réessaiera lorsque vous choisirez Configurer la manette.</translation>
         <translation>Votre bureau n’affiche pas d’icônes de notification, ces options sont donc désactivées. Sous GNOME, l’extension AppIndicator les ajoute.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+9"/>
+        <source>Game profiles</source>
+        <translation>Profils de jeu</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Appearance</source>
         <translation>Apparence</translation>
     </message>

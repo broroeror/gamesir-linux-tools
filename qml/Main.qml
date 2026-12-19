@@ -1118,6 +1118,19 @@ Window {
 
                         Divider {}
 
+                        // ------------------------------------------ Game profiles
+                        SectionHeader {
+                            visible: typeof gameProfiles !== "undefined" && gameProfiles.available
+                            text: qsTranslate("UI", "Game profiles")
+                        }
+                        Loader {
+                            width: parent.width
+                            active: typeof gameProfiles !== "undefined" && gameProfiles.available
+                            visible: active
+                            sourceComponent: GameProfilesSection { width: parent ? parent.width : 0 }
+                        }
+                        Divider { visible: typeof gameProfiles !== "undefined" && gameProfiles.available }
+
                         // ------------------------------------------ Appearance
                         SectionHeader { text: qsTranslate("UI", "Appearance") }
                         Flow {

@@ -553,7 +553,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+885"/>
+        <location filename="../qml/Main.qml" line="+898"/>
         <source>Presets</source>
         <translation>预设</translation>
     </message>
@@ -985,7 +985,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/Main.qml" line="-203"/>
+        <location filename="../qml/Main.qml" line="-216"/>
         <source>Retry</source>
         <translation>重试</translation>
     </message>
@@ -1249,12 +1249,80 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>间隔（延迟）</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location filename="../qml/App/GameProfilesSection.qml" line="+18"/>
+        <location line="+5"/>
+        <source>Don&apos;t change</source>
+        <translation>不更改</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <source>Switch the controller and mouse to a game&apos;s profile while it runs, and back when it closes.</source>
+        <translation>游戏运行时将手柄和鼠标切换到该游戏的配置文件，游戏关闭后再切换回来。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Deadband has to be running for this. Turn on “Keep running in the tray” so closing the window doesn&apos;t stop it.</source>
+        <translation>此功能需要 Deadband 保持运行。请开启“在托盘中继续运行”，这样关闭窗口时它不会停止。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This controller can&apos;t switch profiles from the computer, so game profiles leave it alone.</source>
+        <translation>此手柄无法通过电脑切换配置文件，因此游戏配置文件不会改动它。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Playing now: %1</source>
+        <translation>正在游玩：%1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>No games yet. Add one, then choose a profile for each device.</source>
+        <translation>还没有游戏。添加一个游戏，然后为每个设备选择配置文件。</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+23"/>
         <source>Remove</source>
         <translation>移除</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+10"/>
+        <source>Controller</source>
+        <translation>手柄</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <location line="+28"/>
+        <source>Add a game</source>
+        <translation>添加游戏</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Search</source>
+        <translation>搜索</translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <source>Add program “%1”</source>
+        <translation>添加程序“%1”</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Steam games</source>
+        <translation>Steam 游戏</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Running programs</source>
+        <translation>正在运行的程序</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+18"/>
         <source>Choose a key</source>
         <translation>选择按键</translation>
     </message>
@@ -1373,6 +1441,8 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>保存</translation>
     </message>
     <message>
+        <location filename="../qml/App/GameProfilesSection.qml" line="-250"/>
+        <location line="+10"/>
         <location filename="../qml/App/ProfileBar.qml" line="+48"/>
         <source>Profile %1</source>
         <translation>配置文件 %1</translation>
@@ -1608,12 +1678,13 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>数字键盘</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location filename="../qml/App/GameProfilesSection.qml" line="+106"/>
+        <location filename="../qml/App/TargetPicker.qml" line="+0"/>
         <source>Mouse</source>
         <translation>鼠标</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location filename="../qml/App/TargetPicker.qml" line="+25"/>
         <source>Hold with</source>
         <translation>同时按住</translation>
     </message>
@@ -1624,7 +1695,7 @@ Use Configure controller above to edit or refresh settings.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+633"/>
+        <location filename="../qml/Main.qml" line="+646"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
@@ -1777,7 +1848,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>测试中…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1173"/>
+        <location filename="../qml/Main.qml" line="-1186"/>
         <source>this profile</source>
         <translation>此配置文件</translation>
     </message>
@@ -2184,7 +2255,12 @@ Deadband will retry when you choose Configure controller.</source>
         <translation>你的桌面不显示托盘图标，因此这些选项已关闭。在 GNOME 中，AppIndicator 扩展可以添加托盘图标。</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+9"/>
+        <source>Game profiles</source>
+        <translation>游戏配置文件</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Appearance</source>
         <translation>外观</translation>
     </message>

@@ -116,6 +116,9 @@ def main():
         mouse.pcTogglesChanged.connect(lambda: toggles.set_toggles(pctoggles.by_keycode()))
         app.aboutToQuit.connect(toggles.stop)
     engine.rootContext().setContextProperty('background', background)
+    from game_profiles import GameProfiles
+    games = GameProfiles(bridge, mouse, app)
+    engine.rootContext().setContextProperty('gameProfiles', games)
     engine.rootContext().setContextProperty('appVersion', __version__)
     engine.rootContext().setContextProperty(
         'assetsDir', QUrl.fromLocalFile(ASSETS_DIR + os.sep).toString())

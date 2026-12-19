@@ -553,7 +553,7 @@ Oben „Controller konfigurieren“ zum Bearbeiten oder Aktualisieren wählen.</
     </message>
     <message>
         <location line="+20"/>
-        <location filename="../qml/Main.qml" line="+885"/>
+        <location filename="../qml/Main.qml" line="+898"/>
         <source>Presets</source>
         <translation>Voreinstellungen</translation>
     </message>
@@ -985,7 +985,7 @@ Oben „Controller konfigurieren“ zum Bearbeiten oder Aktualisieren wählen.</
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../qml/Main.qml" line="-203"/>
+        <location filename="../qml/Main.qml" line="-216"/>
         <source>Retry</source>
         <translation>Erneut versuchen</translation>
     </message>
@@ -1249,12 +1249,80 @@ Oben „Controller konfigurieren“ zum Bearbeiten oder Aktualisieren wählen.</
         <translation>Abstand (Pause)</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location filename="../qml/App/GameProfilesSection.qml" line="+18"/>
+        <location line="+5"/>
+        <source>Don&apos;t change</source>
+        <translation>Nicht ändern</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <source>Switch the controller and mouse to a game&apos;s profile while it runs, and back when it closes.</source>
+        <translation>Controller und Maus auf das Profil eines Spiels umschalten, solange es läuft, und danach wieder zurück.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Deadband has to be running for this. Turn on “Keep running in the tray” so closing the window doesn&apos;t stop it.</source>
+        <translation>Dafür muss Deadband laufen. Schalte „Im Infobereich weiterlaufen“ ein, damit das Schließen des Fensters es nicht beendet.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This controller can&apos;t switch profiles from the computer, so game profiles leave it alone.</source>
+        <translation>Dieser Controller kann Profile nicht vom Computer aus wechseln, daher lassen Spielprofile ihn unverändert.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Playing now: %1</source>
+        <translation>Läuft gerade: %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>No games yet. Add one, then choose a profile for each device.</source>
+        <translation>Noch keine Spiele. Füge eins hinzu und wähle dann für jedes Gerät ein Profil.</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+23"/>
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+10"/>
+        <source>Controller</source>
+        <translation>Controller</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <location line="+28"/>
+        <source>Add a game</source>
+        <translation>Spiel hinzufügen</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Search</source>
+        <translation>Suchen</translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <source>Add program “%1”</source>
+        <translation>Programm „%1“ hinzufügen</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Steam games</source>
+        <translation>Steam-Spiele</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Running programs</source>
+        <translation>Laufende Programme</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <location filename="../qml/App/MouseMacrosPage.qml" line="+18"/>
         <source>Choose a key</source>
         <translation>Taste auswählen</translation>
     </message>
@@ -1373,6 +1441,8 @@ Oben „Controller konfigurieren“ zum Bearbeiten oder Aktualisieren wählen.</
         <translation>Speichern</translation>
     </message>
     <message>
+        <location filename="../qml/App/GameProfilesSection.qml" line="-250"/>
+        <location line="+10"/>
         <location filename="../qml/App/ProfileBar.qml" line="+48"/>
         <source>Profile %1</source>
         <translation>Profil %1</translation>
@@ -1608,12 +1678,13 @@ Oben „Controller konfigurieren“ zum Bearbeiten oder Aktualisieren wählen.</
         <translation>Ziffernblock</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location filename="../qml/App/GameProfilesSection.qml" line="+106"/>
+        <location filename="../qml/App/TargetPicker.qml" line="+0"/>
         <source>Mouse</source>
         <translation>Maus</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location filename="../qml/App/TargetPicker.qml" line="+25"/>
         <source>Hold with</source>
         <translation>Zusammen mit</translation>
     </message>
@@ -1624,7 +1695,7 @@ Oben „Controller konfigurieren“ zum Bearbeiten oder Aktualisieren wählen.</
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../qml/Main.qml" line="+633"/>
+        <location filename="../qml/Main.qml" line="+646"/>
         <source>Background</source>
         <translation>Hintergrund</translation>
     </message>
@@ -1777,7 +1848,7 @@ Oben „Controller konfigurieren“ zum Bearbeiten oder Aktualisieren wählen.</
         <translation>Test läuft…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="-1173"/>
+        <location filename="../qml/Main.qml" line="-1186"/>
         <source>this profile</source>
         <translation>dieses Profil</translation>
     </message>
@@ -2184,7 +2255,12 @@ Deadband versucht es bei „Controller konfigurieren“ erneut.</translation>
         <translation>Deine Arbeitsumgebung zeigt keine Symbole im Infobereich an, daher ist das hier aus. Unter GNOME fügt die Erweiterung „AppIndicator“ sie hinzu.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+9"/>
+        <source>Game profiles</source>
+        <translation>Spielprofile</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Appearance</source>
         <translation>Darstellung</translation>
     </message>

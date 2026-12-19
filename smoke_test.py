@@ -263,6 +263,9 @@ def main():
     from background import InertBackground
     _inert_background = InertBackground()   # no real tray / autostart file
     engine.rootContext().setContextProperty('background', _inert_background)
+    from game_profiles import GameProfiles
+    _games = GameProfiles(bridge, None)     # off unless enabled in settings
+    engine.rootContext().setContextProperty('gameProfiles', _games)
     engine.rootContext().setContextProperty('appVersion', 'smoke')
     engine.rootContext().setContextProperty(
         'assetsDir', QUrl.fromLocalFile(os.path.join(HERE, 'assets') + os.sep).toString())
