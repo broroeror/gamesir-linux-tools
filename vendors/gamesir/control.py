@@ -262,6 +262,80 @@ def switch_profile(n, gen=None, check=None, tries=3, confirm=2.5, settle=0.2):
     return False
 
 
+class PadWalk:
+    """A whole-pad walk's (export, restore, reset all) hold on the pad it began on.
+
+    The 8K and Tarantula leave USB and come back when their poll rate changes,
+    and so on every switch between profiles with different rates. Measured on an
+    8K behind its dongle: the switch is confirmed after 0.05-0.17 s, the pad is
+    gone at 0.5 s and back at 1.8 s in a new session, where everything pinned to
+    the old generation is refused. The walk waits for it and goes on.
+
+    Only for models known to do this, only on the port it began on, with the same
+    model there (two units of one model can't be told apart), and only once the
+    pad has reported its profile in the new session: a docked 8K doesn't, so
+    nothing is written to it. With a second GameSir device plugged in the reader
+    moves on to that one meanwhile, and the walk stops."""
+
+    DROP_WINDOW = 1.0        # s after a switch in which the pad may still leave
+    REJOIN_TIMEOUT = 10.0    # s to wait for it to come back
+    REJOINS = 3              # times one step may lose the pad before giving up
+
+    def __init__(self):
+        from gs_state import state
+        self.state = state
+        self.gen, self.unit, self.prof = generation(), state.get('driving'), profiles.active()
+        self.gone = False
+
+    def lost(self):
+        """The session this walk is pinned to has ended."""
+        return self.gen != generation() or self.state.get('driving') != self.unit
+
+    def _drops(self):
+        """Whether the pad leaves within DROP_WINDOW (a model that never does
+        isn't waited for)."""
+        end = time.monotonic() + (self.DROP_WINDOW if self.prof.leaves_usb_on_rate_change else 0)
+        while not self.lost():
+            if time.monotonic() >= end:
+                return False
+            time.sleep(0.02)
+        return True
+
+    def rejoin(self):
+        """Wait for the pad to come back and pin the walk to its new session."""
+        if not self.prof.leaves_usb_on_rate_change:
+            return False
+        end, seen = time.monotonic() + self.REJOIN_TIMEOUT, None
+        while not self.gone and time.monotonic() < end:
+            if self.state.get('selected') not in (None, self.unit):
+                break                           # another controller was picked
+            gen, seq = generation(), self.state.get('profile_seq', 0)
+            if (gen != self.gen and self.state.get('driving') == self.unit
+                    and profiles.active() is self.prof):
+                if seen is None or seen[0] != gen:
+                    seen = (gen, seq)
+                elif seq > seen[1]:
+                    self.gen = gen
+                    return True
+            time.sleep(0.02)
+        self.gone = True
+        return False
+
+    def switch(self, n, **timing):
+        """switch_profile(n), through the pad leaving and coming back."""
+        for _ in range(self.REJOINS):
+            if not self.lost():
+                already = profile_confirmed(n)
+                done = switch_profile(n, gen=self.gen, **timing)
+                if done and already:
+                    return True
+                if not self._drops():           # still on n? (an on-pad chord)
+                    return done and profile_confirmed(n)
+            if not self.rejoin():
+                return False
+        return False
+
+
 _gip_seq = 0
 _gip_seq_lock = threading.Lock()
 

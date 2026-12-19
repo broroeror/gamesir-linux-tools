@@ -76,11 +76,43 @@ PROFILE_CONFIRM = 2.5      # how long to wait for the pad to report a switched p
 PROFILE_TRIES = 3          # a dropped SET-PROFILE is re-sent this many times in all
 
 
-def _switch_profile(n, gen=None):
+def _switch_profile(n, walk=None):
     """The shared confirmed switch (control.switch_profile), with this module's
     timing. A profile bank only takes reads/writes while that profile is active."""
-    return control.switch_profile(n, gen=gen, tries=PROFILE_TRIES,
-                                  confirm=PROFILE_CONFIRM, settle=PROFILE_SETTLE)
+    return (walk or control.PadWalk()).switch(n, tries=PROFILE_TRIES, confirm=PROFILE_CONFIRM,
+                                              settle=PROFILE_SETTLE)
+
+
+def _read_group(walk, group, n=None, on_count=None, stall=None):
+    """Queue one bank's reads and collect the replies: {(bank, addr): bytes}, short
+    of some when the pad stops answering (`stall` s without a new one, at most
+    READ_TIMEOUT per attempt). Asked again from the start if the pad left USB and came
+    back meanwhile; `n` is the profile those reads need."""
+    for _ in range(walk.REJOINS):
+        control.request_regs(group)
+        deadline = time.time() + READ_TIMEOUT
+        stalled = time.time() + (stall or READ_TIMEOUT)
+        got = -1
+        while True:
+            vals = {(b, a): control.reg_result(b, a) for b, a, _ln in group}
+            have = {k: v for k, v in vals.items() if v is not None}
+            if len(have) != got:
+                got = len(have)
+                stalled = time.time() + (stall or READ_TIMEOUT)
+            if on_count:
+                on_count(got)
+            if got == len(vals):
+                return have
+            if walk.lost():
+                break
+            if time.time() >= min(deadline, stalled):
+                control.drop_pending_reads()    # or they'd hold up later reads
+                return have
+            time.sleep(0.1)
+        if not (walk.rejoin() if n is None else _switch_profile(n, walk)):
+            break
+    control.drop_pending_reads()
+    return {}
 
 
 def _walks_profiles(prof):
@@ -153,7 +185,7 @@ def export_async(path, on_progress=None, on_done=None):
     prof = ctrl.active()
 
     def run():
-        gen = control.generation()
+        walk = control.PadWalk()
         original = state.get('profile') or (prof.profile_banks[0] if prof.profile_banks else 1)
         by_bank = {}
         for b, a, ln in reqs:
@@ -163,28 +195,14 @@ def export_async(path, on_progress=None, on_done=None):
         control.settle_reads()
         captured = {}
 
-        def read_group(group):
-            """Queue one bank's reads and collect them. False when the pad stops
-            answering; what's still queued is dropped so it can't hold up later reads."""
-            control.request_regs(group)
-            deadline = time.time() + READ_TIMEOUT
-            stalled = time.time() + READ_STALL
-            got = -1
-            while True:
-                vals = {(b, a): control.reg_result(b, a) for b, a, _ln in group}
-                have = {k: v for k, v in vals.items() if v is not None}
-                if len(have) != got:
-                    got = len(have)
-                    stalled = time.time() + READ_STALL
-                if on_progress:
-                    on_progress(len(captured) + got, total)
-                if got == len(vals):
-                    captured.update(have)
-                    return True
-                if time.time() >= min(deadline, stalled):
-                    control.drop_pending_reads()
-                    return False
-                time.sleep(0.1)
+        def read_group(group, n=None):
+            """One bank's values into `captured`. False when the pad stops answering."""
+            vals = _read_group(walk, group, n, stall=READ_STALL, on_count=on_progress and (
+                lambda got: on_progress(len(captured) + got, total)))
+            if len(vals) < len(group):
+                return False
+            captured.update(vals)
+            return True
 
         def no_answer():
             return fail(f'The controller stopped answering after {len(captured)}/{total} '
@@ -198,16 +216,16 @@ def export_async(path, on_progress=None, on_done=None):
         # profile's settings under another profile's name, and not say so.
         def fail(msg):
             if _walks_profiles(prof):
-                _switch_profile(original, gen)
+                _switch_profile(original, walk)
             if on_done:
                 on_done(False, msg)
 
         for n in prof.profile_banks:
             if n in by_bank:
-                if not _switch_profile(n, gen):
+                if not _switch_profile(n, walk):
                     return fail(f'The controller didn\'t switch to profile {n}, so nothing '
                                 'was exported. Try Export again.')
-                answered = read_group(by_bank[n])
+                answered = read_group(by_bank[n], n)
                 # still on n? a switch DURING the read (an on-pad chord) would
                 # have the rest of this bank read from another profile
                 if state.get('profile') != n:
@@ -218,19 +236,18 @@ def export_async(path, on_progress=None, on_done=None):
         for bank, group in by_bank.items():
             if bank not in prof.profile_banks and not read_group(group):
                 return no_answer()
-        back = not _walks_profiles(prof) or _switch_profile(original, gen)
 
-        # A pad unplugged during that last switch takes the active profile with
-        # it, and _build fails. Report it: a silent death here would leave the
-        # app waiting for on_done until a restart. Built before the file is
-        # opened, so a failure doesn't empty an earlier backup.
+        # A pad unplugged right now takes the active profile with it, and _build
+        # fails. Report it: a silent death here would leave the app waiting for
+        # on_done until a restart. Built before the file is opened, so a failure
+        # doesn't empty an earlier backup, and before the switch back, where the
+        # pad may leave USB.
         try:
             snapshot = _build(captured)
         except Exception:
-            if on_done:
-                on_done(False, 'The controller disconnected, so nothing was exported. '
-                               'Reconnect it, then try Export again.')
-            return
+            return fail('The controller disconnected, so nothing was exported. '
+                        'Reconnect it, then try Export again.')
+        back = not _walks_profiles(prof) or _switch_profile(original, walk)
         try:
             with open(path, 'w') as fh:
                 json.dump(snapshot, fh, indent=2)
@@ -639,7 +656,7 @@ def apply_backup(data, on_progress=None, on_done=None):
 
     def run():
         style = prof.write_style            # capture once: consistent framing
-        gen = control.generation()          # pin to this device session
+        walk = control.PadWalk()            # pin to this device session
         original = state.get('profile') or (prof.profile_banks[0] if prof.profile_banks else 1)
 
         by_bank = {}
@@ -650,30 +667,22 @@ def apply_backup(data, on_progress=None, on_done=None):
         control.settle_reads()
         confirmed = []
 
-        def verify_group(group):
+        def verify_group(group, n=None):
             """Write + read-back-verify one bank's units (up to MAX_PASSES). Returns
             the units that still couldn't be confirmed. Assumes the right profile is
             already active for a profile bank."""
-            pend = list(group)
+            # the poll rate last: changing it can take the pad off USB (PadWalk)
+            pend = sorted(group, key=lambda u: n is not None and u[1] == prof.POLL_RATE)
             for _pass in range(MAX_PASSES):
                 for bank, addr, byts in pend:
-                    control.write_reg(bank, addr, byts, write_style=style, gen=gen)
-                control.request_regs([(b, a, len(by)) for b, a, by in pend])
-                keys = [(b, a) for b, a, _by in pend]
-                deadline = time.time() + READ_TIMEOUT
-                # a reconnect drops these reads, so there is nothing left to wait for
-                while time.time() < deadline and gen == control.generation():
-                    got = sum(control.reg_result(b, a) is not None for b, a in keys)
-                    if on_progress:
-                        on_progress(min(total, len(confirmed) + got), total)
-                    if got >= len(keys):
-                        break
-                    time.sleep(0.1)
-                else:
-                    control.drop_pending_reads()      # unanswered reads would block the next pass
+                    control.write_reg(bank, addr, byts, write_style=style, gen=walk.gen)
+                done = len(confirmed)
+                vals = _read_group(walk, [(b, a, len(by)) for b, a, by in pend], n,
+                                   on_count=on_progress and (
+                                       lambda got: on_progress(min(total, done + got), total)))
                 still = []
                 for bank, addr, byts in pend:
-                    back = control.reg_result(bank, addr)
+                    back = vals.get((bank, addr))
                     if back is not None and list(back) == byts:
                         confirmed.append((bank, addr, byts))
                     else:
@@ -681,7 +690,7 @@ def apply_backup(data, on_progress=None, on_done=None):
                 pend = still
                 if on_progress:
                     on_progress(len(confirmed), total)
-                if not pend or gen != control.generation():
+                if not pend or walk.lost():
                     break
             return pend
 
@@ -691,8 +700,8 @@ def apply_backup(data, on_progress=None, on_done=None):
         # verifying its bank. One that won't switch is skipped, not written blind.
         for n in prof.profile_banks:
             if n in by_bank:
-                if _switch_profile(n, gen):
-                    pending += verify_group(by_bank[n])
+                if _switch_profile(n, walk):
+                    pending += verify_group(by_bank[n], n)
                 else:
                     unswitched.append(n)
                     pending += by_bank[n]
@@ -701,7 +710,7 @@ def apply_backup(data, on_progress=None, on_done=None):
             if bank not in prof.profile_banks:
                 pending += verify_group(group)
         # leave the controller on whichever profile the user had active.
-        returned = not _walks_profiles(prof) or _switch_profile(original, gen)
+        returned = not _walks_profiles(prof) or _switch_profile(original, walk)
 
         if on_done:
             back = '' if returned else (f' The controller may still be on another '

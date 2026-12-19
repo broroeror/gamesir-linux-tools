@@ -101,6 +101,9 @@ class ControllerProfile:
     # switching (see models/kaleid/protocol.py), so this gates it at
     # control.set_profile() -- the one place in the app that sends it.
     software_profile_switch: bool = True
+    # The pad leaves USB and comes back when its poll rate changes, including on a
+    # switch to a profile with another rate (see control.PadWalk).
+    leaves_usb_on_rate_change: bool = False
 
     # Sub-features of 'cyclone_keyframe' lighting. The Kaleid shares the record
     # format exactly -- its four records ARE the Cyclone's captured factory
@@ -565,6 +568,7 @@ G7_8K = ControllerProfile(
     # was READS of default values, not proof the engine uses them). Decoded from
     # captures 34-49 (2026-07-09). So: dz_wide + 8K addresses + 5-point stick curve.
     VIB_L=_cy.VIB_L, VIB_R=_cy.VIB_R,
+    leaves_usb_on_rate_change=True,
     POLL_RATE=_cy.POLL_RATE,                # same reg (0x002e) as the Cyclone, but
     SHARED_STICK_RESOLUTION=0x0030,         # Royal2 Connect capture: either stick writes 12 - bits
     POLL_RATES=('250 Hz', '500 Hz', '1000 Hz',   # the 8K exposes a much taller
@@ -716,6 +720,7 @@ TARANTULA_PRO_8K = ControllerProfile(
     has_macros=True,                        # 9 programmable buttons, 32 steps each
     has_battery=False,                      # wired-only esports pad; no battery
     macro_max=32,                           # 9-byte header + 32 x 5 = 0xa9 exactly
+    leaves_usb_on_rate_change=True,
     POLL_RATE=_cy.POLL_RATE,                # 0x002e; codes 0..5 (T7: 0=250 2=1000
     POLL_RATES=('250 Hz', '500 Hz', '1000 Hz',   # 4=4000 5=8000 observed; 1/3 by the
                 '2000 Hz', '4000 Hz', '8000 Hz'),  # doubling ladder, as on the 8K).

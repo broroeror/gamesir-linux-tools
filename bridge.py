@@ -224,6 +224,7 @@ class GamesirBridge(QObject):
         self._diagDone.connect(self._on_diag_done)
         self._backup_busy = False
         self._walking = False           # a backup/restore/reset is switching profiles
+        self._walk_began = None         # the session generation it began in
         self._trigger_rumble_session = None
         self._report_timing = report_timing.TimingTest()
         self.pendingChanged.connect(self._on_pending_changed)
@@ -342,7 +343,11 @@ class GamesirBridge(QObject):
         # SE configuration capabilities can change between two units of the
         # same model, so firmware changes must refresh controller bindings too.
         bcd = state.get('usb_bcd') if profiles.active() is profiles.G7_SE else None
-        if state['controller'] != self._controller or bcd != self._controller_bcd:
+        # A walk (export, restore, reset) keeps the pages as they are: on the 8K
+        # the pad leaves USB for a second between profiles (control.PadWalk). On
+        # every model, _backup_done settles what a reconnect meanwhile means.
+        if ((state['controller'] != self._controller or bcd != self._controller_bcd)
+                and not self._walking):
             self._controller = state['controller']
             self._controller_bcd = bcd
             self._apply_profile(profiles.active())
@@ -358,7 +363,7 @@ class GamesirBridge(QObject):
         # reader) rather than `selected` (the DESIRED unit) so the reset lands
         # when the reader actually rebinds -- keying on `selected` reset ~1s too
         # early, racing the still-open previous unit's session.
-        if state['driving'] != self._driving:
+        if state['driving'] != self._driving and not self._walking:
             self._driving = state['driving']
             self._reset_device_caches()
 
@@ -2636,6 +2641,12 @@ class GamesirBridge(QObject):
         if changed or self._l8_loading:
             self._l8_loaded = False
             self._l8_loading = False
+        if self._walk_began != control.generation():
+            if not ok:
+                self._driving = ''      # maybe another pad: _poll_status drops every cache
+            elif self._config_generation == self._walk_began:
+                # the same pad in a new session: the pages still show its values
+                self._config_generation = control.generation()
         self._walking = False
         self._backup_busy = False
         self.backupBusyChanged.emit()
@@ -2646,6 +2657,7 @@ class GamesirBridge(QObject):
         if self._backup_busy or (self._prof is profiles.G7_SE and not self._se_full_view()):
             return
         self._backup_busy = self._walking = True
+        self._walk_began = control.generation()
         self.backupBusyChanged.emit()
         backup.export_async(self._to_path(url),
                             on_progress=lambda d, t: self.backupProgress.emit(d, t),
@@ -2661,6 +2673,7 @@ class GamesirBridge(QObject):
             self.backupStatus.emit(False, str(e))
             return
         self._backup_busy = self._walking = True
+        self._walk_began = control.generation()
         self.backupBusyChanged.emit()
         # apply_backup validates + flattens the restore plan SYNCHRONOUSLY (and
         # raises on a malformed-but-schema-valid file, or one whose writes escape
@@ -3758,31 +3771,32 @@ class GamesirBridge(QObject):
             return
         self._drop_profile_pending()
         self._backup_busy = self._walking = True
+        self._walk_began = control.generation()
         self.backupBusyChanged.emit()
         style = prof.write_style
-        gen = control.generation()
+        walk = control.PadWalk()
         original = control.expected_profile() or banks[0]
         def run():
             try:
                 def stop(why, n):
                     left = (f"profile {n} wasn't" if n == banks[-1]
                             else f"profiles {n}–{banks[-1]} weren't")
-                    if gen != control.generation():
+                    if walk.lost():
                         why = 'The controller disconnected, or another one was selected'
                     else:
-                        control.switch_profile(original, gen=gen)
+                        walk.switch(original)
                     self._backup_done(False, f'{why}, so {left} reset. Try again.')
                 for i, n in enumerate(banks):
                     # confirmed: an unconfirmed switch would write profile n's
                     # defaults into whichever profile is still active
-                    if not control.switch_profile(n, gen=gen):
+                    if not walk.switch(n):
                         return stop(f"The controller didn't switch to profile {n}", n)
                     # the lighting record is shared by every profile: write it once
                     if prof.factory_reset:
                         done = factory.restore_default_profile(n, lighting=(i == 0),
-                                                               write_style=style, gen=gen)
+                                                               write_style=style, gen=walk.gen)
                     else:
-                        done = self._write_generic_defaults(n, style, gen)
+                        done = self._write_generic_defaults(n, style, walk.gen)
                     if not done:
                         return stop(f"Profile {n}'s defaults couldn't all be written", n)
                     # still on n? an on-pad switch mid-write lands elsewhere
@@ -3790,7 +3804,7 @@ class GamesirBridge(QObject):
                         return stop(f'The controller changed profile while profile {n} '
                                     'was being reset', n)
                     self.backupProgress.emit(i + 1, len(banks))
-                back = control.switch_profile(original, gen=gen)
+                back = walk.switch(original)
                 self._backup_done(True, 'Reset all %d profiles to defaults.' % len(banks)
                                   + ('' if back else ' The controller may still be on another '
                                      f'profile; switch it back to profile {original}.'))
