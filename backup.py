@@ -64,6 +64,10 @@ _LED8K_NAMES = {
     led8k.AUTO_ONOFF: 'Auto on/off', led8k.SLEEP_TIMER: 'Sleep timer',
     led8k.DOCK_MODE: 'Dock LED mode', led8k.DOCK_BRIGHT: 'Dock LED brightness',
 }
+# P2..P4 keep their own ring record (see led8k.record_base): same names, prefixed.
+for _p in led8k.PROFILES[1:]:
+    for _a in (led8k.MODE, led8k.BRIGHT) + led8k.HOME_Q:
+        _LED8K_NAMES[led8k.record_base(_p) + _a] = f'P{_p} {_LED8K_NAMES[_a]}'
 
 # How long to wait for every queued read to land before giving up. A full 8K
 # snapshot is now ~480 sequential reads (analog + remaps + motion + macros across
@@ -125,7 +129,7 @@ def _lighting_requests():
             reqs += [(led.LED_BANK, addr, 1) for addr in POWER_ADDRS]
         return reqs
     if style == 'simple_8k':
-        return list(led8k.read_fields())                   # (bank, addr, len)
+        return led8k.all_read_fields()                     # (bank, addr, len)
     return []
 
 
@@ -326,7 +330,7 @@ def _build_lighting(vals):
     if style == 'simple_8k':
         return {'fields': {_LED8K_NAMES.get(addr, f'0x{addr:04x}'):
                            _entry(addr, vals[(led8k.BANK, addr)])
-                           for _b, addr, _ln in led8k.read_fields()}}
+                           for _b, addr, _ln in led8k.all_read_fields()}}
     return {}
 
 

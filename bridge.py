@@ -233,6 +233,7 @@ class GamesirBridge(QObject):
         self._l8 = {}
         self._l8_loaded = False
         self._l8_loading = False
+        self._l8_prof = None        # the profile whose ring record the page shows
 
         # 8K motion (gyro Aim/Tilt), per-profile bank. Loaded once per profile.
         # Edits are STAGED like every other config page (Save / Discard): the
@@ -466,6 +467,7 @@ class GamesirBridge(QObject):
         self._l8 = {}
         self._l8_loaded = False
         self._l8_loading = False
+        self._l8_prof = None
         self.light8kLoaded.emit()
         # 8K motion: force a reload for the newly-bound unit / profile
         self._m = {}
@@ -574,9 +576,10 @@ class GamesirBridge(QObject):
     def _lighting_ui_from_staged(self):
         """Rebuild the lighting page's state from the staged bytes and tell QML."""
         if self._is_8k_lighting():
-            vals = {a: self._staged_light(a) for _b, a, _ln in led8k.read_fields()}
+            prof = self._l8_prof or 1
+            vals = {a: self._staged_light(a) for _b, a, _ln in led8k.read_fields(prof)}
             if all(v is not None for v in vals.values()):
-                self._l8 = self._decode_l8(vals)
+                self._l8 = self._decode_l8(vals, prof)
                 self.light8kLoaded.emit()
             return
         slot = self._led_rec_slot
@@ -613,8 +616,17 @@ class GamesirBridge(QObject):
 
     def _drop_profile_pending(self):
         """Discard staged PROFILE edits (a profile switch, reload or reset), but
-        keep staged lighting: it's global, not part of any profile."""
-        keep = {k: r for k, r in self._pending.items() if r.get('kind') == 'lighting'}
+        keep staged lighting: it's global, not part of any profile -- except the
+        8K's ring records, one per profile (P1..P4 below 0x80): only the record
+        of the profile now edited stays (a reload of the same profile keeps its
+        ring edits; a switch drops the old profile's)."""
+        ring_end, mine = 0, range(0)
+        if self._is_8k_lighting():
+            ring_end = led8k.RECORD_LEN * len(led8k.PROFILES)
+            base = led8k.record_base(state.get('edit_profile') or state.get('profile'))
+            mine = range(base, base + led8k.RECORD_LEN)
+        keep = {k: r for k, r in self._pending.items()
+                if r.get('kind') == 'lighting' and (r['addr'] >= ring_end or r['addr'] in mine)}
         if len(keep) != len(self._pending):
             self._pending = keep
             self.pendingChanged.emit()
@@ -650,12 +662,19 @@ class GamesirBridge(QObject):
         the read-back, so a re-read never clobbers one."""
         if not self._is_8k_lighting() or state['driving'] != state['selected']:
             return
+        # Each profile has its own ring record: re-read when the edited profile
+        # changes, so the page always shows (and edits) the selected profile's.
+        prof = state.get('edit_profile') or state.get('profile')
+        prof = prof if prof in led8k.PROFILES else 1
+        if self._l8_loaded and not self._l8_loading and prof != self._l8_prof:
+            self._l8_loaded = False
         if not self._l8_loaded and not self._l8_loading:
-            control.request_regs(led8k.read_fields())
+            self._l8_prof = prof
+            control.request_regs(led8k.read_fields(prof))
             self._l8_loading = True
         if not self._l8_loading:
             return
-        vals = {a: control.reg_result(b, a) for b, a, _ln in led8k.read_fields()}
+        vals = {a: control.reg_result(b, a) for b, a, _ln in led8k.read_fields(self._l8_prof)}
         if any(v is None for v in vals.values()):
             return                                  # still waiting on replies
         self._l8_loading = False
@@ -665,13 +684,13 @@ class GamesirBridge(QObject):
         self._lighting_ui_from_staged()
 
     @staticmethod
-    def _decode_l8(vals):
-        """The 8K lighting page's state from its bank-0x20 bytes."""
+    def _decode_l8(vals, prof=1):
+        """The 8K lighting page's state from its bank-0x20 bytes (prof's ring record)."""
         return {
-            'mode':        led8k.mode_index(vals[led8k.MODE][0]),
-            'bright':      vals[led8k.BRIGHT][0],
+            'mode':        led8k.mode_index(vals[led8k.mode_addr(prof)][0]),
+            'bright':      vals[led8k.bright_addr(prof)][0],
             # [hue degrees 0..359, saturation 0..100] per quadrant (hue is 16-bit BE)
-            'quads':       [[led8k.quad_hue(vals[a]), vals[a][2]] for a in led8k.HOME_Q],
+            'quads':       [[led8k.quad_hue(vals[a]), vals[a][2]] for a in led8k.home_q(prof)],
             'auto':        bool(vals[led8k.AUTO_ONOFF][0]),
             'sleep':       led8k.sleep_index(vals[led8k.SLEEP_TIMER][0]),
             'dock_mode':   min(vals[led8k.DOCK_MODE][0], 1),
@@ -1989,13 +2008,14 @@ class GamesirBridge(QObject):
     def setLight8kMode(self, idx):
         if 0 <= idx < len(led8k.MODES):
             self._l8['mode'] = idx
-            self._stage8k(led8k.MODE, [led8k.MODES[idx][1]], 'Ring effect', led8k.MODES[idx][0])
+            self._stage8k(led8k.mode_addr(self._l8_prof), [led8k.MODES[idx][1]], 'Ring effect',
+                          led8k.MODES[idx][0])
 
     @Slot(int)
     def setLight8kBrightness(self, v):
         v = max(0, min(100, int(v)))
         self._l8['bright'] = v
-        self._stage8k(led8k.BRIGHT, [v], 'Ring brightness', f'{v}%')
+        self._stage8k(led8k.bright_addr(self._l8_prof), [v], 'Ring brightness', f'{v}%')
 
     @Slot(int, int, int)
     def setLight8kQuadColor(self, i, hue, sat):
@@ -2021,7 +2041,7 @@ class GamesirBridge(QObject):
         self._l8['quads'] = q
         block = led8k.quad_block(hue, sat)
         for i in idxs:
-            self._stage8k(led8k.HOME_Q[i], block, f'Home ring quadrant {i + 1}',
+            self._stage8k(led8k.home_q(self._l8_prof)[i], block, f'Home ring quadrant {i + 1}',
                           f'hue {hue}°, saturation {sat}%')
 
     @Slot(bool)
@@ -2498,9 +2518,17 @@ class GamesirBridge(QObject):
         if not self._is_8k_lighting() and not self._prof.factory_reset:
             return              # no captured baseline for this model; the
                                 # Cyclone's bytes are a different unit's state
+        if self._backup_busy:
+            return              # a Save, restore or reset-all walk owns the pad
         # A confirmed, immediate action (like Reset profile): staged lighting
         # edits would be written over the defaults on the next Save, so drop them.
+        # On the 8K only the restored record's: the global settings and the other
+        # profiles' rings aren't touched by the restore.
         light = [k for k in self._pending if isinstance(k, tuple) and k[:1] == ('light',)]
+        if self._is_8k_lighting():
+            lo = led8k.record_base(self._l8_prof or 1) + led8k.FACTORY_START
+            hi = lo + len(led8k.FACTORY_DATA)       # what the restore writes (not mode/brightness)
+            light = [k for k in light if lo <= self._pending[k]['addr'] < hi]
         if light:
             for k in light:
                 del self._pending[k]
@@ -2508,10 +2536,13 @@ class GamesirBridge(QObject):
         if self._is_8k_lighting():
             style = self._prof.write_style
             gen = control.generation()
+            prof = self._l8_prof or 1       # the record the page shows
             def run():
-                control.write_reg(led8k.BANK, led8k.FACTORY_START,
-                                  list(led8k.FACTORY_DATA),
-                                  write_style=style, gen=gen)
+                if not control.write_reg(led8k.BANK, led8k.record_base(prof) + led8k.FACTORY_START,
+                                         list(led8k.FACTORY_DATA),
+                                         write_style=style, gen=gen):
+                    self._set_apply_status('⚠ Restore lighting wasn\'t written — the controller '
+                                           'is docked, asleep or was switched; try again')
                 self._l8_loaded = False     # re-read so the page shows the defaults
             threading.Thread(target=run, daemon=True).start()
             return

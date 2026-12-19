@@ -65,12 +65,50 @@ def quad_hue(block):
     return ((block[0] << 8) | block[1]) if len(block) >= 2 else 0
 
 
-def read_fields():
-    """(bank, addr, length) reads that populate the whole lighting/device view."""
-    return ([(BANK, MODE, 1), (BANK, BRIGHT, 1)]
-            + [(BANK, a, QUAD_LEN) for a in HOME_Q]
+# Per-profile lighting (measured on an Aimlabs 10c6, fw 1.39): bank 0x20 holds
+# one RECORD_LEN-byte lighting record per profile -- P1 at 0x0000, P2 at 0x0020,
+# P3 at 0x0040, P4 at 0x0060 -- and the ring shows the ACTIVE profile's record.
+# MODE / BRIGHT / HOME_Q above are P1's. AUTO_ONOFF..DOCK_BRIGHT stay global.
+RECORD_LEN = 0x20
+PROFILES = (1, 2, 3, 4)
+
+
+def record_base(profile):
+    """Start of `profile`'s lighting record (anything outside 1..4 reads as P1)."""
+    p = int(profile) if profile in PROFILES else 1
+    return (p - 1) * RECORD_LEN
+
+
+def mode_addr(profile):
+    return record_base(profile) + MODE
+
+
+def bright_addr(profile):
+    return record_base(profile) + BRIGHT
+
+
+def home_q(profile):
+    return tuple(record_base(profile) + a for a in HOME_Q)
+
+
+def read_fields(profile=1):
+    """(bank, addr, length) reads that populate the lighting/device view of
+    `profile` (its ring record plus the global device settings)."""
+    return ([(BANK, mode_addr(profile), 1), (BANK, bright_addr(profile), 1)]
+            + [(BANK, a, QUAD_LEN) for a in home_q(profile)]
             + [(BANK, AUTO_ONOFF, 1), (BANK, SLEEP_TIMER, 1),
                (BANK, DOCK_MODE, 1), (BANK, DOCK_BRIGHT, 1)])
+
+
+def all_read_fields():
+    """Every profile's ring record plus the global settings, once each (backup)."""
+    seen, out = set(), []
+    for p in PROFILES:
+        for f in read_fields(p):
+            if f not in seen:
+                seen.add(f)
+                out.append(f)
+    return out
 
 
 # An unlisted value (another mode code, a firmware's own sleep time) maps to -1,
