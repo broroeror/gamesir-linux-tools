@@ -1053,6 +1053,20 @@ class GamesirBridge(QObject):
         return any(c.get(k) == 0 for k in
                    ('st_dz_max', 'rs_dz_max', 'lt_dz_max', 'rt_dz_max'))
 
+    def _decode_curve(self, key, blk):
+        """A stored curve block -> {'type', 'intensity', 'points'} (config load
+        and the post-Save fold share this, so both read the 8K's 5-point form)."""
+        p = self._prof
+        npts = p.curve_npts(key)
+        if p.curve_padded(key):          # [type,int,0,0, pts] (3-point)
+            pts = cfg.curve_points(blk)
+        else:                            # [type,int, pts] (5-point, no padding)
+            pts = ([(blk[2 + 2 * i], blk[3 + 2 * i]) for i in range(npts)]
+                   if len(blk) >= 2 + 2 * npts else cfg.curve_points(blk))
+        return {'type': cfg.curve_index(blk[0]),
+                'intensity': blk[1] if len(blk) > 1 else 100,
+                'points': [list(pt) for pt in pts]}
+
     def _build_config(self, vals):
         # Only emit fields the model actually has. A field the profile lacks has
         # a None address (so it's absent from `vals` / read_fields), and a model
@@ -1062,16 +1076,7 @@ class GamesirBridge(QObject):
         p = self._prof
         g = lambda a: vals[a][0]
         def curve(key, addr):
-            blk = vals[addr]
-            npts = p.curve_npts(key)
-            if p.curve_padded(key):          # [type,int,0,0, pts] (3-point)
-                pts = cfg.curve_points(blk)
-            else:                            # [type,int, pts] (5-point, no padding)
-                pts = ([(blk[2 + 2 * i], blk[3 + 2 * i]) for i in range(npts)]
-                       if len(blk) >= 2 + 2 * npts else cfg.curve_points(blk))
-            return {'type': cfg.curve_index(blk[0]),
-                    'intensity': blk[1] if len(blk) > 1 else 100,
-                    'points': [list(pt) for pt in pts]}
+            return self._decode_curve(key, vals[addr])
         out = {}
         resolution = vals.get(p.SHARED_STICK_RESOLUTION)
         if resolution and resolution[0] in range(5):
@@ -1094,7 +1099,8 @@ class GamesirBridge(QObject):
                 rates = set(self._se_rates.values())
                 out['poll'] = next(iter(rates)) if len(rates) == 1 else -1
         elif p.POLL_RATE is not None:
-            out['poll'] = min(g(p.POLL_RATE), len(p.POLL_RATES) - 1)
+            raw = g(p.POLL_RATE)        # a code this profile doesn't list is unknown, not the top rate
+            out['poll'] = raw if raw < len(p.POLL_RATES) else -1
         for key, (addr, _lbl) in self._scalars.items():
             b = vals[addr]
             if p.dz_wide and key in _WIDE_SCALAR_KEYS and len(b) >= 2:
@@ -2852,6 +2858,13 @@ class GamesirBridge(QObject):
         name, data = cfg.HAIR_MODES[index]
         if self._prof in (profiles.G7_PRO, profiles.G7_SE):
             data = [data[0]]                 # mode byte only on the G7 family
+        if len(data) >= 3:
+            # the preset block sets both thresholds: threshold edits staged before
+            # it would otherwise be written after it (their dict slot is older)
+            a = self._hair_addr[side]
+            for k in [k for k, r in self._pending.items() if r.get('addr') in (a + 1, a + 2)
+                      and not (isinstance(k, tuple) and k[:1] == ('light',))]:
+                del self._pending[k]
         self._queue(self._hair_addr[side], list(data), side.upper() + ' hair-trigger', name)
 
     @Slot(str, int)
@@ -2920,6 +2933,13 @@ class GamesirBridge(QObject):
                         'Poll rate' if g7se.RATE_PER_PROFILE else 'Poll rate (all profiles)',
                         g7se.POLL_RATES[index], key=key, kind='se_rate')
             self._pending[key]['generation'] = control.generation()
+            return
+        if index == self._config.get('poll'):
+            # the pad's own rate: nothing to write (on the 8K / Tarantula a
+            # poll-rate write re-enumerates the pad), and it cancels an edit
+            bank = self._prof.profile_bank(state.get('edit_profile') or state.get('profile'))
+            if self._pending.pop((bank, self._prof.POLL_RATE), None) is not None:
+                self.pendingChanged.emit()
             return
         self._queue(self._prof.POLL_RATE, [index], 'Poll rate', self._prof.POLL_RATES[index])
 
@@ -3160,11 +3180,14 @@ class GamesirBridge(QObject):
         editor doesn't re-seed a stale value after Save (the 'second edit reverts
         the first' bug: the device was correct, but our cache wasn't)."""
         if addr in self._addr_to_scalar:
-            self._config[self._addr_to_scalar[addr]] = data[0]
+            key = self._addr_to_scalar[addr]
+            if self._prof.dz_wide and key in _WIDE_SCALAR_KEYS and len(data) >= 2:
+                self._config[key] = round(((data[0] << 8) | data[1]) / 10.0, 1)   # as on load
+            else:
+                self._config[key] = data[0]
         elif addr in self._addr_to_curve:
-            self._config[self._addr_to_curve[addr] + '_curve'] = {
-                'type': cfg.curve_index(data[0]),
-                'points': [list(p) for p in cfg.curve_points(data)]}
+            key = self._addr_to_curve[addr]
+            self._config[key + '_curve'] = self._decode_curve(key, data)
         elif addr in self._addr_to_traj:
             self._config[self._addr_to_traj[addr] + '_traj'] = cfg.enum_index(data[0], cfg.TRAJ)
         elif addr in self._addr_to_hair:
@@ -3475,7 +3498,9 @@ class GamesirBridge(QObject):
                             out[a] = list(raw)
                 time.sleep(0.04)
             if len(out) < len(parts):
-                raise OSError(f'no register reply at 0x{addr:04x}')
+                # nothing is written; a docked or sleeping pad answers no reads
+                raise OSError(f'no register reply at 0x{addr:04x} -- is the controller in its '
+                              'dock or asleep? Take it out, wake it and Save again')
             raw = [b for _b, a, ln in parts for b in out[a][:ln]]
             if prof is profiles.G7_SE:
                 g7se.settings_write(1, bank, addr, raw)   # refuses a record it can't decode
