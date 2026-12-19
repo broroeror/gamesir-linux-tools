@@ -5,10 +5,10 @@ and Logitech mice — newest first. This is the
 curated, user-facing summary; the complete history is in git. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com).
 
-## [Unreleased]
+## [0.9.1] — 2026-12-19
 
 ### Added
-- **Pattern backgrounds.** Settings → Appearance has 13 patterns to put behind the
+- **Pattern backgrounds.** Settings → Look has 13 patterns to put behind the
   app: tie-dye, shattered, woodland and digital camo, topographic lines, liquid
   marble, aurora, low poly, honeycomb, paint splatter, synthwave, Damascus steel
   and retro waves. Each has four colors you pick yourself (or **Match theme**), a
@@ -16,7 +16,8 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   include the pattern. Patterns need graphics acceleration.
 - **Game profiles (Linux).** The new gamepad button in the top bar switches
   the controller and the G502 X to a profile you choose while a game runs, and
-  back when it closes, or to a default profile you pick for when no game runs. Pick games from your Steam library (native and Proton) or from running
+  back when it closes, or to a default profile you pick for when no game runs.
+  Pick games from your Steam library (native and Proton) or from running
   programs. Switching by hand mid-game is respected. Works for controllers that
   can switch profiles from the computer (Cyclone 2, G7 Pro 8K PC, Tarantula 8K);
   Deadband has to be running, in the window or the tray. Off by default.
@@ -41,7 +42,10 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   setting (theme colours, background, language, controller names) is repaired
   instead of breaking the window, and anything still missing from very old
   versions is carried over. Settings from newer versions are left alone. By
-  [@mrnutss12](https://github.com/mrnutss12) (#101).
+  [@mrnutss12](https://github.com/mrnutss12) (#101), who also made the
+  Ukrainian pattern names clearer.
+- **The project moved to [github.com/broroeror/deadband](https://github.com/broroeror/deadband).**
+  Old links, clones and bookmarks redirect on their own.
 
 ## [0.9.0] — 2026-12-17
 
