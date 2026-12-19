@@ -13,7 +13,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from PySide6.QtCore import QCoreApplication, QSettings
 from PySide6.QtGui import QGuiApplication
 
+import controller_profile as profiles
 import game_profiles as gp
+from gs_state import state
 
 _SETTINGS_DIR = tempfile.TemporaryDirectory()
 
@@ -289,6 +291,76 @@ class GameProfilesObject(unittest.TestCase):
         self.assertEqual(self.mouse.activeProfile, 5)
         g.setEnabled(False)
         self.assertEqual(self.mouse.activeProfile, 2)
+
+
+class FakePad:
+    """The bridge's side of an 8K. Docked or asleep it stays connected and shows
+    its last profile, but a switch command does nothing."""
+    def __init__(self, active=1):
+        self.connected = self.modeOk = True
+        self.docked = False
+        self.activeProfile, self.sent = active, []
+
+    def dock(self, docked):
+        self.docked = docked
+        state['selected'] = 'pad'
+        state['controllers'] = [{'id': 'pad', 'pid': 0x0575 if docked else 0x10c6}]
+
+    def sleep(self, asleep):
+        self.modeOk = not asleep
+
+    def setProfile(self, n):
+        self.sent.append(n)
+        if self.modeOk and not self.docked:
+            self.activeProfile = n
+
+
+@unittest.skipUnless(sys.platform.startswith('linux'), 'Linux only')
+class ControllerAway(unittest.TestCase):
+    def setUp(self):
+        QSettings().clear()
+        before = profiles.active()
+        profiles.set_active(profiles.G7_8K)
+        self.addCleanup(profiles.set_active, before)
+        saved = {k: state[k] for k in ('selected', 'controllers')}
+        self.addCleanup(state.update, saved)
+        self.scanner, self.pad = FakeScanner(), FakePad()
+        self.pad.dock(False)
+        self.g = gp.GameProfiles(self.pad, None, scanner=self.scanner)
+        self.g.addProgram('game')
+        self.g.setDeviceProfile('exe:game', 'controller', 2)
+        self.g.setEnabled(True)
+
+    def ticks(self, running, n=gp.MAX_TRIES + 2):
+        self.scanner.running = {'exe:game': 1} if running else {}
+        for _ in range(n):
+            self.g.tick()
+
+    def test_game_starts_while_the_pad_is_away(self):
+        for away in (self.pad.dock, self.pad.sleep):
+            with self.subTest(away.__name__):
+                away(True)
+                self.ticks(True)
+                self.assertEqual(self.pad.sent, [])
+                away(False)
+                self.ticks(True)
+                self.assertEqual(self.pad.activeProfile, 2)
+                self.ticks(False)
+                self.assertEqual(self.pad.activeProfile, 1)
+                self.pad.sent.clear()
+
+    def test_game_closes_while_the_pad_is_docked(self):
+        self.ticks(True)
+        self.pad.dock(True)
+        self.ticks(False)
+        self.pad.dock(False)
+        self.ticks(False)
+        self.assertEqual(self.pad.activeProfile, 1)
+
+    def test_docked_pad_still_counts_as_switchable(self):
+        self.pad.dock(True)
+        self.g._check_devices()
+        self.assertTrue(self.g.controllerSwitchable)
 
 
 if __name__ == '__main__':
