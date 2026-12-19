@@ -1280,13 +1280,25 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>Nenhum jogo ainda. Adicione um e escolha um perfil para cada dispositivo.</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+18"/>
+        <source>When no game is running</source>
+        <translation>Quando nenhum jogo está rodando</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+7"/>
+        <source>Back to previous</source>
+        <translation>Voltar ao anterior</translation>
+    </message>
+    <message>
+        <location line="+37"/>
         <location filename="../qml/App/MouseMacrosPage.qml" line="+23"/>
         <source>Remove</source>
         <translation>Remover</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-45"/>
+        <location line="+55"/>
         <source>Controller</source>
         <translation>Controle</translation>
     </message>
@@ -1441,7 +1453,7 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>Salvar</translation>
     </message>
     <message>
-        <location filename="../qml/App/GameProfilesSection.qml" line="-250"/>
+        <location filename="../qml/App/GameProfilesSection.qml" line="-288"/>
         <location line="+10"/>
         <location filename="../qml/App/ProfileBar.qml" line="+48"/>
         <source>Profile %1</source>
@@ -1678,7 +1690,8 @@ Use Configurar controle acima para editar ou atualizar as configurações.</tran
         <translation>Teclado numérico</translation>
     </message>
     <message>
-        <location filename="../qml/App/GameProfilesSection.qml" line="+106"/>
+        <location filename="../qml/App/GameProfilesSection.qml" line="+89"/>
+        <location line="+55"/>
         <location filename="../qml/App/TargetPicker.qml" line="+0"/>
         <source>Mouse</source>
         <translation>Mouse</translation>

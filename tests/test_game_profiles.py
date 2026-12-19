@@ -161,6 +161,25 @@ class DeviceSlotLogic(unittest.TestCase):
         s.stop(); s.tick()
         self.assertEqual(dev.profile, 1)
 
+    def test_a_default_replaces_the_previous_profile_afterwards(self):
+        dev = FakeDevice(1); s = self.slot(dev)
+        s.start(3); s.tick()
+        s.stop(2); s.tick()
+        self.assertEqual(dev.profile, 2)
+
+    def test_a_default_leaves_a_device_the_game_never_touched(self):
+        dev = FakeDevice(1); s = self.slot(dev)
+        s.start(0); s.tick()
+        s.stop(2); s.tick()
+        self.assertEqual(dev.sent, [])
+
+    def test_a_default_still_respects_a_hand_switch(self):
+        dev = FakeDevice(1); s = self.slot(dev)
+        s.start(3); s.tick(); s.tick()
+        dev.profile = 4
+        s.stop(2); s.tick()
+        self.assertEqual(dev.profile, 4)
+
     def test_second_game_with_dont_change_puts_the_original_back(self):
         dev = FakeDevice(1); s = self.slot(dev)
         s.start(3); s.tick()
@@ -227,6 +246,22 @@ class GameProfilesObject(unittest.TestCase):
         g.tick()
         self.assertEqual(self.mouse.activeProfile, 2)
         self.assertEqual(g.activeGame, '')
+
+    def test_mouse_goes_to_the_default_after_the_game(self):
+        if not sys.platform.startswith('linux'):
+            self.skipTest('Linux only')
+        g = self.make()
+        g.addSteamGame('5', 'Game'); g.setDeviceProfile('steam:5', 'mouse', 4)
+        g.setDefaultProfile('mouse', 1)
+        self.assertEqual(g.defaults, {'controller': 0, 'mouse': 1})
+        g.setEnabled(True)
+        self.scanner.running = {'steam:5': 1}; g.tick()
+        self.scanner.running = {}; g.tick()
+        self.assertEqual(self.mouse.activeProfile, 1)
+
+    def test_broken_default_reads_as_back_to_previous(self):
+        QSettings().setValue(gp.DEFAULT_KEY, '{"controller": "x", "mouse": -3}')
+        self.assertEqual(self.make().defaults, {'controller': 0, 'mouse': 0})
 
     def test_rules_are_stored_and_deduplicated(self):
         g = self.make()

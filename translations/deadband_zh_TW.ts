@@ -1280,13 +1280,25 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>還沒有遊戲。新增一個遊戲，然後為每個裝置選擇設定檔。</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+18"/>
+        <source>When no game is running</source>
+        <translation>沒有遊戲執行時</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+7"/>
+        <source>Back to previous</source>
+        <translation>恢復先前的</translation>
+    </message>
+    <message>
+        <location line="+37"/>
         <location filename="../qml/App/MouseMacrosPage.qml" line="+23"/>
         <source>Remove</source>
         <translation>移除</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-45"/>
+        <location line="+55"/>
         <source>Controller</source>
         <translation>控制器</translation>
     </message>
@@ -1441,7 +1453,7 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>儲存</translation>
     </message>
     <message>
-        <location filename="../qml/App/GameProfilesSection.qml" line="-250"/>
+        <location filename="../qml/App/GameProfilesSection.qml" line="-288"/>
         <location line="+10"/>
         <location filename="../qml/App/ProfileBar.qml" line="+48"/>
         <source>Profile %1</source>
@@ -1678,7 +1690,8 @@ Use Configure controller above to edit or refresh settings.</source>
         <translation>數字鍵盤</translation>
     </message>
     <message>
-        <location filename="../qml/App/GameProfilesSection.qml" line="+106"/>
+        <location filename="../qml/App/GameProfilesSection.qml" line="+89"/>
+        <location line="+55"/>
         <location filename="../qml/App/TargetPicker.qml" line="+0"/>
         <source>Mouse</source>
         <translation>滑鼠</translation>

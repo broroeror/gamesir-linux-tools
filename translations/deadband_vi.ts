@@ -1280,13 +1280,25 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Chưa có trò chơi nào. Hãy thêm một trò chơi, rồi chọn cấu hình cho từng thiết bị.</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+18"/>
+        <source>When no game is running</source>
+        <translation>Khi không có trò chơi nào chạy</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+7"/>
+        <source>Back to previous</source>
+        <translation>Trở về cấu hình trước</translation>
+    </message>
+    <message>
+        <location line="+37"/>
         <location filename="../qml/App/MouseMacrosPage.qml" line="+23"/>
         <source>Remove</source>
         <translation>Xóa</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-45"/>
+        <location line="+55"/>
         <source>Controller</source>
         <translation>Tay cầm</translation>
     </message>
@@ -1441,7 +1453,7 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Lưu</translation>
     </message>
     <message>
-        <location filename="../qml/App/GameProfilesSection.qml" line="-250"/>
+        <location filename="../qml/App/GameProfilesSection.qml" line="-288"/>
         <location line="+10"/>
         <location filename="../qml/App/ProfileBar.qml" line="+48"/>
         <source>Profile %1</source>
@@ -1678,7 +1690,8 @@ Dùng Cấu hình tay cầm ở trên để sửa hoặc làm mới cài đặt.
         <translation>Bàn phím số</translation>
     </message>
     <message>
-        <location filename="../qml/App/GameProfilesSection.qml" line="+106"/>
+        <location filename="../qml/App/GameProfilesSection.qml" line="+89"/>
+        <location line="+55"/>
         <location filename="../qml/App/TargetPicker.qml" line="+0"/>
         <source>Mouse</source>
         <translation>Chuột</translation>

@@ -1280,13 +1280,25 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Aucun jeu pour l’instant. Ajoutez-en un, puis choisissez un profil pour chaque appareil.</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+18"/>
+        <source>When no game is running</source>
+        <translation>Quand aucun jeu ne tourne</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+7"/>
+        <source>Back to previous</source>
+        <translation>Revenir au précédent</translation>
+    </message>
+    <message>
+        <location line="+37"/>
         <location filename="../qml/App/MouseMacrosPage.qml" line="+23"/>
         <source>Remove</source>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-45"/>
+        <location line="+55"/>
         <source>Controller</source>
         <translation>Manette</translation>
     </message>
@@ -1441,7 +1453,7 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Enregistrer</translation>
     </message>
     <message>
-        <location filename="../qml/App/GameProfilesSection.qml" line="-250"/>
+        <location filename="../qml/App/GameProfilesSection.qml" line="-288"/>
         <location line="+10"/>
         <location filename="../qml/App/ProfileBar.qml" line="+48"/>
         <source>Profile %1</source>
@@ -1678,7 +1690,8 @@ Utilisez Configurer la manette en haut pour modifier ou actualiser les réglages
         <translation>Pavé numérique</translation>
     </message>
     <message>
-        <location filename="../qml/App/GameProfilesSection.qml" line="+106"/>
+        <location filename="../qml/App/GameProfilesSection.qml" line="+89"/>
+        <location line="+55"/>
         <location filename="../qml/App/TargetPicker.qml" line="+0"/>
         <source>Mouse</source>
         <translation>Souris</translation>

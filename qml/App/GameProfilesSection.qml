@@ -14,13 +14,13 @@ Column {
         ? mouse.profiles.filter(function (p) { return p.enabled !== false }) : []
     readonly property int padProfiles: bridge.profileCount > 0 ? bridge.profileCount : 4
 
-    function padModel() {
-        var m = [qsTranslate("UI", "Don't change")]
+    function padModel(first) {
+        var m = [first || qsTranslate("UI", "Don't change")]
         for (var i = 1; i <= padProfiles; i++) m.push(qsTranslate("UI", "Profile %1").arg(i))
         return m
     }
-    function mouseModel(selected) {
-        var m = [qsTranslate("UI", "Don't change")]
+    function mouseModel(selected, first) {
+        var m = [first || qsTranslate("UI", "Don't change")]
         var found = false
         for (var i = 0; i < mouseProfiles.length; i++) {
             m.push(mouseProfiles[i].label)
@@ -85,6 +85,44 @@ Column {
             width: parent.width; wrapMode: Text.WordWrap
             text: qsTranslate("UI", "No games yet. Add one, then choose a profile for each device.")
             color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+        }
+
+        // What the devices go to once no game is running
+        Rectangle {
+            objectName: "gameDefaults"
+            width: root.width
+            height: defCol.implicitHeight + 20
+            radius: 8; color: Theme.card
+            border.color: Theme.cardBorder; border.width: 1
+            Column {
+                id: defCol
+                x: 10; y: 10; width: parent.width - 20
+                spacing: 8
+                Text {
+                    width: parent.width; height: 20; verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                    text: qsTranslate("UI", "When no game is running")
+                    color: Theme.textDim; font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontM; font.weight: Font.DemiBold
+                }
+                Flow {
+                    width: parent.width; spacing: 8
+                    DropdownButton {
+                        label: qsTranslate("UI", "Controller")
+                        model: root.padModel(qsTranslate("UI", "Back to previous"))
+                        currentIndex: Math.min(gameProfiles.defaults.controller || 0, root.padProfiles)
+                        onActivated: index => gameProfiles.setDefaultProfile("controller", index)
+                    }
+                    DropdownButton {
+                        visible: root.mouseProfiles.length > 0 || (gameProfiles.defaults.mouse || 0) > 0
+                        label: qsTranslate("UI", "Mouse")
+                        model: root.mouseModel(gameProfiles.defaults.mouse || 0, qsTranslate("UI", "Back to previous"))
+                        currentIndex: root.mouseIndex(gameProfiles.defaults.mouse || 0)
+                        onActivated: index => gameProfiles.setDefaultProfile(
+                            "mouse", root.mouseSector(index, gameProfiles.defaults.mouse || 0))
+                    }
+                }
+            }
         }
 
         Repeater {

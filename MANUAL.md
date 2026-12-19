@@ -173,8 +173,10 @@ program name, like `eldenring.exe`. Then choose the **Controller** and **Mouse**
 profile that game should use, or **Don't change**.
 
 While that game runs, Deadband switches each device to its profile, and switches
-it back to the one it was on when the game closes. If you change profiles by hand
-during the game, Deadband leaves your choice alone. A device you turn on after the
+it back to the one it was on when the game closes. **When no game is running**,
+at the top of the panel, can pick a fixed profile to go to instead (**Back to
+previous** keeps the old one). If you change profiles by hand during the game,
+Deadband leaves your choice alone. A device you turn on after the
 game started is switched as it connects. Deadband recognises a game by its
 running processes, checked every 3 seconds, so switching to another window
 doesn't change anything.

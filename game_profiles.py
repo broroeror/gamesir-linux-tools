@@ -30,6 +30,7 @@ from PySide6.QtCore import QObject, Property, QSettings, QTimer, Signal, Slot
 
 ENABLED_KEY = 'gameProfiles/enabled'
 RULES_KEY = 'gameProfiles/rules'
+DEFAULT_KEY = 'gameProfiles/default'   # JSON {'controller': n, 'mouse': sector}; 0 = back to previous
 TICK_MS = 3000
 MAX_TRIES = 4           # switch commands per device per game before giving up
 
@@ -192,10 +193,11 @@ class DeviceSlot:
         else:
             self.mode = 'idle'
 
-    def stop(self):
-        """No game is running any more."""
+    def stop(self, default=0):
+        """No game is running any more. A device we switched goes to `default`
+        if one is set, else back to the profile it was on before."""
         if self.applied is not None:
-            self.goal, self.mode, self.tries = self.prev, 'restoring', 0
+            self.goal, self.mode, self.tries = (default or self.prev), 'restoring', 0
         else:
             self.mode, self.prev = 'idle', None
 
@@ -326,6 +328,29 @@ class GameProfiles(QObject):
         QSettings().setValue(RULES_KEY, json.dumps(rules))
         self.changed.emit()
 
+    def _default(self):
+        try:
+            d = json.loads(QSettings().value(DEFAULT_KEY, '{}', str) or '{}')
+        except (ValueError, TypeError):
+            d = {}
+        d = d if isinstance(d, dict) else {}
+        return {k: max(0, int(d.get(k) or 0)) if str(d.get(k) or 0).isdigit() else 0
+                for k in ('controller', 'mouse')}
+
+    @Property('QVariantMap', notify=changed)
+    def defaults(self):
+        """Profiles to use when no game is running (0 = back to previous)."""
+        return self._default()
+
+    @Slot(str, int)
+    def setDefaultProfile(self, device, value):
+        if device not in ('controller', 'mouse'):
+            return
+        d = self._default()
+        d[device] = max(0, int(value))
+        QSettings().setValue(DEFAULT_KEY, json.dumps(d))
+        self.changed.emit()
+
     @Property('QVariantList', notify=changed)
     def rules(self):
         return [{'key': r['key'], 'name': str(r.get('name') or r['key'].split(':', 1)[1]),
@@ -419,8 +444,9 @@ class GameProfiles(QObject):
             self._controller.start(int(rule.get('controller') or 0))
             self._mouse_slot.start(int(rule.get('mouse') or 0))
         else:
-            self._controller.stop()
-            self._mouse_slot.stop()
+            d = self._default()
+            self._controller.stop(d['controller'])
+            self._mouse_slot.stop(d['mouse'])
         self.changed.emit()
 
     @Slot()
