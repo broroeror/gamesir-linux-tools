@@ -38,6 +38,9 @@ Window {
 
     property int currentTab: 0
     property bool settingsOpen: false
+    property int settingsTab: 0          // Settings sidebar: General / Look / Devices / Help
+    property bool gamesOpen: false       // the Game profiles panel (top-bar gamepad button)
+    readonly property bool hasGameProfiles: typeof gameProfiles !== "undefined" && gameProfiles.available
     // Which device the app drives: the controller shell or the G502 X mouse. The
     // device picker flips this, which swaps the nav tabs + content below.
     property string activeDevice: "controller"       // "controller" | "mouse"
@@ -366,7 +369,7 @@ Window {
             RowLayout {
                 anchors.fill: parent
                 anchors.leftMargin: 20
-                anchors.rightMargin: 68     // reserve space for the pinned gear (right)
+                anchors.rightMargin: win.hasGameProfiles ? 108 : 68   // reserve space for the pinned games + gear buttons (right)
                 // NOTE: do NOT clip this row to stop overflow reaching the gear --
                 // HelpIcon's bubble is a plain child drawn BELOW the 58px bar (not a
                 // Popup), so clipping here cuts the mouse-mode tooltip in half. The
@@ -535,7 +538,7 @@ Window {
                         parent: resetBtn
                         visible: resetHover.hovered
                         delay: 400
-                        text: qsTranslate("UI", "Resets only the current profile (P%1) to defaults.\nReset all %2 in Settings → Backup & Restore.").arg(bridge.profile).arg(bridge.profileCount)
+                        text: qsTranslate("UI", "Resets only the current profile (P%1) to defaults.\nReset all %2 in Settings → Devices → Backup & Restore.").arg(bridge.profile).arg(bridge.profileCount)
                     }
                 }
 
@@ -613,7 +616,32 @@ Window {
             // so a tight/overflowing bar can never push it off-screen (the StatusPill
             // to its left clips behind it instead). Declared after the RowLayout so
             // it draws on top; the RowLayout's rightMargin reserves its space.
+            // Game profiles — pinned left of the gear, same treatment.
             Rectangle {
+                objectName: "gamesButton"
+                visible: win.hasGameProfiles
+                anchors.right: gearBtn.left; anchors.rightMargin: 6
+                anchors.verticalCenter: parent.verticalCenter
+                width: 34; height: 34; radius: 8
+                color: win.gamesOpen ? Theme.accent
+                                     : (gamesHov.hovered ? Theme.cardHover : "transparent")
+                Behavior on color { ColorAnimation { duration: 120 } }
+                Image {
+                    anchors.centerIn: parent
+                    width: 22; height: 15; smooth: true; mipmap: true
+                    fillMode: Image.PreserveAspectFit
+                    // the glyph comes white and dark; pick whichever shows on this button
+                    readonly property bool wantDark: win.gamesOpen ? Theme.accentIsLight
+                                                                   : Theme._lum(Theme.text) < 0.5
+                    source: assetsDir + (wantDark ? "glyph-pad-dark.png" : "glyph-pad.png")
+                    opacity: win.gamesOpen ? 1 : (gamesHov.hovered ? 0.9 : 0.6)
+                }
+                HoverHandler { id: gamesHov }
+                TapHandler { onTapped: { win.settingsOpen = false; win.gamesOpen = !win.gamesOpen } }
+            }
+
+            Rectangle {
+                id: gearBtn
                 anchors.right: parent.right; anchors.rightMargin: 20
                 anchors.verticalCenter: parent.verticalCenter
                 width: 34; height: 34; radius: 8
@@ -625,7 +653,7 @@ Window {
                     color: win.settingsOpen ? "white" : Theme.textDim
                 }
                 HoverHandler { id: gearHov }
-                TapHandler { onTapped: win.settingsOpen = !win.settingsOpen }
+                TapHandler { onTapped: { win.gamesOpen = false; win.settingsOpen = !win.settingsOpen } }
             }
         }
 
@@ -987,6 +1015,63 @@ Window {
         }
     }
 
+    // -------------------------------------------------- game profiles overlay
+    Rectangle {
+        anchors.fill: parent
+        visible: win.gamesOpen
+        color: Qt.rgba(0, 0, 0, 0.55)
+        MouseArea { anchors.fill: parent; onClicked: win.gamesOpen = false }
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: Math.min(600, win.width - 40)
+            height: Math.min(Math.round(win.height * 0.86), gamesBody.implicitHeight + 110)
+            radius: Theme.radius
+            color: Theme.card
+            border.color: Theme.cardBorder; border.width: 1
+            MouseArea { anchors.fill: parent }   // swallow clicks so they don't close
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 20
+                spacing: 12
+                Item {
+                    Layout.fillWidth: true; implicitHeight: 26
+                    Text {
+                        anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
+                        text: qsTranslate("UI", "Game profiles"); color: Theme.text
+                        font.family: Theme.fontFamily; font.pixelSize: Theme.fontL
+                        font.weight: Font.DemiBold
+                    }
+                    Rectangle {
+                        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                        width: 26; height: 26; radius: 6
+                        color: gamesCloseHov.hovered ? Theme.cardHover : "transparent"
+                        Text { anchors.centerIn: parent; text: "✕"; color: Theme.textDim; font.pixelSize: 14 }
+                        HoverHandler { id: gamesCloseHov }
+                        TapHandler { onTapped: win.gamesOpen = false }
+                    }
+                }
+                Rectangle { Layout.fillWidth: true; height: 1; color: Theme.cardBorder }
+                QQC.ScrollView {
+                    objectName: "gamesScroll"
+                    id: gamesScroller
+                    FastWheel { flick: gamesScroller.contentItem }
+                    Layout.fillWidth: true; Layout.fillHeight: true
+                    clip: true
+                    contentWidth: availableWidth
+                    QQC.ScrollBar.horizontal.policy: QQC.ScrollBar.AlwaysOff
+                    Loader {
+                        id: gamesBody
+                        width: gamesScroller.availableWidth
+                        active: win.hasGameProfiles
+                        sourceComponent: GameProfilesSection { width: gamesBody.width }
+                    }
+                }
+            }
+        }
+    }
+
     // -------------------------------------------------- settings overlay
     Rectangle {
         anchors.fill: parent
@@ -997,8 +1082,8 @@ Window {
         Rectangle {
             id: panel
             anchors.centerIn: parent
-            width: 540
-            height: Math.min(Math.round(win.height * 0.86), body.implicitHeight + 110)
+            width: Math.min(720, win.width - 40)
+            height: Math.min(Math.round(win.height * 0.86), 720)
             radius: Theme.radius
             color: Theme.card
             border.color: Theme.cardBorder; border.width: 1
@@ -1036,6 +1121,40 @@ Window {
                 }
                 Rectangle { Layout.fillWidth: true; height: 1; color: Theme.cardBorder }
 
+                RowLayout {
+                Layout.fillWidth: true; Layout.fillHeight: true
+                spacing: 16
+                Column {
+                    objectName: "settingsSidebar"
+                    Layout.alignment: Qt.AlignTop
+                    Layout.preferredWidth: 132
+                    spacing: 4
+                    Repeater {
+                        model: [qsTranslate("UI", "General"), qsTranslate("UI", "Look"),
+                                qsTranslate("UI", "Devices"), qsTranslate("UI", "Help")]
+                        delegate: Rectangle {
+                            required property string modelData
+                            required property int index
+                            readonly property bool sel: win.settingsTab === index
+                            width: 132; height: 34; radius: 8
+                            color: sel ? Theme.accent : (tabHov.hovered ? Theme.cardHover : "transparent")
+                            Behavior on color { ColorAnimation { duration: 120 } }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.left: parent.left; anchors.leftMargin: 12
+                                anchors.right: parent.right; anchors.rightMargin: 8
+                                elide: Text.ElideRight
+                                text: modelData
+                                color: parent.sel ? Theme.textOnAccent : Theme.textDim
+                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontM
+                                font.weight: parent.sel ? Font.DemiBold : Font.Normal
+                            }
+                            HoverHandler { id: tabHov }
+                            TapHandler { onTapped: { win.settingsTab = index; scroller.contentItem.contentY = 0 } }
+                        }
+                    }
+                }
+                Rectangle { Layout.fillHeight: true; Layout.preferredWidth: 1; color: Theme.cardBorder }
                 QQC.ScrollView {
                     objectName: "settingsScroll"
                     id: scroller
@@ -1050,466 +1169,471 @@ Window {
                         width: scroller.availableWidth
                         spacing: 16
 
-                        SectionHeader { text: qsTranslate("UI", "Language") }
-                        DropdownButton {
-                            objectName: "languageSelector"
-                            label: "🌐"
-                            model: i18n.languageNames
-                            currentIndex: i18n.languageCodes.indexOf(i18n.language)
-                            onActivated: index => i18n.setLanguage(i18n.languageCodes[index])
-                        }
-
-                        Divider {}
-
-                        // ------------------------------------------ Startup and tray
-                        SectionHeader { text: qsTranslate("UI", "Startup and tray") }
-                        Row {
-                            width: parent.width; spacing: 12
-                            enabled: background.trayAvailable
-                            opacity: enabled ? 1 : 0.45
-                            ToggleSwitch {
-                                id: loginSw
-                                anchors.verticalCenter: parent.verticalCenter
-                                checked: background.startAtLogin
-                                onToggled: {
-                                    var err = background.setStartAtLogin(loginSw.checked)
-                                    loginSw.checked = background.startAtLogin
-                                    startupError.text = err
-                                }
-                            }
-                            Text {
-                                width: parent.width - 60; wrapMode: Text.WordWrap
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: qsTranslate("UI", "Start Deadband when I log in. It starts in the system tray, without opening the window.")
-                                color: Theme.textDim; font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontS
-                            }
-                        }
-                        Row {
-                            width: parent.width; spacing: 12
-                            enabled: background.trayAvailable
-                            opacity: enabled ? 1 : 0.45
-                            ToggleSwitch {
-                                id: traySw
-                                anchors.verticalCenter: parent.verticalCenter
-                                checked: background.closeToTray
-                                onToggled: background.setCloseToTray(traySw.checked)
-                            }
-                            Text {
-                                width: parent.width - 60; wrapMode: Text.WordWrap
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: qsTranslate("UI", "Keep running in the tray when I close the window. A controller being configured is handed back to games while the window is closed.")
-                                color: Theme.textDim; font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontS
-                            }
-                        }
-                        Text {
-                            id: startupError
-                            visible: text.length > 0
-                            width: parent.width; wrapMode: Text.WordWrap
-                            color: Theme.warn; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                        }
-                        Text {
-                            visible: !background.trayAvailable
-                            width: parent.width; wrapMode: Text.WordWrap
-                            text: qsTranslate("UI", "Your desktop doesn't show tray icons, so these are off. On GNOME, the AppIndicator extension adds them.")
-                            color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                        }
-
-                        Divider {}
-
-                        // ------------------------------------------ Game profiles
-                        SectionHeader {
-                            visible: typeof gameProfiles !== "undefined" && gameProfiles.available
-                            text: qsTranslate("UI", "Game profiles")
-                        }
-                        Loader {
-                            width: parent.width
-                            active: typeof gameProfiles !== "undefined" && gameProfiles.available
-                            visible: active
-                            sourceComponent: GameProfilesSection { width: parent ? parent.width : 0 }
-                        }
-                        Divider { visible: typeof gameProfiles !== "undefined" && gameProfiles.available }
-
-                        // ------------------------------------------ Appearance
-                        SectionHeader { text: qsTranslate("UI", "Appearance") }
-                        Flow {
-                            width: parent.width; spacing: 8
-                            Text {
-                                text: qsTranslate("UI", "Density"); color: Theme.textDim
-                                height: 30; verticalAlignment: Text.AlignVCenter
-                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                            }
-                            Repeater {
-                                model: [[qsTranslate("UI", "Compact"), "compact"],
-                                        [qsTranslate("UI", "Comfortable"), "comfortable"],
-                                        [qsTranslate("UI", "Cozy"), "cozy"]]
-                                delegate: PillButton {
-                                    required property var modelData
-                                    label: modelData[0]
-                                    highlight: Theme.density === modelData[1]
-                                    onClicked: win.setDensity(modelData[1])
-                                }
-                            }
-                        }
-
-                        Divider {}
-
-                        // ------------------------------------------ Demo mode
-                        SectionHeader { text: qsTranslate("UI", "Demo mode") }
-                        Row {
-                            width: parent.width; spacing: 12
-                            ToggleSwitch {
-                                id: demoSw
-                                anchors.verticalCenter: parent.verticalCenter
-                                checked: bridge.demoMode
-                                onToggled: bridge.setDemoMode(demoSw.checked)
-                            }
-                            Text {
-                                width: parent.width - 60; wrapMode: Text.WordWrap
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: qsTranslate("UI", "Preview one of each supported controller in software, with no hardware connected — pick a model from the top-bar selector. Ignores real controllers while on; turns off on restart.")
-                                color: Theme.textDim; font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontS
-                            }
-                        }
-
-                        Divider {}
-
-                        // ------------------------------------------ Theme colors
-                        Item {
-                            width: body.width; height: themeHdr.height
-                            SectionHeader { id: themeHdr; text: qsTranslate("UI", "Theme") }
-                            PillButton {
-                                anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                                label: qsTranslate("UI", "Reset colors"); onClicked: win.resetTheme()
-                            }
-                        }
-                        Text {
-                            text: qsTranslate("UI", "Presets"); color: Theme.textDim; topPadding: 2
-                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                        }
-                        Flow {
-                            width: parent.width; spacing: 8
-                            Repeater {
-                                model: Theme.presets
-                                delegate: PillButton {
-                                    required property var modelData
-                                    label: modelData.name
-                                    onClicked: win.applyPreset(modelData.colors)
-                                }
-                            }
-                            PillButton { label: qsTranslate("UI", "Import…"); onClicked: importThemeDialog.open() }
-                            PillButton {
-                                label: qsTranslate("UI", "Export…")
-                                onClicked: exportThemeDialog.openFor("Deadband theme")
-                            }
-                        }
-                        Text {
-                            visible: win.themeFileStatus.length > 0
-                            width: parent.width; wrapMode: Text.WordWrap
-                            text: win.themeFileStatus
-                            color: win.themeFileError ? Theme.warn : Theme.ok
-                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                        }
-                        Text {
-                            text: qsTranslate("UI", "Custom colors"); color: Theme.textDim; topPadding: 4
-                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                        }
-                        Flow {
-                            width: parent.width; spacing: 14
-                            Repeater {
-                                model: Theme.themeKeys
-                                delegate: ColorField {
-                                    required property var modelData
-                                    width: 168
-                                    label: modelData.label
-                                    value: Theme[modelData.key]
-                                    onPicked: function (c) { win.setThemeColor(modelData.key, c) }
-                                }
-                            }
-                        }
-
-                        Divider {}
-
-                        // ------------------------------------------ Background
-                        SectionHeader { text: qsTranslate("UI", "Background") }
-                        Loader {                         // the tiles exist only while Settings is open
-                            width: parent.width
-                            active: win.settingsOpen
-                            sourceComponent: PatternPicker {}
-                        }
-                        Text {
-                            width: parent.width; wrapMode: Text.WordWrap
-                            text: qsTranslate("UI", "Use a PNG, JPEG, animated GIF — or a WEBM/MP4 video (played muted on loop) — behind the app. The dim slider keeps cards and text readable over busy media.")
-                            color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                        }
-                        Row {
-                            width: parent.width; spacing: 8
-                            PillButton { label: qsTranslate("UI", "Choose…"); onClicked: bgDialog.open() }
-                            PillButton {
-                                label: qsTranslate("UI", "Clear"); visible: win.bgShowsImage
-                                onClicked: appearance.bgImage = ""
-                            }
-                        }
-                        Text {
-                            visible: win.bgShowsImage
-                            width: parent.width; elide: Text.ElideMiddle
-                            text: "▸ " + decodeURIComponent(("" + appearance.bgImage).split('/').pop())
-                            color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                        }
-                        // fill mode + dim (only meaningful once an image is set)
-                        Row {
-                            visible: win.bgShowsImage
-                            width: parent.width; spacing: 8
-                            Text {
-                                text: qsTranslate("UI", "Fit"); color: Theme.textDim; width: 72
-                                anchors.verticalCenter: parent.verticalCenter
-                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                            }
-                            Repeater {
-                                model: [[qsTranslate("UI", "Crop"), "crop"], [qsTranslate("UI", "Fit"), "fit"],
-                                        [qsTranslate("UI", "Stretch"), "stretch"], [qsTranslate("UI", "Tile"), "tile"]]
-                                delegate: PillButton {
-                                    required property var modelData
-                                    label: modelData[0]
-                                    highlight: appearance.bgFill === modelData[1]
-                                    onClicked: appearance.bgFill = modelData[1]
-                                }
-                            }
-                        }
-                        Row {
-                            visible: win.bgShowsImage
-                            width: parent.width; spacing: 8
-                            Text {
-                                text: qsTranslate("UI", "Dim"); color: Theme.textDim; width: 72
-                                anchors.verticalCenter: parent.verticalCenter
-                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                            }
-                            AccentSlider {
-                                width: parent.width - 130
-                                anchors.verticalCenter: parent.verticalCenter
-                                from: 0; to: 1; integer: false; value: appearance.bgDim
-                                onMoved: function (v) { appearance.bgDim = v }
-                            }
-                            Text {
-                                text: Math.round(appearance.bgDim * 100) + "%"
-                                color: Theme.textDim; width: 40
-                                anchors.verticalCenter: parent.verticalCenter
-                                horizontalAlignment: Text.AlignRight
-                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                            }
-                        }
-
-                        Divider {}
-
-                        // ------------------------------------------ Controller picture
-                        SectionHeader { text: qsTranslate("UI", "Controller picture") }
-                        Text {
-                            width: parent.width; wrapMode: Text.WordWrap
-                            text: bridge.controllerName === ""
-                                ? qsTranslate("UI", "Connect a controller (or turn on demo mode) to give it your own picture.")
-                                : qsTranslate("UI", "Swap the drawn %1 for your own picture. Deadband stretches it over the outline and draws the buttons on top, so start from the template to line things up; a PNG with a transparent background works best. Each controller model keeps its own picture, on this computer only.").arg(bridge.controllerName)
-                            color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                        }
-                        Row {
-                            visible: bridge.controllerName !== ""
-                            width: parent.width; spacing: 8
-                            PillButton { label: qsTranslate("UI", "Choose…"); onClicked: ctrlPicDialog.open() }
-                            PillButton { label: qsTranslate("UI", "Save template…"); onClicked: ctrlTemplateDialog.openFor(bridge.controllerName + " template") }
-                            PillButton {
-                                label: qsTranslate("UI", "Clear")
-                                visible: !!Theme.ctrlPictures[bridge.controllerName]
-                                onClicked: win.setControllerPicture(bridge.controllerName, "")
-                            }
-                        }
-                        Text {
-                            visible: bridge.controllerName !== "" && !!Theme.ctrlPictures[bridge.controllerName]
-                            width: parent.width; elide: Text.ElideMiddle
-                            text: "▸ " + decodeURIComponent(("" + (Theme.ctrlPictures[bridge.controllerName] || ""))
-                                                                .split('/').pop())
-                                  + (previewView.customPicture !== "" && !previewView.pictureShown
-                                     ? qsTranslate("UI", "  (can't be opened, showing the drawing)") : "")
-                            color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                        }
-                        Text {
-                            visible: win.pictureStatus !== ""
-                            text: win.pictureStatus
-                            color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                        }
-                        Item {
-                            visible: bridge.controllerName !== ""
-                            width: Math.min(parent.width, 360); height: previewView.height
-                            ControllerView { id: previewView; width: parent.width; height: width / aspect }
-                        }
-
-                        Divider {}
-
-                        // ------------------------------------------ Backup & Restore
-                        SectionHeader { text: qsTranslate("UI", "Controllers") }
-                        Text {
-                            width: parent.width; wrapMode: Text.WordWrap
-                            text: qsTranslate("UI", "Name each device so the picker shows \"Black\" instead of \"Cyclone 2 #1\". Names are remembered per USB port — identical models are indistinguishable to the computer, so moving a dongle to another port leaves its name behind.")
-                            color: Theme.textDim
-                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                        }
                         Column {
-                            width: parent.width
-                            spacing: 8
+                            objectName: "settingsGroupGeneral"
+                            width: body.width; spacing: 16
+                            visible: win.settingsTab === 0
+                            SectionHeader { text: qsTranslate("UI", "Language") }
+                            DropdownButton {
+                                objectName: "languageSelector"
+                                label: "🌐"
+                                model: i18n.languageNames
+                                currentIndex: i18n.languageCodes.indexOf(i18n.language)
+                                onActivated: index => i18n.setLanguage(i18n.languageCodes[index])
+                            }
+
+                            Divider {}
+
+                            // ------------------------------------------ Startup and tray
+                            SectionHeader { text: qsTranslate("UI", "Startup and tray") }
+                            Row {
+                                width: parent.width; spacing: 12
+                                enabled: background.trayAvailable
+                                opacity: enabled ? 1 : 0.45
+                                ToggleSwitch {
+                                    id: loginSw
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    checked: background.startAtLogin
+                                    onToggled: {
+                                        var err = background.setStartAtLogin(loginSw.checked)
+                                        loginSw.checked = background.startAtLogin
+                                        startupError.text = err
+                                    }
+                                }
+                                Text {
+                                    width: parent.width - 60; wrapMode: Text.WordWrap
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: qsTranslate("UI", "Start Deadband when I log in. It starts in the system tray, without opening the window.")
+                                    color: Theme.textDim; font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontS
+                                }
+                            }
+                            Row {
+                                width: parent.width; spacing: 12
+                                enabled: background.trayAvailable
+                                opacity: enabled ? 1 : 0.45
+                                ToggleSwitch {
+                                    id: traySw
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    checked: background.closeToTray
+                                    onToggled: background.setCloseToTray(traySw.checked)
+                                }
+                                Text {
+                                    width: parent.width - 60; wrapMode: Text.WordWrap
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: qsTranslate("UI", "Keep running in the tray when I close the window. A controller being configured is handed back to games while the window is closed.")
+                                    color: Theme.textDim; font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontS
+                                }
+                            }
                             Text {
-                                visible: bridge.controllers.length === 0
-                                text: qsTranslate("UI", "Nothing connected.")
-                                color: Theme.textFaint
+                                id: startupError
+                                visible: text.length > 0
+                                width: parent.width; wrapMode: Text.WordWrap
+                                color: Theme.warn; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                            }
+                            Text {
+                                visible: !background.trayAvailable
+                                width: parent.width; wrapMode: Text.WordWrap
+                                text: qsTranslate("UI", "Your desktop doesn't show tray icons, so these are off. On GNOME, the AppIndicator extension adds them.")
+                                color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                            }
+
+                            Divider {}
+
+                            // ------------------------------------------ Demo mode
+                            SectionHeader { text: qsTranslate("UI", "Demo mode") }
+                            Row {
+                                width: parent.width; spacing: 12
+                                ToggleSwitch {
+                                    id: demoSw
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    checked: bridge.demoMode
+                                    onToggled: bridge.setDemoMode(demoSw.checked)
+                                }
+                                Text {
+                                    width: parent.width - 60; wrapMode: Text.WordWrap
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: qsTranslate("UI", "Preview one of each supported controller in software, with no hardware connected — pick a model from the top-bar selector. Ignores real controllers while on; turns off on restart.")
+                                    color: Theme.textDim; font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontS
+                                }
+                            }
+
+                        }
+
+                        Column {
+                            objectName: "settingsGroupLook"
+                            width: body.width; spacing: 16
+                            visible: win.settingsTab === 1
+                            // ------------------------------------------ Appearance
+                            SectionHeader { text: qsTranslate("UI", "Appearance") }
+                            Flow {
+                                width: parent.width; spacing: 8
+                                Text {
+                                    text: qsTranslate("UI", "Density"); color: Theme.textDim
+                                    height: 30; verticalAlignment: Text.AlignVCenter
+                                    font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                                }
+                                Repeater {
+                                    model: [[qsTranslate("UI", "Compact"), "compact"],
+                                            [qsTranslate("UI", "Comfortable"), "comfortable"],
+                                            [qsTranslate("UI", "Cozy"), "cozy"]]
+                                    delegate: PillButton {
+                                        required property var modelData
+                                        label: modelData[0]
+                                        highlight: Theme.density === modelData[1]
+                                        onClicked: win.setDensity(modelData[1])
+                                    }
+                                }
+                            }
+
+
+                            Divider {}
+
+
+                            // ------------------------------------------ Theme colors
+                            Item {
+                                width: body.width; height: themeHdr.height
+                                SectionHeader { id: themeHdr; text: qsTranslate("UI", "Theme") }
+                                PillButton {
+                                    anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                                    label: qsTranslate("UI", "Reset colors"); onClicked: win.resetTheme()
+                                }
+                            }
+                            Text {
+                                text: qsTranslate("UI", "Presets"); color: Theme.textDim; topPadding: 2
                                 font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
                             }
-                            Repeater {
-                                model: bridge.controllers
-                                delegate: Column {
-                                    id: ctrlRow
-                                    required property var modelData
-                                    width: parent.width
-                                    spacing: 6
-                                  Row {
-                                    width: parent.width
-                                    spacing: 10
-                                    ConnIcon {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        wired: modelData.wired
-                                        live: modelData.live
-                                        tint: modelData.live ? Theme.text : Theme.warn
+                            Flow {
+                                width: parent.width; spacing: 8
+                                Repeater {
+                                    model: Theme.presets
+                                    delegate: PillButton {
+                                        required property var modelData
+                                        label: modelData.name
+                                        onClicked: win.applyPreset(modelData.colors)
                                     }
-                                    Column {
-                                        anchors.verticalCenter: parent.verticalCenter
+                                }
+                                PillButton { label: qsTranslate("UI", "Import…"); onClicked: importThemeDialog.open() }
+                                PillButton {
+                                    label: qsTranslate("UI", "Export…")
+                                    onClicked: exportThemeDialog.openFor("Deadband theme")
+                                }
+                            }
+                            Text {
+                                visible: win.themeFileStatus.length > 0
+                                width: parent.width; wrapMode: Text.WordWrap
+                                text: win.themeFileStatus
+                                color: win.themeFileError ? Theme.warn : Theme.ok
+                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                            }
+                            Text {
+                                text: qsTranslate("UI", "Custom colors"); color: Theme.textDim; topPadding: 4
+                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                            }
+                            Flow {
+                                width: parent.width; spacing: 14
+                                Repeater {
+                                    model: Theme.themeKeys
+                                    delegate: ColorField {
+                                        required property var modelData
                                         width: 168
-                                        Text {
-                                            text: modelData.label
-                                            color: Theme.text
-                                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                                        }
-                                        Text {
-                                            // the port IS the key, so show it rather than
-                                            // implying the name is bound to the hardware
-                                            text: qsTranslate("UI", "port ") + modelData.port +
-                                                  (modelData.supported === false
-                                                   ? " — " + qsTranslate("UI", "not supported yet")
-                                                   : (modelData.live ? "" : " — " + modelData.status))
-                                            color: modelData.live ? Theme.textFaint : Theme.warn
-                                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS - 1
-                                        }
+                                        label: modelData.label
+                                        value: Theme[modelData.key]
+                                        onPicked: function (c) { win.setThemeColor(modelData.key, c) }
                                     }
-                                    QQC.TextField {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: 150
-                                        text: win.nameFor(modelData.id)
-                                        placeholderText: qsTranslate("UI", "name…")
-                                        color: Theme.text
-                                        font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                                        background: Rectangle {
-                                            color: Theme.button; radius: Theme.radiusSm
-                                            border.color: Theme.cardBorder; border.width: 1
-                                        }
-                                        onEditingFinished: win.setControllerName(modelData.id, text)
+                                }
+                            }
+
+                            Divider {}
+
+                            // ------------------------------------------ Background
+                            SectionHeader { text: qsTranslate("UI", "Background") }
+                            Loader {                         // the tiles exist only while Settings is open
+                                width: parent.width
+                                active: win.settingsOpen
+                                sourceComponent: PatternPicker {}
+                            }
+                            Text {
+                                width: parent.width; wrapMode: Text.WordWrap
+                                text: qsTranslate("UI", "Use a PNG, JPEG, animated GIF — or a WEBM/MP4 video (played muted on loop) — behind the app. The dim slider keeps cards and text readable over busy media.")
+                                color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                            }
+                            Row {
+                                width: parent.width; spacing: 8
+                                PillButton { label: qsTranslate("UI", "Choose…"); onClicked: bgDialog.open() }
+                                PillButton {
+                                    label: qsTranslate("UI", "Clear"); visible: win.bgShowsImage
+                                    onClicked: appearance.bgImage = ""
+                                }
+                            }
+                            Text {
+                                visible: win.bgShowsImage
+                                width: parent.width; elide: Text.ElideMiddle
+                                text: "▸ " + decodeURIComponent(("" + appearance.bgImage).split('/').pop())
+                                color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                            }
+                            // fill mode + dim (only meaningful once an image is set)
+                            Row {
+                                visible: win.bgShowsImage
+                                width: parent.width; spacing: 8
+                                Text {
+                                    text: qsTranslate("UI", "Fit"); color: Theme.textDim; width: 72
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                                }
+                                Repeater {
+                                    model: [[qsTranslate("UI", "Crop"), "crop"], [qsTranslate("UI", "Fit"), "fit"],
+                                            [qsTranslate("UI", "Stretch"), "stretch"], [qsTranslate("UI", "Tile"), "tile"]]
+                                    delegate: PillButton {
+                                        required property var modelData
+                                        label: modelData[0]
+                                        highlight: appearance.bgFill === modelData[1]
+                                        onClicked: appearance.bgFill = modelData[1]
                                     }
-                                    PillButton {
-                                        // G7 Pro firmware 2.55 (#88): opt-in, 109b/109c only
-                                        visible: !!modelData.g7Handoff
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        label: qsTranslate("UI", "Firmware 2.55…")
-                                        onClicked: {
-                                            handoffBox.installed = bridge.g7HandoffInstalled()
-                                            handoffBox.commands = bridge.g7HandoffCommands(!handoffBox.installed)
-                                            handoffBox.visible = !handoffBox.visible
-                                        }
-                                    }
-                                  }
-                                    Column {
-                                        id: handoffBox
-                                        property bool installed: false
-                                        property string commands: ""
-                                        visible: false
+                                }
+                            }
+                            Row {
+                                visible: win.bgShowsImage
+                                width: parent.width; spacing: 8
+                                Text {
+                                    text: qsTranslate("UI", "Dim"); color: Theme.textDim; width: 72
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                                }
+                                AccentSlider {
+                                    width: parent.width - 130
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    from: 0; to: 1; integer: false; value: appearance.bgDim
+                                    onMoved: function (v) { appearance.bgDim = v }
+                                }
+                                Text {
+                                    text: Math.round(appearance.bgDim * 100) + "%"
+                                    color: Theme.textDim; width: 40
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    horizontalAlignment: Text.AlignRight
+                                    font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                                }
+                            }
+
+                            Divider {}
+
+                            // ------------------------------------------ Controller picture
+                            SectionHeader { text: qsTranslate("UI", "Controller picture") }
+                            Text {
+                                width: parent.width; wrapMode: Text.WordWrap
+                                text: bridge.controllerName === ""
+                                    ? qsTranslate("UI", "Connect a controller (or turn on demo mode) to give it your own picture.")
+                                    : qsTranslate("UI", "Swap the drawn %1 for your own picture. Deadband stretches it over the outline and draws the buttons on top, so start from the template to line things up; a PNG with a transparent background works best. Each controller model keeps its own picture, on this computer only.").arg(bridge.controllerName)
+                                color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                            }
+                            Row {
+                                visible: bridge.controllerName !== ""
+                                width: parent.width; spacing: 8
+                                PillButton { label: qsTranslate("UI", "Choose…"); onClicked: ctrlPicDialog.open() }
+                                PillButton { label: qsTranslate("UI", "Save template…"); onClicked: ctrlTemplateDialog.openFor(bridge.controllerName + " template") }
+                                PillButton {
+                                    label: qsTranslate("UI", "Clear")
+                                    visible: !!Theme.ctrlPictures[bridge.controllerName]
+                                    onClicked: win.setControllerPicture(bridge.controllerName, "")
+                                }
+                            }
+                            Text {
+                                visible: bridge.controllerName !== "" && !!Theme.ctrlPictures[bridge.controllerName]
+                                width: parent.width; elide: Text.ElideMiddle
+                                text: "▸ " + decodeURIComponent(("" + (Theme.ctrlPictures[bridge.controllerName] || ""))
+                                                                    .split('/').pop())
+                                      + (previewView.customPicture !== "" && !previewView.pictureShown
+                                         ? qsTranslate("UI", "  (can't be opened, showing the drawing)") : "")
+                                color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                            }
+                            Text {
+                                visible: win.pictureStatus !== ""
+                                text: win.pictureStatus
+                                color: Theme.textDim; font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                            }
+                            Item {
+                                visible: bridge.controllerName !== ""
+                                width: Math.min(parent.width, 360); height: previewView.height
+                                ControllerView { id: previewView; width: parent.width; height: width / aspect }
+                            }
+
+                        }
+
+                        Column {
+                            objectName: "settingsGroupDevices"
+                            width: body.width; spacing: 16
+                            visible: win.settingsTab === 2
+                            // ------------------------------------------ Backup & Restore
+                            SectionHeader { text: qsTranslate("UI", "Controllers") }
+                            Text {
+                                width: parent.width; wrapMode: Text.WordWrap
+                                text: qsTranslate("UI", "Name each device so the picker shows \"Black\" instead of \"Cyclone 2 #1\". Names are remembered per USB port — identical models are indistinguishable to the computer, so moving a dongle to another port leaves its name behind.")
+                                color: Theme.textDim
+                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                            }
+                            Column {
+                                width: parent.width
+                                spacing: 8
+                                Text {
+                                    visible: bridge.controllers.length === 0
+                                    text: qsTranslate("UI", "Nothing connected.")
+                                    color: Theme.textFaint
+                                    font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                                }
+                                Repeater {
+                                    model: bridge.controllers
+                                    delegate: Column {
+                                        id: ctrlRow
+                                        required property var modelData
                                         width: parent.width
                                         spacing: 6
-                                        Text {
-                                            width: parent.width; wrapMode: Text.WordWrap
-                                            color: Theme.textDim
-                                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                                            text: handoffBox.installed
-                                                ? qsTranslate("UI", "The xpad hand-off for this G7 Pro is installed: xpad is kept off it, a helper sends it to its game mode when it connects, and Deadband does the same when it lets go. To undo it, run this, then replug the controller:")
-                                                : qsTranslate("UI", "On firmware 2.55, the kernel's xpad driver takes this G7 Pro out of its configuration mode as soon as it connects, so Deadband can't open it. This keeps xpad off this controller only (3537:109b and 109c) and installs a small helper that sends it to its game mode instead, unless Deadband is configuring it. Other controllers keep xpad. Deadband won't run anything itself; to install it, run this:")
+                                      Row {
+                                        width: parent.width
+                                        spacing: 10
+                                        ConnIcon {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            wired: modelData.wired
+                                            live: modelData.live
+                                            tint: modelData.live ? Theme.text : Theme.warn
                                         }
-                                        Text {
-                                            width: parent.width; wrapMode: Text.WrapAnywhere
-                                            color: Theme.text; font.family: "monospace"; font.pixelSize: Theme.fontS
-                                            text: handoffBox.commands
+                                        Column {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 168
+                                            Text {
+                                                text: modelData.label
+                                                color: Theme.text
+                                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                                            }
+                                            Text {
+                                                // the port IS the key, so show it rather than
+                                                // implying the name is bound to the hardware
+                                                text: qsTranslate("UI", "port ") + modelData.port +
+                                                      (modelData.supported === false
+                                                       ? " — " + qsTranslate("UI", "not supported yet")
+                                                       : (modelData.live ? "" : " — " + modelData.status))
+                                                color: modelData.live ? Theme.textFaint : Theme.warn
+                                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS - 1
+                                            }
                                         }
-                                        Text {
-                                            visible: bridge.isNixos
-                                            width: parent.width; wrapMode: Text.WordWrap
-                                            color: Theme.warn
+                                        QQC.TextField {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 150
+                                            text: win.nameFor(modelData.id)
+                                            placeholderText: qsTranslate("UI", "name…")
+                                            color: Theme.text
                                             font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                                            text: qsTranslate("UI", "On NixOS /etc/udev/rules.d is generated: add the two rules through services.udev.packages instead (with the helper's path changed to a store path).")
+                                            background: Rectangle {
+                                                color: Theme.button; radius: Theme.radiusSm
+                                                border.color: Theme.cardBorder; border.width: 1
+                                            }
+                                            onEditingFinished: win.setControllerName(modelData.id, text)
                                         }
                                         PillButton {
-                                            label: qsTranslate("UI", "Copy commands")
-                                            onClicked: bridge.copyText(handoffBox.commands)
+                                            // G7 Pro firmware 2.55 (#88): opt-in, 109b/109c only
+                                            visible: !!modelData.g7Handoff
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            label: qsTranslate("UI", "Firmware 2.55…")
+                                            onClicked: {
+                                                handoffBox.installed = bridge.g7HandoffInstalled()
+                                                handoffBox.commands = bridge.g7HandoffCommands(!handoffBox.installed)
+                                                handoffBox.visible = !handoffBox.visible
+                                            }
+                                        }
+                                      }
+                                        Column {
+                                            id: handoffBox
+                                            property bool installed: false
+                                            property string commands: ""
+                                            visible: false
+                                            width: parent.width
+                                            spacing: 6
+                                            Text {
+                                                width: parent.width; wrapMode: Text.WordWrap
+                                                color: Theme.textDim
+                                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                                                text: handoffBox.installed
+                                                    ? qsTranslate("UI", "The xpad hand-off for this G7 Pro is installed: xpad is kept off it, a helper sends it to its game mode when it connects, and Deadband does the same when it lets go. To undo it, run this, then replug the controller:")
+                                                    : qsTranslate("UI", "On firmware 2.55, the kernel's xpad driver takes this G7 Pro out of its configuration mode as soon as it connects, so Deadband can't open it. This keeps xpad off this controller only (3537:109b and 109c) and installs a small helper that sends it to its game mode instead, unless Deadband is configuring it. Other controllers keep xpad. Deadband won't run anything itself; to install it, run this:")
+                                            }
+                                            Text {
+                                                width: parent.width; wrapMode: Text.WrapAnywhere
+                                                color: Theme.text; font.family: "monospace"; font.pixelSize: Theme.fontS
+                                                text: handoffBox.commands
+                                            }
+                                            Text {
+                                                visible: bridge.isNixos
+                                                width: parent.width; wrapMode: Text.WordWrap
+                                                color: Theme.warn
+                                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                                                text: qsTranslate("UI", "On NixOS /etc/udev/rules.d is generated: add the two rules through services.udev.packages instead (with the helper's path changed to a store path).")
+                                            }
+                                            PillButton {
+                                                label: qsTranslate("UI", "Copy commands")
+                                                onClicked: bridge.copyText(handoffBox.commands)
+                                            }
                                         }
                                     }
                                 }
                             }
+
+                            Divider { visible: (!bridge.remapOnly || bridge.seFullView) && bridge.backupSupported }   // else two stack
+                            SectionHeader { visible: (!bridge.remapOnly || bridge.seFullView) && bridge.backupSupported; text: qsTranslate("UI", "Backup & Restore") }
+                            BackupPanel { visible: (!bridge.remapOnly || bridge.seFullView) && bridge.backupSupported; width: parent.width }
+
+                            Divider { visible: mouse.present }
+                            SectionHeader { visible: mouse.present; text: qsTranslate("UI", "Mouse backup (G502 X)") }
+                            MouseBackupPanel { visible: mouse.present; width: parent.width }
+
                         }
 
-                        Divider { visible: (!bridge.remapOnly || bridge.seFullView) && bridge.backupSupported }   // else two stack
-                        SectionHeader { visible: (!bridge.remapOnly || bridge.seFullView) && bridge.backupSupported; text: qsTranslate("UI", "Backup & Restore") }
-                        BackupPanel { visible: (!bridge.remapOnly || bridge.seFullView) && bridge.backupSupported; width: parent.width }
+                        Column {
+                            objectName: "settingsGroupHelp"
+                            width: body.width; spacing: 16
+                            visible: win.settingsTab === 3
+                            // ------------------------------------------ Controller tests
+                            SectionHeader { text: qsTranslate("UI", "Controller tests") }
+                            Text {
+                                width: parent.width; wrapMode: Text.WordWrap
+                                text: qsTranslate("UI", "Check for stick drift, double-clicking buttons and uneven input timing. The tests only watch input; nothing is changed on the controller.")
+                                color: Theme.textDim
+                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
+                            }
+                            Flow {
+                                width: parent.width
+                                spacing: 8
+                                PillButton {
+                                    label: qsTranslate("UI", "Sticks…")
+                                    onClicked: { win.settingsOpen = false; stickTester.show(); stickTester.raise(); stickTester.requestActivate() }
+                                }
+                                PillButton {
+                                    label: qsTranslate("UI", "Buttons…")
+                                    onClicked: { win.settingsOpen = false; buttonTester.show(); buttonTester.raise(); buttonTester.requestActivate() }
+                                }
+                                PillButton {
+                                    label: qsTranslate("UI", "Input timing…")
+                                    onClicked: { win.settingsOpen = false; timingTester.show(); timingTester.raise(); timingTester.requestActivate() }
+                                }
+                            }
 
-                        Divider { visible: mouse.present }
-                        SectionHeader { visible: mouse.present; text: qsTranslate("UI", "Mouse backup (G502 X)") }
-                        MouseBackupPanel { visible: mouse.present; width: parent.width }
+                            Divider {}
 
-
-                        Divider {}
-
-                        // ------------------------------------------ Controller tests
-                        SectionHeader { text: qsTranslate("UI", "Controller tests") }
-                        Text {
-                            width: parent.width; wrapMode: Text.WordWrap
-                            text: qsTranslate("UI", "Check for stick drift, double-clicking buttons and uneven input timing. The tests only watch input; nothing is changed on the controller.")
-                            color: Theme.textDim
-                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                        }
-                        Flow {
-                            width: parent.width
-                            spacing: 8
-                            PillButton {
-                                label: qsTranslate("UI", "Sticks…")
-                                onClicked: { win.settingsOpen = false; stickTester.show(); stickTester.raise(); stickTester.requestActivate() }
+                            // ------------------------------------------ Diagnostics
+                            SectionHeader { text: qsTranslate("UI", "Help & Diagnostics") }
+                            Text {
+                                width: parent.width; wrapMode: Text.WordWrap
+                                text: qsTranslate("UI", "Something not working? Diagnostics checks whether Deadband can actually open your devices and tells you how to fix it — with a report you can paste into a GitHub issue.")
+                                color: Theme.textDim
+                                font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
                             }
                             PillButton {
-                                label: qsTranslate("UI", "Buttons…")
-                                onClicked: { win.settingsOpen = false; buttonTester.show(); buttonTester.raise(); buttonTester.requestActivate() }
-                            }
-                            PillButton {
-                                label: qsTranslate("UI", "Input timing…")
-                                onClicked: { win.settingsOpen = false; timingTester.show(); timingTester.raise(); timingTester.requestActivate() }
+                                label: qsTranslate("UI", "🩺 Open diagnostics…")
+                                onClicked: { diagWin.show(); diagWin.raise() }
                             }
                         }
-
-                        Divider {}
-
-                        // ------------------------------------------ Diagnostics
-                        SectionHeader { text: qsTranslate("UI", "Help & Diagnostics") }
-                        Text {
-                            width: parent.width; wrapMode: Text.WordWrap
-                            text: qsTranslate("UI", "Something not working? Diagnostics checks whether Deadband can actually open your devices and tells you how to fix it — with a report you can paste into a GitHub issue.")
-                            color: Theme.textDim
-                            font.family: Theme.fontFamily; font.pixelSize: Theme.fontS
-                        }
-                        PillButton {
-                            label: qsTranslate("UI", "🩺 Open diagnostics…")
-                            onClicked: { diagWin.show(); diagWin.raise() }
-                        }
-
                     }
+                }
                 }
             }
         }

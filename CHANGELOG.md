@@ -14,12 +14,14 @@ curated, user-facing summary; the complete history is in git. Format loosely fol
   and retro waves. Each has four colors you pick yourself (or **Match theme**), a
   size and a dim level, and **Shuffle** deals a new variation. Exported themes
   include the pattern. Patterns need graphics acceleration.
-- **Game profiles (Linux).** Settings → Game profiles switches the controller
-  and the G502 X to a profile you choose while a game runs, and back when it
-  closes. Pick games from your Steam library (native and Proton) or from running
+- **Game profiles (Linux).** The new gamepad button in the top bar switches
+  the controller and the G502 X to a profile you choose while a game runs, and
+  back when it closes. Pick games from your Steam library (native and Proton) or from running
   programs. Switching by hand mid-game is respected. Works for controllers that
   can switch profiles from the computer (Cyclone 2, G7 Pro 8K PC, Tarantula 8K);
   Deadband has to be running, in the window or the tray. Off by default.
+- **Settings has tabs.** General, Look, Devices and Help, instead of one long
+  page.
 - **More GameSir controllers are named.** A GameSir controller Deadband can't
   configure yet now shows by name, marked "not supported yet", instead of as
   "Unknown": the Cyclone 3, Nova Vision, Tegenaria Lite, Tarantula Pro, more

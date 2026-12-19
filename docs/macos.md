@@ -80,7 +80,7 @@ While it's running, the menu bar and the Dock's hover label may still say
 - **The G7 Pro, Kaleid and G7 SE can't be configured on a Mac yet.** They're
   detected, but their settings are reached a different way that hasn't been
   brought over.
-- **Diagnostics** (`deadband --doctor`, or Settings → Diagnostics) give a
+- **Diagnostics** (`deadband --doctor`, or Settings → Help → Diagnostics) give a
   shorter, Mac-specific report. If something doesn't show up, close Deadband
   and run this; it asks each device a few read-only questions:
 

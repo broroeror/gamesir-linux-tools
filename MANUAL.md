@@ -126,7 +126,7 @@ demand; the cleaner permanent fix is a KDE setting. Both are in
 
 ### Appearance
 
-**Settings → Appearance** holds the look of the app: a theme preset or your own
+**Settings → Look** holds the look of the app: a theme preset or your own
 colours (which you can export and import as a file), a background pattern, image or
 video, and a **controller picture**.
 
@@ -149,8 +149,8 @@ the file is moved or deleted, Deadband goes back to its own drawing.
 
 ### Startup and tray
 
-Two switches under **Settings → Startup and tray**, both off unless you turn them
-on:
+Two switches under **Settings → General → Startup and tray**, both off unless
+you turn them on:
 
 - **Start Deadband when I log in** adds a standard autostart entry
   (`~/.config/autostart/deadband.desktop`) that starts Deadband in the system
@@ -163,6 +163,28 @@ While the window is hidden, a controller you were configuring (G7 Pro, G7 SE,
 Kaleid) is handed back to games. Both need a desktop that shows tray icons; on
 GNOME that takes the AppIndicator extension. You can also start Deadband in the
 tray yourself with `deadband --tray`.
+
+### Game profiles
+
+The gamepad button in the top bar, next to ⚙, opens **Game profiles** (Linux).
+Turn it on, press **Add a game** and pick one from your Steam library (Proton
+games included) or from the programs running right now; you can also type a
+program name, like `eldenring.exe`. Then choose the **Controller** and **Mouse**
+profile that game should use, or **Don't change**.
+
+While that game runs, Deadband switches each device to its profile, and switches
+it back to the one it was on when the game closes. If you change profiles by hand
+during the game, Deadband leaves your choice alone. A device you turn on after the
+game started is switched as it connects. Deadband recognises a game by its
+running processes, checked every 3 seconds, so switching to another window
+doesn't change anything.
+
+- Deadband has to be running, in the window or the tray. Turn on **Keep running
+  in the tray** under [Startup and tray](#startup-and-tray).
+- Only the profile switch is sent; the profiles themselves aren't changed.
+- The controller has to be one that can switch profiles from the computer
+  (Cyclone 2, G7 Pro 8K PC, Tarantula 8K). The G7 Pro and G7 SE switch profiles
+  only with their own button, so game profiles leave them alone.
 
 ## The mouse (G502 X)
 
@@ -211,7 +233,7 @@ the controls disabled while it runs.
 
 ### Back up the whole mouse
 
-**⚙ Settings → Mouse backup (G502 X)** saves everything to one JSON file you
+**⚙ Settings → Devices → Mouse backup (G502 X)** saves everything to one JSON file you
 choose: all five profiles with their names, buttons on both layers, DPI stages and
 polling rate, every macro, the Toggle macros Deadband plays, and which profile is
 active. Edits you haven't applied yet aren't part of it.
@@ -269,7 +291,7 @@ button that started it (Logitech's software also runs its toggle on the PC). So
 for Toggle the button sends a key nothing uses (F24, then F23, down to F13), and
 Deadband watches for it and plays the macro through a virtual keyboard. That means:
 
-- it only works while Deadband is running. Settings → Startup and tray can keep
+- it only works while Deadband is running. Settings → General → Startup and tray can keep
   it in the tray and start it at login. With Deadband closed, the button does
   nothing.
 - it doesn't use one of the mouse's 10 macro slots, and up to 12 buttons across
