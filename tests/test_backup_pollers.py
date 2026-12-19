@@ -153,5 +153,35 @@ class BackupPollerTests(unittest.TestCase):
         self.assertTrue(self.spin(control.reads_idle, 5), 'a dead read still blocks the queue')
 
 
+    def test_pad_lost_as_the_export_ends_does_not_lock_the_app(self):
+        # the last switch back waits for the pad; unplugged there, the reader
+        # drops the active profile and the snapshot can no longer be built
+        with open(self.path, 'w') as f:
+            f.write('old backup')
+        with patch.object(backup, "_build", side_effect=KeyError((1, 551))):
+            ok, _msg = self.export()
+        self.assertFalse(ok)
+        self.assertFalse(self.bridge._walking)
+        self.assertFalse(self.bridge._backup_busy)
+        with open(self.path) as f:
+            self.assertEqual(f.read(), 'old backup')    # not emptied by the failure
+
+    def test_restore_stops_waiting_when_the_pad_reconnects(self):
+        self.assertTrue(self.export()[0])
+        self.results.clear()
+        gen = [control.generation()]
+        self.pad.dead.add((1, profiles.CYCLONE.REMAP_SLOTS[0][1]))   # bank 1 never completes
+        with patch.object(control, 'write_reg', lambda *a, **k: True), \
+                patch.object(control, 'generation', lambda: gen[0]), \
+                patch.object(backup, 'READ_TIMEOUT', 60.0):
+            self.bridge.importBackup('file://' + self.path)
+            self.spin(lambda: False, 1)
+            self.assertFalse(self.results)
+            gen[0] += 1                                  # rebound: a new session
+            self.assertTrue(self.spin(lambda: self.results, 10), 'still waiting on the old session')
+        self.assertFalse(self.results[0][0])
+        self.assertFalse(self.bridge._walking)
+
+
 if __name__ == '__main__':
     unittest.main()
