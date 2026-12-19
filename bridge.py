@@ -1099,7 +1099,8 @@ class GamesirBridge(QObject):
                 rates = set(self._se_rates.values())
                 out['poll'] = next(iter(rates)) if len(rates) == 1 else -1
         elif p.POLL_RATE is not None:
-            out['poll'] = min(g(p.POLL_RATE), len(p.POLL_RATES) - 1)
+            raw = g(p.POLL_RATE)        # a code this profile doesn't list is unknown, not the top rate
+            out['poll'] = raw if raw < len(p.POLL_RATES) else -1
         for key, (addr, _lbl) in self._scalars.items():
             b = vals[addr]
             if p.dz_wide and key in _WIDE_SCALAR_KEYS and len(b) >= 2:
@@ -2932,6 +2933,13 @@ class GamesirBridge(QObject):
                         'Poll rate' if g7se.RATE_PER_PROFILE else 'Poll rate (all profiles)',
                         g7se.POLL_RATES[index], key=key, kind='se_rate')
             self._pending[key]['generation'] = control.generation()
+            return
+        if index == self._config.get('poll'):
+            # the pad's own rate: nothing to write (on the 8K / Tarantula a
+            # poll-rate write re-enumerates the pad), and it cancels an edit
+            bank = self._prof.profile_bank(state.get('edit_profile') or state.get('profile'))
+            if self._pending.pop((bank, self._prof.POLL_RATE), None) is not None:
+                self.pendingChanged.emit()
             return
         self._queue(self._prof.POLL_RATE, [index], 'Poll rate', self._prof.POLL_RATES[index])
 
